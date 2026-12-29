@@ -1,0 +1,335 @@
+/* Tall Water paints its own coins, daylight and hooks. The host's line of text stays for
+   screen readers, and Pause keeps the corner the instruments leave free. */
+.arc[data-game='angler'] .arc-hud strong {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.pp-room .arc[data-game='angler'] .arc-hud {
+  justify-content: flex-end;
+}
+
+/* Whatever stands over a resting game. Only its own cards and buttons take a touch. */
+.arc[data-game='angler'] .arc-setup:not(:empty) {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+/* The quay: one paper ticket over the water, with the next trip's button under it. */
+.tw-quay {
+  position: absolute;
+  inset: 10px 10px 78px;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 3px 0 #082326a0) drop-shadow(0 12px 18px #04181c70);
+}
+.arc-live .tw-quay {
+  inset: calc(var(--safe-top) + 6px) calc(var(--safe-side) + 10px) calc(var(--safe-bottom) + 82px);
+}
+.tw-shop {
+  --bite: 13px;
+  --line: #17655f8c;
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: min(100%, 470px);
+  max-height: 100%;
+  padding: 20px 18px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  color: #14372e;
+  text-align: left;
+  background:
+    radial-gradient(circle at 0 0, #0000 17px, var(--line) 17.5px 18.5px, #0000 19px) 0 0 / 50% 50% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 17px, var(--line) 17.5px 18.5px, #0000 19px) 100% 0 / 50% 50% no-repeat,
+    radial-gradient(circle at 0 100%, #0000 17px, var(--line) 17.5px 18.5px, #0000 19px) 0 100% / 50% 50% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 17px, var(--line) 17.5px 18.5px, #0000 19px) 100% 100% / 50% 50% no-repeat,
+    linear-gradient(var(--line) 0 0) 50% 5px / calc(100% - 36px) 1px no-repeat,
+    linear-gradient(var(--line) 0 0) 50% calc(100% - 5px) / calc(100% - 36px) 1px no-repeat,
+    linear-gradient(var(--line) 0 0) 5px 50% / 1px calc(100% - 36px) no-repeat,
+    linear-gradient(var(--line) 0 0) calc(100% - 5px) 50% / 1px calc(100% - 36px) no-repeat,
+    #fff6df;
+  -webkit-mask:
+    radial-gradient(circle at 0 0, #0000 var(--bite), #000 calc(var(--bite) + 0.6px)) 0 0 / 50.5% 50.5% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 var(--bite), #000 calc(var(--bite) + 0.6px)) 100% 0 / 50.5% 50.5% no-repeat,
+    radial-gradient(circle at 0 100%, #0000 var(--bite), #000 calc(var(--bite) + 0.6px)) 0 100% / 50.5% 50.5% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 var(--bite), #000 calc(var(--bite) + 0.6px)) 100% 100% / 50.5% 50.5% no-repeat;
+  mask:
+    radial-gradient(circle at 0 0, #0000 var(--bite), #000 calc(var(--bite) + 0.6px)) 0 0 / 50.5% 50.5% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 var(--bite), #000 calc(var(--bite) + 0.6px)) 100% 0 / 50.5% 50.5% no-repeat,
+    radial-gradient(circle at 0 100%, #0000 var(--bite), #000 calc(var(--bite) + 0.6px)) 0 100% / 50.5% 50.5% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 var(--bite), #000 calc(var(--bite) + 0.6px)) 100% 100% / 50.5% 50.5% no-repeat;
+}
+.tw-shop :is(h2, h3, p, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tw-title {
+  font: 750 21px/1.15 var(--serif);
+  text-wrap: balance;
+}
+.tw-purse {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-top: 6px !important;
+}
+.tw-coin {
+  align-self: center;
+  display: grid;
+}
+.tw-coin svg {
+  width: 26px;
+  height: 26px;
+}
+.tw-amount {
+  font: 750 32px/1 var(--serif);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.tw-unit,
+.tw-next {
+  font-size: 14px;
+  color: #40594d;
+}
+.tw-creel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 13px;
+  margin-top: 9px !important;
+}
+.tw-shop .tw-creel li {
+  display: flex;
+  padding: 0;
+  align-items: center;
+  gap: 5px;
+}
+.tw-creel b {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.tw-fish {
+  display: block;
+  /* Beats the host's rule for its own play canvas. */
+  height: auto !important;
+  position: static !important;
+}
+.tw-next {
+  margin-top: 8px !important;
+  line-height: 1.35;
+}
+.tw-news {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px !important;
+  font: 750 15px/1.25 var(--sans);
+}
+.tw-news svg {
+  flex: none;
+}
+.tw-news + .tw-next {
+  margin-top: 4px !important;
+}
+.tw-list {
+  display: grid;
+  margin-top: 10px !important;
+}
+.tw-shop .tw-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 94px;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 0;
+  border-top: 1px solid #14372e2e;
+}
+.tw-art {
+  display: grid;
+}
+.tw-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 9px;
+  font: 780 16px/1.2 var(--sans);
+}
+.tw-does {
+  margin-top: 2px !important;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: #40594d;
+}
+.tw-pips {
+  display: inline-flex;
+  gap: 4px;
+}
+.tw-pips i {
+  width: 9px;
+  height: 9px;
+  border: 1.6px solid #17655f;
+  border-radius: 50%;
+}
+.tw-pips .tw-on {
+  background: #17655f;
+}
+.arc .tw-buy {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 52px;
+  padding: 4px 8px;
+  color: #14372e;
+  background: #ffc94f;
+  border-radius: 12px;
+  box-shadow: 0 3px #b9721f;
+  font: 800 17px/1.1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  touch-action: manipulation;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.tw-price {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.arc .tw-buy:active:enabled {
+  transform: translateY(2px);
+  box-shadow: 0 1px #b9721f;
+}
+@media (hover: hover) {
+  .arc .tw-buy:hover:enabled {
+    background: #ffd573;
+  }
+}
+.arc .tw-buy:focus-visible {
+  outline: 3px solid #17655f;
+  outline-offset: 2px;
+}
+.arc .tw-buy:disabled {
+  color: #4c5f52;
+  background: none;
+  box-shadow: none;
+  border: 1.5px solid #14372e4d;
+  font-size: 15px;
+  opacity: 1;
+}
+.tw-buy:disabled .tw-price svg {
+  opacity: 0.65;
+}
+.tw-buy small {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.arc .tw-full .tw-buy {
+  border-color: transparent;
+  color: #17655f;
+}
+
+/* Next trip waits under the ticket, clear of it at every size, to the right of the trophy wall. */
+.arc[data-game='angler'] .arc-stage:has(.tw-quay) {
+  /* Where the pair parts, for the two of them to sit centred. */
+  --part: 50% + 17px;
+}
+.arc[data-game='angler'] .arc-stage:has(.tw-quay) .arc-cover {
+  align-content: end;
+  place-items: end start;
+  padding: 0 0 18px calc(var(--part) + 5px);
+  white-space: nowrap;
+}
+.arc-live[data-game='angler'] .arc-stage:has(.tw-quay) .arc-cover {
+  padding-bottom: calc(var(--safe-bottom) + 16px);
+}
+.arc[data-game='angler'] .arc-stage:has(.tw-quay) .arc-coach {
+  display: none;
+}
+
+/* The smallest phones keep all four goods in view and leave out the tally. */
+@media (max-height: 720px) and (max-width: 559px) {
+  .tw-creel {
+    display: none;
+  }
+  .tw-shop {
+    padding: 15px 16px 9px;
+  }
+  .tw-shop .tw-row {
+    gap: 9px;
+    padding: 6px 0;
+  }
+  .tw-does {
+    font-size: 12.5px;
+    line-height: 1.22;
+  }
+  .arc .tw-buy {
+    min-height: 46px;
+  }
+}
+
+/* A short, wide screen: the haul on the left, the shop on the right. */
+@media (max-height: 530px) and (min-width: 560px) {
+  .tw-quay {
+    inset: 6px 10px 68px;
+  }
+  .arc-live .tw-quay {
+    inset: calc(var(--safe-top) + 2px) calc(var(--safe-side) + 6px) calc(var(--safe-bottom) + 64px);
+  }
+  .tw-shop {
+    display: grid;
+    grid-template-columns: minmax(180px, 0.62fr) 1fr;
+    column-gap: 20px;
+    width: 100%;
+    max-width: 790px;
+    padding: 15px 20px 13px;
+  }
+  .tw-title {
+    font-size: 19px;
+  }
+  .tw-amount {
+    font-size: 27px;
+  }
+  .tw-creel {
+    gap: 4px 9px;
+  }
+  .tw-fish {
+    width: 36px !important;
+  }
+  .tw-list {
+    align-content: center;
+    margin-top: 0 !important;
+  }
+  .tw-shop .tw-row {
+    grid-template-columns: 36px minmax(0, 1fr) 88px;
+    gap: 9px;
+    padding: 5px 0;
+  }
+  .tw-shop .tw-row:first-child {
+    border-top: 0;
+  }
+  .tw-art svg {
+    width: 36px;
+    height: 36px;
+  }
+  .tw-name {
+    font-size: 15px;
+  }
+  .tw-does {
+    font-size: 12.5px;
+    line-height: 1.22;
+  }
+  .arc .tw-buy {
+    min-height: 46px;
+  }
+  .arc[data-game='angler'] .arc-stage:has(.tw-quay) .arc-cover {
+    padding-bottom: 12px;
+  }
+  .arc-live[data-game='angler'] .arc-stage:has(.tw-quay) .arc-cover {
+    padding-bottom: calc(var(--safe-bottom) + 8px);
+  }
+  .arc[data-game='angler'] .arc-stage:has(.tw-quay) .arc-cover span {
+    padding-block: 11px;
+  }
+}

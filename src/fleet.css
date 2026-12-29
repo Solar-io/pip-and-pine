@@ -1,0 +1,205 @@
+/* Fleet Hunt: two sheets of chart paper on a navy chart table. The big one is a printed chart you mark up;
+   the small one is your own water with your ships riding on it. */
+.pf-chart {
+  --navy: #11323e;
+  --chart-ink: #17404d;
+  --chart-paper: #f5e9cb;
+  --brass: #e0b063;
+  --cream: #f7eed4;
+  display: grid;
+  grid-template: 'status status' auto 'target home' auto 'target roster' 1fr / minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 14px 24px;
+  width: min(100%, max(620px, (100dvh - 276px) * 1.645 + 72px), 1140px);
+  margin: auto;
+  padding: 24px;
+  color: var(--cream);
+  background: var(--navy);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 5px var(--navy), inset 0 0 0 6.5px #e0b06399, 0 4px 0 #081c24, 0 18px 30px -16px #112f3e99;
+}
+.pf-chart h2, .pf-chart p { margin: 0; }
+.pf-status { grid-area: status; text-align: center; }
+.pf-headline {
+  font: 700 clamp(21px, 2.4vw, 28px) / 1.15 var(--serif);
+  letter-spacing: -0.02em;
+  color: #ffd689;
+  text-wrap: balance;
+}
+.pf-log { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; margin-top: 6px !important; font-size: 15px; line-height: 1.4; min-height: 1.4em; }
+.pf-target { grid-area: target; }
+.pf-home { grid-area: home; }
+.pf-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 2px 7px;
+  font: 700 18px/1.2 var(--serif);
+}
+.pf-count { font: 600 14px/1.2 var(--sans); color: #c9dcd4; font-variant-numeric: tabular-nums; }
+
+/* The paper */
+.pf-sheet {
+  --margin: 22px;
+  --bar: 5px;
+  display: grid;
+  grid-template: var(--margin) 1fr / var(--margin) 1fr;
+  padding: 0 9px 9px 0;
+  background: var(--chart-paper);
+  color: var(--chart-ink);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 #fffaf0 inset, 0 6px 14px #04141bb3;
+}
+.pf-letters, .pf-numbers { display: grid; font: 700 13px/1 var(--serif); font-variant-numeric: lining-nums; }
+.pf-letters { grid-area: 1 / 2; grid-template-columns: repeat(8, 1fr); padding-inline: calc(var(--bar) + 1px); place-items: center; }
+.pf-numbers { grid-area: 2 / 1; grid-template-rows: repeat(8, 1fr); padding-block: calc(var(--bar) + 1px); place-items: center; }
+/* The black and white scale bar that edges a sea chart, one stripe to a square. */
+.pf-frame { grid-area: 2 / 2; position: relative; padding: var(--bar); border: 1px solid var(--chart-ink); }
+.pf-frame::before, .pf-frame::after { content: ''; position: absolute; pointer-events: none; }
+.pf-frame::before {
+  inset: 0 var(--bar);
+  background:
+    linear-gradient(90deg, var(--chart-ink) 50%, transparent 0) 0 0 / 25% var(--bar) repeat-x,
+    linear-gradient(90deg, transparent 50%, var(--chart-ink) 0) 0 100% / 25% var(--bar) repeat-x;
+}
+.pf-frame::after {
+  inset: var(--bar) 0;
+  background:
+    linear-gradient(var(--chart-ink) 50%, transparent 0) 0 0 / var(--bar) 25% repeat-y,
+    linear-gradient(transparent 50%, var(--chart-ink) 0) 100% 0 / var(--bar) 25% repeat-y;
+}
+.pf-sea { position: relative; z-index: 1; aspect-ratio: 1; box-shadow: 0 0 0 1px var(--chart-ink); }
+.pf-water {
+  --line: #cfe9e326;
+  background:
+    linear-gradient(90deg, var(--line) 1px, transparent 0) 0 0 / 12.5% 100%,
+    linear-gradient(var(--line) 1px, transparent 0) 0 0 / 100% 12.5%,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cpath d='M8 14q5-5 10 0t10 0M50 32q5-5 10 0t10 0M20 54q5-5 10 0t10 0M58 70q5-5 10 0' fill='none' stroke='%239fd2cd' stroke-opacity='.3' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 25% 25%,
+    #1d6474;
+}
+.pf-sea svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pf-hull, .pf-mark, .pf-ghost, .pf-plate { position: absolute; }
+.pf-plate { inset: 0; }
+.pf-plate svg { overflow: hidden; }
+.pf-wreck, .pf-mark { pointer-events: none; }
+.pf-splash { color: #c9ebe3; }
+.pf-home .pf-water .pf-fire svg { transform: scale(0.86); transform-origin: 50% 62%; } /* leave the hull in view */
+.pf-sight { color: #ffd25e; filter: drop-shadow(0 0 1px #0c2731); }
+
+/* The enemy chart: one button to a square */
+.pf-grid { position: absolute; inset: 0; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr); }
+.pf-grid button {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  border: solid #17404d3d;
+  border-width: 1px 0 0 1px;
+  background: none;
+  color: var(--chart-ink);
+}
+.pf-grid button > * { position: absolute; inset: 0; }
+.pf-grid .pf-splash { color: #1d5a69; }
+.pf-grid .miss { background: #1d64742e; }
+.pf-chartwater .pf-sight { color: #b8321a; filter: none; }
+.pf-spot { display: grid; place-items: center; font: 700 clamp(13px, 1.4vw, 18px)/1 var(--sans); opacity: 0; }
+.pf-grid button:enabled:focus-visible { outline: 3px solid #0f3c49; outline-offset: -3px; background: #ffcf6b; z-index: 1; }
+.pf-grid button:enabled:focus-visible .pf-spot { opacity: 1; }
+.pf-grid button:enabled:active { background: #ffb74a; }
+@media (hover: hover) {
+  .pf-grid button:enabled:hover { background: #ffcf6b; box-shadow: inset 0 0 0 2px #0f3c49; }
+  .pf-grid button:enabled:hover .pf-spot { opacity: 1; }
+}
+
+/* What is left to find */
+.pf-roster { grid-area: roster; }
+.pf-roster ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid #e0b06366; }
+.pf-roster li { display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: 12px; padding: 4px 2px; border-bottom: 1px solid #c9dcd42b; font-size: 14px; font-weight: 600; }
+.pf-plan svg { display: block; height: 20px; max-width: 100%; }
+.pf-size { font-variant-numeric: tabular-nums; color: #c9dcd4; min-width: 1.4em; text-align: center; }
+.pf-gone .pf-plan { opacity: 0.55; }
+.pf-gone .pf-name { color: #a9c0bb; text-decoration: line-through; text-decoration-thickness: 1px; }
+.pf-tag { padding: 2px 6px; border: 1px solid #ff9c7a; border-radius: 3px; color: #ffb197; font: 700 11px/1.2 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* Setting up */
+.pf-chart.pf-setup {
+  grid-template:
+    '. hoist' 1fr
+    'home status' auto
+    'home note' auto
+    'home keys' auto
+    'home order' auto
+    'home actions' auto
+    '. .' 1fr / minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 0 36px;
+  width: min(100%, max(600px, (100dvh - 170px) * 1.62), 1080px);
+}
+.pf-setup .pf-home { grid-row: 1 / -1; align-self: center; }
+.pf-setup .pf-status { text-align: left; }
+.pf-hoist { grid-area: hoist; align-self: end; padding-bottom: 22px; }
+.pf-hoist svg { display: block; width: 100%; max-width: 296px; }
+.pf-setup .pf-headline { font-size: clamp(24px, 2.7vw, 34px); }
+.pf-note { grid-area: note; margin-top: 10px !important; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.pf-note.pf-keys { grid-area: keys; margin-top: 6px !important; font-size: 14px; color: #c9dcd4; }
+.pf-order { grid-area: order; margin-top: 20px !important; padding: 11px 14px; border-left: 3px solid var(--brass); background: #0a232d; font-size: 15px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.pf-order b { font: 700 17px/1.2 var(--serif); color: #ffd689; }
+.pf-order.pf-refused { border-color: #ff8a63; color: #ffcbb8; }
+.pf-actions { grid-area: actions; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.pf-actions .pp-button { min-width: 0; padding-inline: 8px; border-radius: 10px; color: var(--ink); }
+.pf-actions .pp-primary { grid-column: 1 / -1; background: #ffcd69; color: #14333d; border-color: #ffe5a6; box-shadow: 0 3px 0 #b9782f; }
+.pf-actions .pp-primary:hover { background: #ffdb8f; }
+.pf-chart button:focus-visible { outline-color: #ffd25e; }
+.pf-ship { padding: 0; border: none; border-radius: 10px; background: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pf-ship svg { pointer-events: none; }
+.pf-chosen { z-index: 2; box-shadow: 0 0 0 2px #ffd25e; background: #ffd25e29; }
+.pf-ship:focus-visible { outline: 3px solid #ffd25e; outline-offset: 2px; z-index: 3; }
+.pf-ship.pf-lifted { z-index: 4; cursor: grabbing; box-shadow: none; background: none; filter: drop-shadow(0 10px 6px #04141b99); }
+.pf-ghost { border: 2px dashed #ffe3a1; border-radius: 10px; background: #ffd25e40; }
+.pf-ghost.pf-blocked { border-color: #ffb39c; background: repeating-linear-gradient(45deg, #d6402b99 0 6px, #d6402b55 6px 12px); }
+
+/* The shot that just landed, once */
+.pf-new.pf-fire, .pf-new > .pf-fire { animation: pf-land 0.35s ease-out both; transform-origin: 50% 80%; }
+.pf-new.pf-splash, .pf-new > .pf-splash { animation: pf-ring 0.45s ease-out both; }
+.pf-wreck.pf-new { animation: pf-surface 0.7s ease-out both; }
+@keyframes pf-land { from { opacity: 0; transform: scale(0.5); } }
+@keyframes pf-ring { from { opacity: 0; transform: scale(0.3); } }
+@keyframes pf-surface { from { opacity: 0; filter: blur(3px) brightness(1.8); } }
+
+@media (max-width: 700px) {
+  .pf-chart, .pf-chart.pf-setup { width: min(100%, 460px); padding: 15px 12px 14px; }
+  .pf-chart { grid-template: 'status status' auto 'target target' auto 'home roster' auto / minmax(0, 1.95fr) minmax(0, 1fr); gap: 8px 14px; }
+  .pf-headline { font-size: 21px; }
+  .pf-log { display: block; margin-top: 3px !important; font-size: 14px; min-height: 2.8em; }
+  .pf-log span { display: block; }
+  .pf-title { font-size: 16px; padding-bottom: 5px; }
+  .pf-count { font-size: 13px; }
+  .pf-sheet { --margin: 17px; --bar: 4px; padding: 0 6px 6px 0; }
+  .pf-letters, .pf-numbers { font-size: 12px; }
+  .pf-chart:not(.pf-setup) .pf-home .pf-sheet { --margin: 6px; --bar: 3px; }
+  .pf-chart:not(.pf-setup) .pf-home :is(.pf-letters, .pf-numbers) { visibility: hidden; font-size: 0; }
+  .pf-roster li { grid-template-columns: 1fr auto; gap: 1px 4px; padding: 3px 0 4px; font-size: 12px; }
+  .pf-plan { grid-column: 1 / -1; }
+  .pf-plan svg { height: 15px; }
+  .pf-tag { padding: 1px 3px; font-size: 10px; letter-spacing: 0.03em; }
+  .pf-chart.pf-setup { grid-template: 'hoist' auto 'status' auto 'note' auto 'home' auto 'order' auto 'actions' auto / minmax(0, 1fr); gap: 8px; }
+  .pf-setup .pf-home { grid-row: auto; }
+  .pf-setup .pf-status, .pf-setup .pf-note { text-align: center; }
+  .pf-hoist { padding: 0; }
+  .pf-hoist svg { max-width: 220px; margin: auto; }
+  .pf-setup .pf-headline { font-size: 23px; }
+  .pf-note { margin-top: 0 !important; font-size: 15px; line-height: 1.4; text-wrap: balance; }
+  .pf-order { margin-top: 2px !important; padding: 8px 12px; }
+  .pf-actions { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 2px; }
+  .pf-actions .pp-primary { grid-column: auto; }
+}
+@media (max-width: 360px) {
+  .pf-chart:not(.pf-setup) { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); column-gap: 10px; }
+  .pf-title { font-size: 14px; }
+  .pf-count { font-size: 12px; }
+  .pf-actions .pp-button { font-size: 14px; padding-inline: 4px; }
+}
+@media (max-width: 700px), (hover: none) {
+  .pf-note.pf-keys { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-chart .pf-new, .pf-chart .pf-new > * { animation: none !important; }
+}

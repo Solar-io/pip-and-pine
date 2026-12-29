@@ -1,0 +1,435 @@
+/* A tablet plays like a phone: the same whole-screen picture and the same gestures. Only the
+   sizes differ. Type and buttons grow to arm's length, status and Pause go to the corners, and
+   what a thumb must reach stays near the edge it holds. `.arc-touch` and a coarse pointer keep
+   all of this off a desktop: see handheld.ts. */
+@media (min-width: 600px) and (min-height: 600px) {
+  .pp-room:has(.arc-touch) .pp-bar {
+    max-width: none;
+    margin-inline: 14px;
+  }
+  .arc-touch .arc-coach {
+    padding: 11px 20px;
+    font-size: 18px;
+  }
+  .arc-touch .arc-cover:has(.arc-coach) {
+    gap: 20px;
+  }
+  .arc-touch .arc-cover span {
+    padding: 17px 38px;
+    font-size: 24px;
+  }
+  .arc-touch.arc-live:not(.arc-wide, .coil-arena) .arc-hud {
+    width: 100%;
+    padding: 10px 14px;
+  }
+  .arc-touch.arc-live .arc-hud strong {
+    padding: 9px 16px;
+    font-size: 17px;
+  }
+  .arc.arc-touch.arc-live .arc-hud .arc-pause {
+    min-width: 76px;
+    min-height: 52px;
+    font-size: 16px;
+  }
+  .arc.arc-touch.arc-live[data-running] .arc-hint:not(:empty) {
+    padding: 6px 16px 7px;
+    font-size: 16px;
+  }
+  .pp-room .arc.arc-touch.arc-live[data-running] {
+    --free: 132px;
+  }
+  /* The pad is only ever seen by a keyboard here, so the field takes its row. It stands in for the hint. */
+  .arc-touch.arc-live:not([data-game='star'], [data-game='rally'], [data-game='runner'], .coil-arena, .arc-defense) .arc-pad {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--safe-bottom) + 6px);
+    translate: -50% 0;
+  }
+  .arc-touch.arc-live:not([data-game='star'], [data-game='rally'], [data-game='runner'], .coil-arena, .arc-defense):has(.arc-pad :focus-visible) .arc-hint {
+    visibility: hidden;
+  }
+
+  /* Pine Rally: the same patches as a phone's, as wide as a hand and no wider. */
+  .arc-touch.arc-live[data-game='rally'] {
+    --gap: 12px;
+    --side: max(18px, var(--safe-side));
+    --foot: max(18px, var(--safe-bottom));
+    --low: 150px;
+    --high: 104px;
+    --hand: 340px;
+  }
+  .arc-touch.arc-live[data-game='rally'] .arc-pad button:is([data-key='a'], [data-key='b']) {
+    font-size: 19px;
+  }
+  .arc-touch.arc-live[data-game='rally'] .arc-pad [data-key='down']::after {
+    font-size: 21px;
+  }
+  .arc-touch.arc-live[data-game='rally'] :is(.arc-pad [data-key='down'], .rally-rest) {
+    width: var(--hand);
+  }
+  .arc-touch.arc-live[data-game='rally'] .arc-pad :is([data-key='a'], [data-key='b']) {
+    width: calc((var(--hand) - var(--gap)) / 2);
+  }
+  .arc-touch.arc-live[data-game='rally'] .arc-pad [data-key='a'] {
+    right: calc(var(--side) + (var(--hand) + var(--gap)) / 2);
+  }
+  .arc-touch.arc-live[data-game='rally'] .rally-stick {
+    left: calc(var(--side) + var(--hand) / 2);
+  }
+  .arc-touch[data-game='rally'] .arc-setup:not(:empty) {
+    max-width: 520px;
+    padding: 12px;
+    gap: 8px;
+    font-size: 17px;
+  }
+  .arc-touch[data-game='rally'] .arc-setup button {
+    min-height: 54px;
+    font-size: 17px;
+  }
+  .arc-touch .arc-setup ol {
+    font-size: 16px;
+  }
+
+  .arc-touch.arc-live.coil-arena .arc-actions button {
+    font-size: 19px;
+  }
+  .arc-touch .coil-tip {
+    font-size: 17px;
+  }
+  .arc-touch.coil-arena .coil-currents {
+    max-width: 580px;
+    gap: 8px;
+  }
+  .arc-touch.coil-arena .coil-currents button {
+    min-height: 56px;
+    font-size: 18px;
+  }
+
+  .pp-room .arc.arc-touch[data-game='runner'] .arc-hud strong {
+    padding: 11px 16px;
+    font-size: 18px;
+  }
+  .arc-touch .run-card {
+    width: min(94%, 480px);
+    padding: 16px 14px;
+    font-size: 18px;
+  }
+  .arc-touch .run-card button {
+    min-height: 56px;
+    font-size: 18px;
+  }
+  .arc-touch .run-goals {
+    font-size: 16px;
+  }
+  .arc-touch .run-route {
+    padding: 9px 18px;
+    font-size: 18px;
+  }
+  .arc-touch.arc-live[data-running='false'] .run-card {
+    top: calc(var(--safe-top) + 76px);
+  }
+
+  .arc-touch .star-card {
+    padding: 20px;
+    font-size: 17px;
+  }
+  .arc-touch .star-card small {
+    font-size: 15px;
+  }
+  .arc-touch .star-card strong {
+    font-size: 21px;
+  }
+  .arc.arc-touch .star-card button {
+    min-height: 64px;
+    font-size: 17px;
+  }
+  .arc.arc-touch.patrol .arc-actions button {
+    min-height: 64px;
+    font-size: 18px;
+  }
+
+  /* The three defenses: the board is the control; its bar and its menu grow with it. */
+  .arc.arc-touch.arc-live.arc-defense .arc-hud {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .arc.arc-touch.arc-live.arc-defense .arc-hud strong {
+    padding: 9px 14px;
+    font-size: 16px;
+  }
+  .arc.arc-touch.arc-live.arc-defense .arc-hud :is(button, .arc-pause, .field-auto) {
+    min-width: 58px;
+    min-height: 52px;
+    padding: 4px 13px;
+    font-size: 16px;
+  }
+  .arc.arc-touch.arc-live.arc-defense .arc-hud .field-wave,
+  .arc.arc-touch.arc-live.arc-defense .arc-hud .field-wave:has(.wave-count:not([hidden])) {
+    max-width: 150px;
+  }
+  .arc-touch .wave-count {
+    display: inline-block;
+    margin: 0 0 0 6px;
+    max-width: none;
+  }
+  .arc-touch.arc-live .field-wheel {
+    --w: 104px;
+    --h: 88px;
+    --r: 116px;
+  }
+  .arc-touch .field-wheel .field-item {
+    font-size: 15px;
+  }
+  .arc-touch .field-item b {
+    font-size: 18px;
+  }
+  .arc-touch .field-item svg {
+    width: 40px;
+    height: 40px;
+  }
+  .arc-touch .field-wheel .field-close {
+    width: 54px;
+    height: 54px;
+    font-size: 30px;
+  }
+  .arc-touch .field-caption {
+    padding: 7px 14px;
+    font-size: 16px;
+  }
+}
+/* The starting grid sits between the race's own instruments, or under them where it is narrow. */
+@media (orientation: portrait) and (min-width: 600px) and (min-height: 600px) {
+  .arc-touch.arc-live.arc-wide .arc-setup:not(:empty) {
+    top: calc(var(--safe-top) + 170px);
+    border-radius: 16px;
+  }
+}
+/* Mudpie Derby stands its keys under an upright field: see THUMBS in mudpie/layout.ts. */
+@media (orientation: portrait) and (min-width: 600px) and (min-height: 600px) {
+  .mudpie[data-touch='true'][data-upright='true'] .mp-keys {
+    height: 84px;
+  }
+  .mudpie[data-touch='true'][data-upright='true'] .mp-key b {
+    font-size: 19px;
+  }
+}
+/* Star Patrol: with forest to spare beside the flight, both powers sit under the right thumb. */
+@media (min-width: 900px) and (min-height: 600px) {
+  .arc-touch.arc-live.patrol[data-running] {
+    --free: 82px;
+  }
+  .arc-touch.arc-live[data-game='star'] .arc-pad {
+    position: absolute;
+    right: max(18px, var(--safe-side));
+    bottom: max(18px, var(--safe-bottom));
+    width: auto;
+    padding: 0;
+  }
+  .arc-touch.arc-live[data-game='star'] .arc-actions {
+    display: grid;
+    gap: 12px;
+  }
+  .arc-touch.arc-live[data-game='star'] .arc-actions button:not(.none) {
+    width: 176px;
+    height: 104px;
+  }
+}
+
+/* Pinewatch keeps its own table, so it asks for the finger itself. */
+@media (pointer: coarse) and (min-width: 600px) and (min-height: 600px) {
+  .pp-room:has(.pw) :is(.pp-bar, #table) {
+    max-width: none;
+    margin-inline: 14px;
+  }
+  .pp-room:has(.pw) #table {
+    width: auto;
+  }
+  /* The campaign map is a page of its own: it fills the screen under the toolbar. */
+  .pp-room:has(.pw-atlas) {
+    display: flex;
+    flex-direction: column;
+    height: var(--room-height);
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  .pp-room:has(.pw-atlas) #table,
+  .pw:has(> .pw-atlas) {
+    display: grid;
+    flex: 1;
+  }
+  .pw-atlas {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .pw-atlas :is(.pw-trail, footer) {
+    margin: 0;
+  }
+  .pw-title {
+    font-size: 26px;
+  }
+  .pw-rank,
+  .pw-stars,
+  .pw-depart,
+  .pw-brief strong,
+  .pw-atlas footer,
+  .pw button {
+    font-size: 17px;
+  }
+  .pw-brief p,
+  .pw-cover p {
+    font-size: 19px;
+  }
+  .pw-level button {
+    min-height: 54px;
+    min-width: 100px;
+  }
+  .pw-depart button {
+    min-height: 62px;
+    min-width: 230px;
+    font-size: 21px;
+  }
+  .pw-cover > div {
+    max-width: 560px;
+    padding: 28px;
+  }
+  .pw .pw-cover button {
+    min-height: 58px;
+    min-width: 190px;
+    font-size: 20px;
+  }
+  .pw-field button,
+  .pw-field .pw-message {
+    font-size: 16px;
+  }
+  .pw-field .pw-time button {
+    min-width: 56px;
+    min-height: 56px;
+  }
+  .pw-field .pw-wheel {
+    width: 350px;
+    padding: 7px 10px 11px;
+    gap: 8px;
+  }
+  .pw-wheel > strong {
+    font-size: 20px;
+  }
+  .pw-wheel > .pw-now,
+  .pw-choices button > span {
+    font-size: 15px;
+  }
+  .pw-choices button > .pw-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .pw-wheel > [data-order='close'] {
+    min-width: 50px;
+    min-height: 50px;
+  }
+  .pw[data-running] .pw-field.pw-wide {
+    --size: 78px;
+  }
+  .pw-wide .pw-lives,
+  .pw-wide .pw-gold,
+  .pw-wide [data-order='forecast'] {
+    height: 44px;
+    font-size: 18px;
+  }
+  .pw-wide .pw-lives {
+    width: 74px;
+  }
+  .pw-wide .pw-gold {
+    left: calc(var(--pw-edge) + 79px);
+    width: 92px;
+  }
+  .pw-wide [data-order='forecast'] {
+    left: calc(var(--pw-edge) + 176px);
+    max-width: calc(35vw - var(--pw-edge) - 190px);
+    font-size: 16px;
+  }
+  .pw-wide .pw-send button,
+  .pw-wide .pw-aim button {
+    min-height: 56px;
+    padding: 4px 14px;
+    font-size: 16px;
+  }
+  .pw-wide .pw-message {
+    font-size: 16px;
+  }
+  .pw-wide:is([data-map='0'], [data-map='1']) :is(.pw-send, .pw-aim) {
+    right: calc(var(--pw-edge) + 124px);
+  }
+  .pp-focus .pw-wide:is([data-map='0'], [data-map='1']) :is(.pw-send, .pw-aim) {
+    right: calc(var(--pw-edge) + 186px);
+  }
+}
+/* A small tablet on its side gives the footnote's row to the prints, as a phone does. */
+@media (pointer: coarse) and (min-width: 600px) and (min-height: 600px) and (max-height: 760px) {
+  .pw-atlas {
+    --pad: 24px;
+  }
+  .pw-atlas footer {
+    display: none;
+  }
+}
+@media (pointer: coarse) and (orientation: portrait) and (min-width: 600px) and (min-height: 600px) {
+  .pw-trail {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 20px;
+  }
+  .pw-trail button[data-pass] {
+    grid-column: span 2;
+  }
+  .pw-trail button[data-pass]:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+  .pw[data-running] .pw-field {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'mission' 'stats' 'stage' 'message' 'gear' 'send';
+    row-gap: 20px;
+  }
+  .pw-mission {
+    display: block;
+    grid-area: mission;
+    padding-bottom: 16px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .pw-mission h3 {
+    font-size: 40px;
+  }
+  .pw-mission p {
+    margin-top: 8px;
+    font-size: 18px;
+  }
+  .pw-place {
+    display: none;
+  }
+  .pw-stats :is(.pw-gold, .pw-lives) {
+    font-size: 22px;
+  }
+  .pw-field .pw-message {
+    font-size: 18px;
+  }
+  .pw-equipped,
+  .pw-send,
+  .pw-aim {
+    justify-content: center;
+    gap: 12px;
+  }
+  .pw-equipped button {
+    width: 104px;
+    height: 88px;
+  }
+  .pw-equipped .pw-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .pw-send button,
+  .pw-aim button {
+    min-width: 200px;
+    min-height: 62px;
+  }
+}

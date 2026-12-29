@@ -1,0 +1,161 @@
+/* Pip & Pine playing cloth. Card dimensions follow the table, not the viewport. */
+.pc-table {
+  box-sizing: border-box;
+  --cream: #fff9e9;
+  --leaf: #123e39;
+  --brass: #ffcd69;
+  --scarlet: #bb3528;
+  --gutter: clamp(3px, .7vw, 10px);
+  --width: min(100%, 78dvh, 820px);
+  width: var(--width);
+  margin-inline: auto;
+  padding: clamp(7px, 1.5vw, 18px);
+  background:
+    repeating-linear-gradient(45deg, #0001 0 .4px, transparent .6px 4px),
+    repeating-linear-gradient(-45deg, #fff1 0 .4px, transparent .6px 4px),
+    radial-gradient(ellipse at 50% 15%, #267461, #155848 72%, #104638);
+  color: var(--cream);
+  border: 1px solid #0f4538;
+  border-radius: clamp(13px, 2vw, 26px);
+  box-shadow: inset 0 0 0 3px #164337, inset 0 0 0 4px #fff4ce50, 0 4px 0 #123e38, 0 10px 20px #13302a21;
+  font: 600 clamp(13px, 1.5vw, 16px)/1.24 var(--sans, system-ui, sans-serif);
+  user-select: none;
+  -webkit-user-select: none;
+  container-type: inline-size;
+  isolation: isolate;
+}
+.pc-table * { box-sizing: border-box; }
+.pc-table .pc-control {
+  position: relative; display: block; appearance: none; background: none; padding: 0; margin: 0;
+  min-width: 0; width: 100%; font: inherit; color: inherit; border: none; border-radius: var(--radius, 7px);
+  touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.pc-table .pc-control:disabled { cursor: default; opacity: 1; }
+.pc-table .pc-control:focus-visible { z-index: 5; outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #103a35; }
+.pc-table .pc-control:enabled:active { transform: translateY(2px); }
+.pc-table .pc-action {
+  background: var(--brass); color: var(--leaf); padding: 5px 11px; min-height: 34px;
+  width: auto; font-weight: 800; border-radius: 40px; box-shadow: 0 2px 0 #102e29;
+}
+.pc-status {
+  display: flex; align-items: center; gap: clamp(6px, 1.8cqi, 15px); min-height: 42px;
+  margin: 0 1.2cqi clamp(7px, 1.7cqi, 15px); border-bottom: 1px solid #fff3c94a; padding-bottom: 6px;
+}
+.pc-stat { font-family: var(--serif, Georgia, serif); font-size: clamp(15px, 3.5cqi, 22px); color: #ffda8c; white-space: nowrap; }
+.pc-prompt { flex: 1; text-align: right; text-wrap: balance; }
+.pc-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--gutter); align-items: start; }
+.pc-grid + .pc-grid { margin-top: clamp(13px, 3.3cqi, 26px); }
+.pc-column { display: flex; flex-direction: column; min-width: 0; }
+.pc-table {
+  --radius: clamp(4px, 1.15cqi, 10px);
+  --step: clamp(24px, 5.7cqi, 4.7dvh);
+  --down: clamp(7px, 1.9cqi, 14px);
+}
+.pc-slot, .pc-card { aspect-ratio: 5 / 7; }
+.pc-card {
+  position: relative; display: block; width: 100%; container-type: inline-size;
+  overflow: hidden; border-radius: var(--radius); pointer-events: none;
+  box-shadow: 0 1px 0 #928c76, 0 2px 0 #e4ddc9, 0 3px 1px #13291f80, 0 5px 8px #0d241c42;
+}
+.pc-table .pc-red { color: var(--scarlet); }
+.pc-table .pc-black { color: #132f32; }
+.pc-face { background: linear-gradient(145deg, #fffff8, #fff9e9 70%, #f9edd4); }
+.pc-face::after {
+  content: ''; position: absolute; inset: 0; border: 1px solid #5e543826; border-radius: inherit;
+}
+.pc-face svg { width: 59%; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.pc-index {
+  position: absolute; display: flex; flex-direction: column; place-items: center; font: 800 25cqi/.92 var(--sans, system-ui, sans-serif);
+  top: 6%; left: 4%; letter-spacing: -.055em; font-variant-numeric: lining-nums;
+}
+.pc-index:last-child { transform: rotate(180deg); inset: auto 4% 6% auto; }
+.pc-suit { font: 700 26cqi/.95 Georgia, serif; letter-spacing: 0; }
+.pc-space {
+  display: grid; place-items: center; font: bold clamp(19px, 6cqi, 41px) var(--serif, Georgia, serif);
+  border: 1.5px dashed #fff6dc78; background: #13362947; color: #fff1b688; box-shadow: inset 0 2px 4px #07261e50;
+}
+.pc-space.pc-red { color: #ffae95; }
+.pc-space.pc-black { color: #d9ebd0; }
+.pc-back {
+  background: repeating-conic-gradient(from 45deg, #0e463f 0 25%, #155951 0 50%) 50% 50% / 12px 12px;
+  border: clamp(2px, .5cqi, 4px) solid #fff3d6;
+}
+.pc-back::before { content: ''; position: absolute; inset: 4%; border: 1px solid #ffd180bf; border-radius: 6%; }
+.pc-back svg { position: absolute; inset: 10%; width: 80%; height: 80%; }
+.pc-count {
+  position: absolute; right: 8%; bottom: 6%; border-radius: 1em; padding: 2px 5px; background: var(--leaf);
+  color: #fffbe5; font: 800 clamp(11px, 2.25cqi, 17px)/1.1 var(--sans, system-ui, sans-serif); border: 1px solid #f5d69b;
+}
+.pc-deck:enabled .pc-card { box-shadow: 0 2px 0 #ac9875, 0 4px 0 #fff7db, 0 6px 0 #0c352e65; }
+.pc-column > :not(:last-child), .pc-hidden > .pc-card {
+  /* Reduce the actual hit box, not merely the paint order. The index stays
+     visible and each exposed strip remains a separate selectable button. */
+  height: var(--step); flex: none; aspect-ratio: auto;
+}
+.pc-column > .pc-hidden:not(:last-child) { height: auto; }
+.pc-column > .pc-slot:not(:last-child) { overflow: hidden; }
+.pc-column > .pc-slot:not(:last-child) > .pc-face { height: 100%; aspect-ratio: auto; }
+.pc-column > .pc-slot:not(:last-child) svg { display: none; }
+.pc-hidden > .pc-card { overflow: visible; height: var(--down); }
+.pc-hidden > .pc-back { border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; }
+.pc-hidden > .pc-back::before { border-bottom: 0; }
+.pc-hidden svg { display: none; }
+.pc-column > .pc-face:not(:last-child) { overflow: visible; }
+.pc-column > .pc-face:not(:last-child) svg, .pc-column > .pc-face:not(:last-child) .pc-index:last-child { display: none; }
+.pc-column > :not(:last-child) .pc-index:first-child { flex-direction: row; gap: .06em; top: 4px; left: 7%; }
+.pc-column > :not(:last-child) .pc-index:last-child { display: none; }
+.pc-slot.pc-selected > .pc-card { background: #ffe0c0; outline: 3px solid #ff733c; outline-offset: -2px; }
+.pc-slot.pc-selected[aria-pressed=true] { z-index: 1; transform: translateY(-4px); }
+.pc-slot.pc-selected[aria-pressed=true] > .pc-card { box-shadow: 0 0 0 2px #fff5e1, 0 5px 10px #12281e55; }
+.pc-column > .pc-selected:not(:last-child) { z-index: auto; }
+.pc-klondike .pc-grid:last-child { min-height: min(70cqi, 42dvh); margin-bottom: 6px; }
+.pc-golf { --width: min(100%, 86dvh, 860px); --step: clamp(29px, 7.7cqi, 6dvh); }
+.pc-golf .pc-grid { min-height: calc(19cqi + 4 * var(--step)); }
+.pc-green, .pc-center { display: flex; align-items: center; gap: clamp(12px, 4cqi, 36px); justify-content: center; }
+.pc-green { margin: 4cqi 0 1cqi; padding-top: 3cqi; border-top: 1px solid #fff2bf55; }
+.pc-green > .pc-deck, .pc-green > .pc-discard { width: 18%; }
+.pc-call { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.pc-eights { --width: min(100%, 90dvh, 880px); }
+.pc-center { margin: 3cqi 0 4cqi; }
+.pc-center > .pc-deck, .pc-center > .pc-discard { width: 22%; flex: none; }
+.pc-call { min-width: 39%; gap: clamp(7px, 2cqi, 15px); }
+.pc-call > span { font-size: clamp(11px, 2.9cqi, 16px); }
+.pc-called { display: block; background: var(--cream); padding: .25em .55em; border-radius: 8px; text-transform: capitalize; font: bold clamp(16px, 4cqi, 26px) var(--serif, Georgia, serif); }
+.pc-choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.pc-table .pc-choice { background: var(--cream); font: bold 29px/1 Georgia, serif; width: 44px; height: 44px; }
+.pc-hand {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(clamp(62px, 12cqi, 90px), 1fr)); gap: clamp(8px, 1.6cqi, 14px);
+  justify-items: center; border-top: 1px solid #fff3c955; padding: 4cqi 1cqi 2cqi;
+}
+.pc-hand > .pc-slot { max-width: min(26cqi, 15dvh); }
+.pc-hand .pc-selected { transform: translateY(-9px); }
+@container (max-width: 580px) {
+  .pc-grid .pc-index, .pc-hidden + .pc-slot .pc-index { flex-direction: row; gap: .035em; font-size: 35cqi; top: 6%; left: 5%; }
+  .pc-grid .pc-index:last-child { display: none; }
+  .pc-grid .pc-suit { font-size: 36cqi; }
+  .pc-grid .pc-face svg { width: 62%; top: 62%; }
+  .pc-grid .pc-count { right: 3%; padding-inline: 3px; }
+  .pc-status { font-size: 12px; min-height: 42px; }
+  .pc-table .pc-action { padding-inline: 9px; }
+  .pc-center { gap: 3cqi; }
+  .pc-center .pc-deck, .pc-center .pc-discard { width: 23%; }
+}
+@media (hover: hover) {
+  .pc-slot:enabled:hover > .pc-card { filter: brightness(1.05); outline: 2px solid white; outline-offset: -2px; }
+  .pc-action:hover, .pc-choice:hover { filter: brightness(1.1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pc-table .pc-control { transition: transform 100ms ease-out; }
+}
+
+/* Only the pickup surface owns a swipe. Cloth, covered cards and controls
+   still scroll normally. Clip the floating faces, not the game page. */
+.pc-table .pc-slot.pc-grabbable:enabled {
+  touch-action: none; -webkit-touch-callout: none; cursor: grab;
+}
+.pc-table .pc-slot.pc-grabbable:active { cursor: grabbing; }
+.pc-table .pc-origin { opacity: .24; }
+.pc-drag-layer {
+  position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 10;
+}
+.pc-lift { position: absolute; filter: drop-shadow(0 6px 5px #092d2780); }

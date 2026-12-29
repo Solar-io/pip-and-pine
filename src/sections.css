@@ -1,0 +1,178 @@
+.pcat {
+  width: min(92%, 1300px);
+  margin: clamp(12px, 2vw, 28px) auto 0;
+}
+.pcat nav,
+.pcat-categories,
+.pcat-search,
+.pcat h2 {
+  display: flex;
+  align-items: center;
+}
+.pcat nav {
+  gap: 14px;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.pcat-categories {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.pcat-categories button,
+.pcat-empty button {
+  font-size: 15px;
+  line-height: 1.1;
+  font-weight: 660;
+  padding: 11px 17px;
+  min-height: 42px;
+  border-radius: 24px;
+}
+.pcat-categories button[aria-pressed='true'],
+.pcat-empty button {
+  background: var(--pine);
+  color: var(--paper);
+  box-shadow: 0 2px 0 #12372c;
+}
+.pcat-categories button:hover:not([aria-pressed='true']) {
+  background: #e6e5d5;
+}
+.pcat-search {
+  padding: 0 14px;
+  gap: 8px;
+  border-radius: 25px;
+  background: #fffcf3;
+  border: 1px solid #173c3450;
+  box-shadow: inset 0 2px 3px #4939070d;
+}
+.pcat-search input {
+  background: none;
+  border: none;
+  font: inherit;
+  color: var(--ink);
+  min-width: 0;
+  width: 100%;
+  max-width: 205px;
+  height: 42px;
+  outline: none;
+}
+.pcat-search input::placeholder {
+  color: #576c63;
+}
+.pcat-search:focus-within {
+  outline: 2px solid var(--pine);
+  outline-offset: 2px;
+}
+.pcat-row h2,
+.pcat-empty h2 {
+  font: 700 clamp(26px, 2.4vw, 36px)/1.15 var(--serif);
+  letter-spacing: -0.04em;
+  margin: 0 0 22px;
+  gap: 20px;
+}
+.pcat-row h2:after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #153e3538;
+}
+.pcat-row + .pcat-row {
+  margin-top: clamp(32px, 3.4vw, 54px);
+}
+.pcat .pcat-row .ps-games {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: 100%;
+  margin: 0;
+  align-items: start;
+  justify-content: start;
+}
+.pcat .ps-games .ps-game {
+  width: 100%;
+}
+.pcat-empty {
+  text-align: center;
+  margin: 60px auto;
+}
+.pcat-empty h2 {
+  justify-content: center;
+  margin: 0 0 12px;
+}
+@media (max-width: 1090px) {
+  .pcat .pcat-row .ps-games {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .pcat-categories button {
+    padding: 10px 11px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 880px) {
+  .pcat .pcat-row .ps-games {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pcat nav {
+    flex-direction: column-reverse;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .pcat-search {
+    width: min(100%, 510px);
+  }
+  .pcat-search input {
+    max-width: none;
+  }
+  .pcat-categories {
+    justify-content: center;
+  }
+}
+@media (max-width: 630px) {
+  .pcat .pcat-row .ps-games {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pcat-row h2 {
+    margin-bottom: 16px;
+  }
+  .pcat-categories {
+    gap: 2px;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .pcat-categories button {
+    font-size: 14px;
+    padding: 7px;
+    min-height: 36px;
+  }
+  .pcat nav {
+    margin-top: 15px;
+  }
+  .pcat-search input {
+    height: 40px;
+  }
+  .pcat nav [data-category='All games'],
+  .pcat nav [data-category$=' games'] {
+    font-size: 0;
+  }
+  .pcat nav [data-category='All games']::after {
+    content: 'All';
+  }
+  .pcat nav [data-category='Card games']::after {
+    content: 'Cards';
+  }
+  .pcat nav [data-category='Board games']::after {
+    content: 'Boards';
+  }
+  .pcat nav [data-category='Dice games']::after {
+    content: 'Dice';
+  }
+  .pcat nav [data-category$=' games']::after {
+    font-size: 14px;
+  }
+  .pcat-categories button {
+    padding-inline: clamp(5px, 2.55vw, 18px);
+  }
+}
+@media (max-width: 310px) {
+  .pcat .pcat-row .ps-games {
+    grid-template-columns: 1fr;
+  }
+}

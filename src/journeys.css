@@ -1,0 +1,10 @@
+/* The holder for a drawing made by `print` in journeys/table.ts, such as a captain's portrait. */
+.jy-print {
+  display: block;
+  line-height: 0;
+  pointer-events: none;
+}
+.jy-print svg {
+  display: block;
+  height: auto;
+}

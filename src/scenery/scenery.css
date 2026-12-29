@@ -1,0 +1,176 @@
+/* A place to play for the table games: see SCENERY.md. The room holds the toolbar, the result,
+   the view (`.sc-view`) and the game. The view's `.sc-line` ends where the game begins; the land
+   stands on that line and the surface starts under it, so the horizon follows the board without
+   any measuring. `--tuck` lets the game overlap the land by that much. `--sink` slides the land
+   down behind the rail when only a strip of it shows, so the strip is not all foreground.
+
+   Two layouts. By default the page is as tall as the game needs and the land takes what is left
+   of the screen. On the stage (stage.css: a tablet or a desktop window) the room is exactly the
+   screen, and `--band` is worked out from the size the game was drawn at. */
+.pp-room.pp-scenic {
+  --bar: 116Px; --high: 17dvh; --tuck: 0Px; --sink: 0Px; --above: calc(var(--safe-top) + 122Px); --curve: 64Px;
+  position: relative; isolation: isolate; display: flex; flex-direction: column;
+  overflow: hidden; overflow: clip; background: var(--sky);
+  margin: calc(-1 * var(--safe-top)) calc(-1 * var(--safe-side)) calc(-1 * var(--safe-bottom));
+  padding: var(--safe-top) var(--safe-side) calc(var(--safe-bottom) + 6Px);
+  min-height: 100dvh;
+}
+.pp-scenic:has(> #outcome > .pp-result) { --above: calc(var(--safe-top) + 260Px); }
+.pp-scenic > :is(.pp-bar, #outcome, #screen-note) { flex: none; }
+.pp-scenic > #table { flex: 1 0 auto; width: calc(100% - 12Px); }
+
+.sc-view { position: relative; z-index: -1; flex: 1000 1 0; min-height: 0; max-height: var(--high); pointer-events: none; }
+.sc-view svg { display: block; width: 100%; height: 100%; }
+.sc-line { position: absolute; inset: 0 calc(-1 * var(--safe-side)); }
+.sc-land { position: absolute; inset: auto 0 calc(-12Px - var(--tuck) - var(--sink)); height: calc(100% + 12Px + var(--tuck) + var(--sink) + var(--above)); }
+.sc-top {
+  position: absolute; top: calc(100% + var(--tuck) - 16Px); left: -16%; right: -16%; height: max(3200Px, 300vh);
+  border-radius: 50% 50% 0 0 / var(--curve) var(--curve) 0 0; color: #fff;
+  background: var(--weave), radial-gradient(ellipse 60% min(66vh, 700Px) at 50% min(32vh, 330Px), var(--cloth-lit), var(--cloth));
+  box-shadow: 0 -9Px 0 var(--rim), 0 -11Px 0 #ffe2b066, 0 -13Px 16Px 2Px #0006, inset 0 5Px 0 #0003, inset 0 9Px 0 -2Px #ffe2a04d, inset 0 26Px 40Px #0003;
+}
+.sc-mark { position: absolute; left: calc((16% + var(--mark-x, 50%)) / 1.32); top: var(--mark-y, min(38vh, 400Px)); width: var(--mark-size, min(40vh, 60vw, 330Px)); translate: -50% -50%; opacity: .07; }
+
+/* ---------- the game stands on the surface: no panel of its own ---------- */
+.pp-scenic > #table > :is(.pc-table, .ppz, .pdi-table, .pf-chart) { background: none; border-color: transparent; border-radius: 0; box-shadow: none; outline: 0; margin-block: 0; }
+.pp-scenic { --words: #fff6df; }
+.pp-scenic :is(.pp-board-level, .pp-board-level strong, .st-prompt, .st-goal, .pp-message, .cl-title, .cl-detail, .cl-hint, .pt-meter, .pt-foot) { color: var(--words); }
+.pp-scenic :is(.wp-head, .wp-note, .wl-last, .wd-trail) { color: var(--words); }
+.pp-scenic .st-player { background: #0003; color: var(--words); border-color: #fff6df3d; box-shadow: none; }
+.pp-scenic .st-player.st-active { background: #fff8e4; color: #153e35; border-color: #fff8e4; box-shadow: 0 3px var(--st-trim), 0 6px 14px #0003; }
+.pp-scenic .st-active .st-label { color: #69480f; }
+.pp-scenic .pp-side { background: #0003; color: var(--words); box-shadow: inset 0 0 0 1px #fff6df3d; }
+.pp-scenic .pp-side.pp-active { background: #fff8e4; color: #153e35; box-shadow: 0 3px #ffc95c, 0 6px 14px #0003; }
+.pp-scenic .cl-game .cl-action { background: #ffc95c; color: #33220a; box-shadow: 0 3px #8d5b14; }
+.pp-scenic .pp-board-level select { background: #fffaf0; border-color: #0000; }
+
+/* A ring that shows on any surface; a game's own ring still wins. */
+:where(.pp-scenic) :is(button, select):focus-visible { outline: 3px solid #fff6df; outline-offset: 2px; box-shadow: 0 0 0 6px #0b2030; }
+
+/* `perch`: the game's own status row stands on the land, just above the rail, as small plates. */
+.pp-room.pp-scenic.sc-perch { --tuck: 46Px; }
+.sc-perch .pc-status { border: 0; padding: 0; margin-inline: 0; gap: 8px; }
+.sc-perch :is(.pc-stat, .pc-prompt, .ppz-head > strong, .ppz-head > span) {
+  flex: none; display: inline-flex; align-items: center; min-height: 34px; padding: 5px 13px; border-radius: 12px;
+  background: var(--plate); box-shadow: inset 0 0 0 1px #fff6df38, 0 3px 8px #0004; color: var(--words);
+}
+.sc-perch :is(.pc-stat, .ppz-head > strong) { color: #ffda8c; }
+.sc-perch .pc-prompt { flex: 0 1 auto; margin-left: auto; }
+
+/* ---------- passing the screen ---------- */
+.pp-scenic > #table > .pp-pass { margin: auto; background: none; }
+.pp-scenic .pp-pass :is(h2, p, .pp-kicker) { color: var(--words); }
+.pp-scenic .pp-pass .pp-button { background: #ffc95c; color: #33220a; border-color: #8d5b14; box-shadow: 0 3px 0 #8d5b14, 0 8px 18px #0005; }
+
+@media (max-width: 800px), (max-height: 599.98px) {
+  html:has(.pp-scenic) { background: var(--edge-top, var(--paper)); }
+  .pp-scenic .pp-bar .pp-tool:disabled { opacity: 1; color: #fff5da85; }
+  .pp-focus .pp-room.pp-scenic > .pp-bar { position: sticky; top: var(--safe-top); background: none; }
+  body:has(.pp-scenic) { background: linear-gradient(var(--edge-top, var(--paper)) 50%, var(--edge-bottom, var(--paper)) 50%); }
+}
+
+/* ---------- the stage ---------- */
+@supports selector(:dir(ltr)) {
+@media (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic {
+    --frame: calc(100vw - 24Px); --tall: calc(var(--room-height) - 122Px); --low: 0Px; --high: calc(var(--tall) * .23);
+    /* One design pixel as the game will draw it: see --px in stage.css. */
+    --fit: min(var(--frame) / var(--w), var(--tall) / var(--h));
+    --sink: clamp(0Px, (var(--frame) * .3125 - var(--band) - var(--tuck) - var(--above)) * .35, 96Px);
+    --band: clamp(var(--low), var(--tall) - var(--fit) * var(--h) - var(--spare, 10Px), var(--high));
+    display: grid; grid-template: auto auto var(--band) minmax(0, 1fr) / minmax(0, 1fr); height: 100dvh; min-height: 0;
+  }
+  .pp-room.pp-scenic.sc-perch { --tuck: calc(var(--fit) * 74); }
+  .pp-stage.sc-perch > #table > :is(.pc-table, .ppz) { padding-bottom: 12px; }
+  .pp-room.pp-scenic:has(> #outcome > .pp-result) { --tall: calc(var(--room-height) - 206Px); }
+  .pp-scenic > * { grid-column: 1; }
+  .pp-scenic > .pp-bar { grid-row: 1; }
+  .pp-scenic > #outcome { grid-row: 2; }
+  .pp-scenic > .sc-view { grid-row: 3 / 5; max-height: none; }
+  .pp-scenic > .sc-view > .sc-line { inset: 0 0 auto; height: var(--band); }
+  /* An odd window shape may still be too short for a game: then only the table scrolls. */
+  .pp-room.pp-scenic > #table { grid-row: 4; width: calc(100% - 24Px); border-radius: 0; overflow: hidden auto; }
+  .pp-scenic > #table > .pp-pass { background: none; }
+}
+/* A picture in the page, like Spades and Hearts, until the player asks for the full screen. */
+@media (min-width: 801px) and (min-height: 600px) {
+  .pp-room.pp-scenic { --frame: min(100vw - 24Px, 1380Px); --tall: calc(var(--room-height) - 84Px); --above: 0Px; margin: 0; padding: 0 0 12Px; height: var(--room-height); background: radial-gradient(ellipse at center, #fffdf6a6, transparent 84%); }
+  .pp-room.pp-scenic:has(> #outcome > .pp-result) { --tall: calc(var(--room-height) - 168Px); }
+  .pp-room.pp-scenic > :is(.pp-bar, #outcome, #table, .sc-view) { width: calc(100% - 24Px); max-width: 1380Px; margin-inline: auto; }
+  .pp-scenic > .sc-view { overflow: hidden; border-radius: 22Px; background: var(--sky); box-shadow: 0 0 0 1Px #0e2430, 0 10Px 26Px #13302a30; }
+  .pp-focus .pp-room.pp-scenic { --frame: 100vw; padding-bottom: 0; }
+  .pp-focus .pp-room.pp-scenic > :is(#table, .sc-view) { width: 100%; max-width: none; border-radius: 0; }
+  .pp-focus .pp-scenic > .sc-view { box-shadow: none; }
+}
+/* With a mouse the board has always been smaller than on a tablet, so there is room for the land. */
+@media (hover: hover) and (pointer: fine) and (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic { --low: calc(var(--tall) * .09); }
+}
+/* A tall window with a mouse can be any shape: keep the board's words on screen with it. */
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic { --spare: 24Px; }
+  .pp-stage.pp-scenic > #table > :is(.st-game, .pp-board, .cl-game, .pt-game):not(.pp-kalah) { width: min(var(--face), 100cqw - 24Px, 100cqh - 158px); }
+  .pp-stage.pp-scenic > #table > .cl-game { width: min(var(--face), 100cqw - 24Px, 100cqh - 126px); }
+}
+/* An upright tablet: a square board would take all the height and leave its place a sliver. So the
+   land asks for a share of the screen, less on a squarer one, and the game is drawn a little
+   smaller. `--part` is how much of that share a game gives. The room a result needs comes out of
+   the land, so the board does not change size when a game ends. */
+@media (orientation: portrait) and (pointer: coarse) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic { --part: 1; --lent: 0Px; --low: max(0Px, min((var(--tall) + var(--lent)) * .18, (100dvh - 100vw) * .6) * var(--part) - var(--lent)); }
+  .pp-room.pp-scenic.sc-perch { --part: .72; }
+  .pp-room.pp-scenic:has(> #outcome > .pp-result) { --lent: 84Px; }
+}
+/* Sideways, the board stands in front of the land and its words are beside it. */
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-scenic:has(> #table > :is(.st-game, .pp-board, .cl-game, .pt-game):not(.pp-kalah)) { --tuck: calc(var(--fit) * 92); --mark-x: 84%; --mark-size: calc(var(--fit) * 190); --mark-y: calc(var(--fit) * 470); }
+  .pp-scenic.pp-stage > #table > :is(.st-game, .pp-board, .cl-game, .pt-game) > .pp-board-level { width: max-content; padding: 4px 6px 4px 14px; border-radius: 14px; background: var(--plate); box-shadow: inset 0 0 0 1px #fff6df38, 0 3px 8px #0004; }
+  .pp-scenic.pp-stage > #table > :is(.st-game, .pp-board, .cl-game, .pt-game) > .pp-board-level:not(:has(select)) { padding-right: 14px; }
+}
+}
+
+/* ---------- a phone turned over ---------- */
+@media (orientation: landscape) and (max-height: 599.98px) {
+  .pp-room.pp-scenic { --bar: 48Px; --above: calc(var(--safe-top) + 60Px); --curve: 44Px; }
+  .pp-room.pp-scenic > .pp-bar { padding: 3px 0 0; margin-bottom: 4px; }
+  .pp-room.pp-scenic:has(> #outcome > .pp-result) { --above: calc(var(--safe-top) + 130Px); }
+  .pp-scenic > #table > .pp-pass { padding: 6px 14px 10px; }
+  .pp-scenic .pp-pass .pp-backs { height: 92px; margin: 4px 0 6px; }
+  .pp-scenic .pp-pass .pp-backs i { width: 50px; height: 72px; }
+  .pp-scenic .pp-pass h2 { margin-block: 4px; }
+}
+/* A low, wide window keeps the page's own toolbar above the picture. */
+@media (min-width: 801px) and (min-height: 531px) and (max-height: 599.98px) {
+  .pp-room.pp-scenic { --bar: 68Px; }
+  :is(html, .pp-focus) .pp-room.pp-scenic > .pp-bar { width: 100%; max-width: none; padding: 6px 12px; margin-bottom: 8px; background: var(--paper); }
+}
+/* The board takes the height under the toolbar, with its words beside it, as on the stage.
+   `--shape` is a board's width for each unit of its height. */
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-scenic[data-game='four'] { --shape: 1.09; }
+  .pp-scenic[data-game='orchard'] { --shape: .86; }
+  .pp-scenic[data-game='backgammon'] { --shape: .95; }
+  .pp-scenic:has(> #table > :is(.st-game, .pp-board, .cl-game, .pt-game):not(.pp-kalah)) { --tuck: 56Px; --mark-x: 86%; --mark-y: 40dvh; --mark-size: 40dvh; }
+  .pp-scenic > #table > :is(.st-game, .pp-board, .cl-game, .pt-game):not(.pp-kalah) {
+    --beside: min(236px, 100vw - 100dvh); --aisle: 18px;
+    position: relative; margin: 0 auto; padding: 0; left: calc((var(--beside) + var(--aisle)) / -2);
+    width: min((var(--room-height) - var(--bar) - 12px) * var(--shape, 1), 100vw - var(--beside) - var(--aisle) - 24px); min-width: 0; max-width: none;
+  }
+  .pp-scenic > #table > :is(.st-game, .pp-board, .cl-game, .pt-game):not(.pp-kalah) > :not(.st-board, .pp-surface, .cl-board, .pt-board) { position: absolute; left: calc(100% + var(--aisle)); width: var(--beside); margin: 0; }
+  .pp-scenic > #table > :is(.st-game, .pp-board, .cl-game, .pt-game):not(.pp-kalah) > .pp-board-level { top: 0; width: max-content; padding: 2px 5px 2px 12px; border-radius: 13px; background: var(--plate); box-shadow: inset 0 0 0 1px #fff6df38, 0 3px 8px #0004; }
+  .pp-scenic #table .st-status { top: 50%; translate: 0 -34%; grid-template-columns: 1fr; gap: 8px; text-align: left; }
+  .pp-scenic #table .st-player { flex-direction: row; text-align: left; }
+  .pp-scenic #table .pp-board:not(.pp-kalah) .pp-status { bottom: calc(40% + 8px); grid-template-columns: 1fr; }
+  .pp-scenic #table .pp-board:not(.pp-kalah) .pp-message { top: 60%; text-align: left; font: 700 19px/1.15 var(--serif); text-wrap: balance; }
+  .pp-scenic #table :is(.cl-header, .pt-meter) { bottom: calc(50% + 2px); flex-direction: column; align-items: flex-start; justify-content: flex-end; min-height: 0; }
+  .pp-scenic #table .cl-info { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .pp-scenic #table .cl-title { font-size: 21px; }
+  .pp-scenic #table .cl-detail { font-size: 15px; }
+  .pp-scenic #table :is(.cl-hint, .pt-foot) { top: calc(50% + 6px); min-height: 0; justify-content: flex-start; text-align: left; flex-wrap: wrap; font-size: 15px; }
+  .pp-scenic #table .pt-meter span { text-align: left; }
+}
+
+/* A narrow tablet's toolbar must not break a game's name in two. */
+@media (min-width: 700px) and (max-width: 860px) {
+  .pp-room.pp-scenic .pp-heading h1 { white-space: nowrap; font-size: 20px; }
+}

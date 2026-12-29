@@ -1,0 +1,409 @@
+/* Fuse Run before a cup and between its matches. The yard stays in full view: the choices sit
+   under it on an upright screen and beside it on a wide one, and Start is the only thing on it. */
+
+/* The score hangs over the yard's own gate, so a full screen has no room for a second one. The
+   status line stays for screen readers. */
+.arc.arc-live[data-game='fuse'] .arc-hud {
+  position: relative;
+  justify-content: flex-end;
+}
+.arc.arc-live[data-game='fuse'] .arc-hud strong {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.fuse-card {
+  display: grid;
+  gap: 8px;
+  color: #24152c;
+  text-align: center;
+}
+.fuse-card :is(p, strong) {
+  margin: 0;
+}
+.fuse-about,
+.fuse-next {
+  background: #fff8e7;
+  border: 2px solid #d9b46a;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 #0b2a2c59;
+}
+.fuse-about {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px 9px;
+}
+.fuse-about > strong {
+  font: 700 21px/1.15 var(--serif);
+  letter-spacing: -0.01em;
+}
+.fuse-twist {
+  font: 600 14px/1.3 var(--sans);
+  text-wrap: balance;
+}
+.arc[data-game='fuse'] .fuse-card button {
+  min-width: 0;
+  padding: 3px;
+  border: 2px solid #24152c;
+  background: #fff8e7;
+  color: #24152c;
+  font: 700 13px/1.15 var(--sans);
+  touch-action: manipulation;
+}
+.arc[data-game='fuse'] .fuse-card button[aria-pressed='true'] {
+  background: #ffc53a;
+  box-shadow: 0 0 0 3px #ffc53a, 0 0 0 5px #24152c;
+}
+.fuse-levels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  padding: 1px 3px;
+}
+.arc[data-game='fuse'] .fuse-levels button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.arc .fuse-levels canvas {
+  width: 28px;
+  height: auto;
+  margin-right: -12px;
+}
+.fuse-levels span {
+  margin-left: 17px;
+}
+.fuse-seats {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+}
+.fuse-seats p {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 800 19px/1 var(--sans);
+  color: #0d3f8a;
+}
+.fuse-seats [data-seat='1'] {
+  color: #8f1d1d;
+}
+.arc .fuse-seats canvas {
+  width: 46px;
+  height: auto;
+}
+.fuse-yards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  padding: 5px;
+}
+.arc[data-game='fuse'] .fuse-yards button {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 0 0 3px;
+  gap: 2px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.arc .fuse-yards canvas {
+  width: 100%;
+  height: auto;
+}
+.fuse-yards span {
+  white-space: nowrap;
+}
+.fuse-next {
+  display: grid;
+  grid-template-columns: minmax(96px, 38%) 1fr;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 7px;
+  text-align: left;
+}
+.arc .fuse-next canvas {
+  width: 100%;
+  height: auto;
+  border: 2px solid #24152c;
+  border-radius: 12px;
+}
+.fuse-next small {
+  font: 700 13px/1.2 var(--sans);
+  color: #8a4a1c;
+}
+.fuse-next strong {
+  display: block;
+  font: 700 22px/1.12 var(--serif);
+}
+.fuse-next p {
+  font: 550 15px/1.28 var(--sans);
+}
+
+/* Nothing dims the yard while it is being chosen, or the winner while he is being cheered. */
+.arc[data-game='fuse']:has(.fuse-card) {
+  --veil: #0000;
+}
+.arc[data-game='fuse']:has(.fuse-card) .arc-stage {
+  overflow: visible;
+  border-radius: 0;
+}
+.arc[data-game='fuse']:has(.fuse-card) .arc-cover {
+  height: auto;
+  bottom: auto;
+  aspect-ratio: 1;
+  background: none;
+}
+.arc[data-game='fuse']:has(.fuse-card) .arc-cover small,
+.arc[data-game='fuse']:has(.fuse-card) :is(.arc-pad, .duo-pad),
+.arc.arc-live[data-game='fuse']:has(.fuse-card) .arc-hint,
+.arc.arc-live[data-game='fuse']:has(.fuse-card) .arc-hud {
+  display: none;
+}
+.arc[data-game='fuse']:has(.fuse-card) .arc-cover span {
+  border: 3px solid #24152c;
+  box-shadow: 0 6px 0 #24152c;
+  background: #ffc53a;
+  color: #24152c;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.arc[data-game='fuse']:has(.fuse-between) .arc-cover {
+  align-content: end;
+  align-items: end;
+  padding-bottom: 2.6%;
+}
+.arc[data-game='fuse']:has(.fuse-between) .arc-cover span {
+  padding: 9px 22px;
+  font-size: 18px;
+}
+.arc[data-game='fuse'] .arc-setup:not(:empty) {
+  position: relative;
+  z-index: 2;
+  margin-top: 10px;
+}
+
+@media (orientation: portrait) {
+  .pp-room .arc.arc-live[data-game='fuse'][data-running]:has(.fuse-card) {
+    display: grid;
+    grid-template-areas: 'stage';
+    grid-template-rows: auto;
+    align-content: center;
+    --free: 292px;
+  }
+  .pp-room .arc.arc-live[data-game='fuse']:has(.fuse-card) .arc-stage {
+    grid-area: stage;
+    max-width: calc(var(--room-height) - var(--free));
+  }
+  .arc.arc-live[data-game='fuse'] .arc-setup:not(:empty) {
+    /* The choices may be wider than a small board, but never wider than the screen. */
+    width: min(calc(100vw - 16px), max(100%, 620px));
+    left: 50%;
+    translate: -50%;
+  }
+  /* One line or two, the yard above must not move when another yard is picked. */
+  .arc-live .fuse-twist {
+    min-height: 1.3em;
+  }
+  .arc.arc-live .fuse-yards canvas {
+    aspect-ratio: 210 / 116;
+    object-fit: cover;
+  }
+  .arc[data-game='fuse'].arc-live .fuse-yards button {
+    font-size: 12px;
+    letter-spacing: -0.03em;
+  }
+}
+@media (orientation: portrait) and (min-width: 700px) {
+  .pp-room .arc.arc-live[data-game='fuse'][data-running]:has(.fuse-card) {
+    --free: 330px;
+  }
+  .arc-live .fuse-start .fuse-yards {
+    gap: 12px;
+  }
+  .arc[data-game='fuse'].arc-live .fuse-card button {
+    font-size: 16px;
+    letter-spacing: 0;
+  }
+  .arc-live .fuse-start {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 9fr);
+    align-items: center;
+    gap: 14px;
+  }
+  .arc-live .fuse-levels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .arc-live .fuse-twist {
+    font-size: 16px;
+    min-height: 2.6em;
+  }
+}
+@media (orientation: landscape) {
+  /* The yard keeps the middle. Its two wings hold who and where. */
+  .pp-room .arc.arc-live[data-game='fuse'][data-running]:has(.fuse-card) {
+    display: grid;
+    grid-template-areas: 'stage';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    justify-items: center;
+  }
+  .pp-room .arc.arc-live[data-game='fuse']:has(.fuse-card) .arc-stage {
+    grid-area: stage;
+    width: min(calc(100vw - 2 * var(--safe-side) - 340px), calc(var(--room-height) - 8px));
+    max-width: none;
+    align-self: center;
+    min-height: 0;
+    container-type: inline-size;
+  }
+  .arc.arc-live[data-game='fuse'] .arc-stage:has(.fuse-card) > canvas {
+    width: 100%;
+    margin: 0;
+  }
+  .arc[data-game='fuse'] .arc-setup:not(:empty) {
+    position: absolute;
+    inset: 0 auto;
+    left: 50%;
+    margin: 0;
+    translate: -50%;
+    width: calc(100vw - 2 * var(--safe-side));
+    pointer-events: none;
+  }
+  .fuse-card {
+    position: relative;
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr) 100cqw minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    gap: 0;
+  }
+  .fuse-card > :not(.pp-audible) {
+    pointer-events: auto;
+    width: min(calc(100% - 20px), 330px);
+  }
+  .fuse-about {
+    grid-column: 1;
+    justify-self: end;
+    margin-right: 10px;
+    padding: 12px;
+    gap: 10px;
+  }
+  .fuse-levels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fuse-twist {
+    min-height: 2.6em;
+  }
+  .fuse-yards {
+    grid-column: 3;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-left: 10px;
+  }
+  .fuse-next {
+    grid-column: 3;
+    grid-template-columns: minmax(0, 1fr);
+    margin-left: 10px;
+    padding: 9px 9px 12px;
+  }
+  .fuse-next > div {
+    padding: 0 5px;
+  }
+  /* On a page the yard has a frame, and the wings stand clear of it. */
+  .arc[data-game='fuse']:not(.arc-live) .arc-stage:has(.fuse-card) {
+    container-type: inline-size;
+  }
+  .arc:not(.arc-live) .fuse-card > :not(.pp-audible) {
+    width: min(calc(100% - 38px), 330px);
+  }
+  .arc:not(.arc-live) .fuse-about {
+    margin-right: 26px;
+  }
+  .arc:not(.arc-live) :is(.fuse-yards, .fuse-next) {
+    margin-left: 26px;
+  }
+}
+@media (orientation: landscape) and (min-height: 531px) {
+  .arc-live .fuse-about > strong {
+    font-size: 27px;
+  }
+  .arc-live .fuse-twist {
+    font-size: 17px;
+  }
+  .arc[data-game='fuse'].arc-live .fuse-card button {
+    font-size: 16px;
+  }
+  .arc-live .fuse-yards {
+    gap: 14px;
+  }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .arc[data-game='fuse'].arc-live:has(.fuse-between) .arc-cover span {
+    padding: 6px 16px;
+    font-size: 15px;
+  }
+  .arc .fuse-seats canvas {
+    width: 36px;
+  }
+  .fuse-seats {
+    gap: 12px;
+  }
+  .fuse-seats p {
+    font-size: 16px;
+  }
+  .arc-live .fuse-yards {
+    gap: 7px;
+    padding: 5px 6px;
+  }
+  .arc.arc-live .fuse-yards canvas {
+    aspect-ratio: 210 / 105;
+    object-fit: cover;
+  }
+  .arc[data-game='fuse'].arc-live .fuse-yards button {
+    font-size: 12px;
+    letter-spacing: -0.03em;
+  }
+  .arc-live .fuse-about {
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .arc[data-game='fuse'] .fuse-levels button {
+    min-height: 44px;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+  .arc.arc-live .fuse-levels canvas {
+    width: 26px;
+  }
+  .arc-live .fuse-levels span {
+    margin-left: 14px;
+  }
+}
+/* A tablet has room to say it larger. */
+@media (min-width: 700px) and (min-height: 531px) {
+  .arc[data-game='fuse'].arc-live:has(.fuse-card) .arc-cover span {
+    font-size: 25px;
+  }
+  .arc[data-game='fuse'].arc-live:has(.fuse-between) .arc-cover span {
+    padding: 13px 30px;
+    font-size: 24px;
+  }
+  .arc-live .fuse-next {
+    font-size: 16px;
+  }
+  .arc-live .fuse-next small {
+    font-size: 15px;
+  }
+  .arc-live .fuse-next strong {
+    font-size: 28px;
+  }
+  .arc-live .fuse-next p {
+    font-size: 18px;
+  }
+}

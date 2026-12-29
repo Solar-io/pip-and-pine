@@ -1,0 +1,654 @@
+/* Fitting the card tables to their places. One block per game: see SCENERY.md.
+   The rules shared by several tables come first. */
+
+/* ---------- shared ---------- */
+/* The chairs stand on the cloth, and the player whose turn it is gets the light. */
+.pp-scenic .pc-table .pp-chair { border-color: #fff6df30; background: #0005; color: #fff6df; }
+.pp-scenic .pc-table .pp-chair strong { color: #ffda8c; }
+.pp-scenic .pc-table .pp-chair em:empty { display: none; }
+.pp-scenic .pc-table .pp-chair[aria-current='true'] { border-color: #fff8e4; background: #fff8e4; color: #153e35; box-shadow: 0 3px #ffc95c, 0 6px 14px #0004; }
+.pp-scenic .pc-table .pp-chair[aria-current='true'] strong { color: #69480f; }
+.pp-scenic .pc-table :is(.dl-middle, .dl-crossing) { background: #0003; border-color: #fff6df24; box-shadow: inset 0 0 0 1px #fff6df1f; }
+.pp-scenic .pc-table .pd-score strong { background: var(--plate); box-shadow: none; }
+.pp-scenic .dl-poker .pc-back { filter: none; }
+/* The prompt may take a second line; the score may not. */
+.pp-scenic .pc-table:where(:not(.pc-klondike)) .pc-prompt { flex: 0 1 auto; min-width: 0; }
+/* How many cards the longest column holds, so that all of them open and close together. */
+.pp-scenic .pc-table { --n: 7; }
+.pp-scenic .pc-table:has(.pc-column > :nth-child(8)) { --n: 8; }
+.pp-scenic .pc-table:has(.pc-column > :nth-child(9)) { --n: 9; }
+.pp-scenic .pc-table:has(.pc-column > :nth-child(10)) { --n: 10; }
+.pp-scenic .pc-table:has(.pc-column > :nth-child(11)) { --n: 11; }
+.pp-scenic .pc-table:has(.pc-column > :nth-child(12)) { --n: 12; }
+.pp-scenic .pc-table:has(.pc-column > :nth-child(13)) { --n: 13; }
+.pp-scenic .pc-table:has(.pc-column > :nth-child(14)) { --n: 14; }
+.pp-scenic .pc-table:has(.pc-column > :nth-child(15)) { --n: 15; }
+.pp-scenic .pc-table:has(.pc-column > :nth-child(16)) { --n: 16; }
+.pp-scenic .pc-table:has(.pc-column > :nth-child(17)) { --n: 17; }
+.pp-scenic .pc-table:has(.pc-column > :nth-child(18)) { --n: 18; }
+.pp-scenic .pc-table:has(.pc-column > :nth-child(19)) { --n: 19; }
+.pp-scenic .pc-table:has(.pc-column > :nth-child(20)) { --n: 20; }
+
+/* When only a strip of land shows, `--dip` decides which part: 0 its foot, .35 the skyline. */
+@media (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic:has(> #table > .pc-table:where(:not(.pc-klondike))) { --sink: clamp(0Px, (var(--frame) * .3125 - var(--band) - var(--tuck) - var(--above)) * var(--dip, .35), 96Px); }
+  .pp-stage.pp-scenic:is([data-game='stud'], [data-game='draw'], [data-game='freecell']) { --dip: .05; }
+  .pp-stage.pp-scenic:is([data-game='blackjack'], [data-game='golf'], [data-game='pyramid']) { --dip: .12; }
+  .pp-stage.pp-scenic:is([data-game='eights'], [data-game='pairs'], [data-game='holdem']) { --dip: .22; }
+}
+/* On a tablet or a desktop: a little land always shows, and one line of news in each chair. */
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic:has(> #table > .pc-table:where(:not(.pc-klondike))) { --low: max(30Px, var(--tall) * .05); }
+}
+@media (hover: hover) and (pointer: fine) and (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic:has(> #table > .pc-table:where(:not(.pc-klondike))) { --low: calc(var(--tall) * .1); }
+}
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic > #table > :is(.pd-freecell, .pc-spider, .pc-golf, .pd-tripeaks) { --content: calc(var(--w) * 1px - 16px); padding-inline: max(8px, (100% - var(--content)) / 2); }
+}
+@media (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic .pc-table .pp-strip { margin-block: 0 8px; }
+  .pp-stage.pp-scenic .pc-table .pp-chair { padding-block: 7px; }
+  .pp-stage.pp-scenic .pc-table .pp-chair em { min-height: 1.25em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pp-stage.pp-scenic .pd-pairs .pp-strip:has(> :nth-child(4)) > .pp-chair { padding-inline: 3px; }
+  .pp-stage.pp-scenic .pc-table:where(:not(.pc-klondike)) > :is(.pc-green, .pc-hand, .pd-hand, .pd-rivals) { border: 0; }
+}
+
+/* Full screen on a small phone drops the words from the toolbar, so the pictures have to stay. */
+@media (max-width: 370px), (orientation: landscape) and (max-height: 530px) and (max-width: 740px) {
+  .pp-focus .pp-scenic:has(> #table > .pc-table) .pp-tools:has(#options) .pp-tool > svg { display: block; }
+}
+/* The narrowest phones: every button fits, full screen included. */
+@media (max-width: 340px) {
+  .pp-focus .pp-scenic:has(> #table > .pc-table) > .pp-bar #skip-slot:empty { display: none; }
+  .pp-focus .pp-scenic:has(> #table > .pc-table) > .pp-bar :is(.pp-tools, .pp-play-tools) { gap: 3px; }
+  .pp-focus .pp-scenic:has(> #table > .pc-table) > .pp-bar :is(.pp-tools, .pp-play-tools) .pp-tool { width: 40px; min-width: 40px; }
+}
+
+/* Held upright, the game fills the cloth, and what you play with is at the bottom by your thumbs. */
+@media (max-width: 639.98px) and (orientation: portrait) {
+  .pp-room.pp-scenic:has(> #table > .pc-table:where(:not(.pc-klondike))) { --high: 20dvh; }
+  .pp-scenic > #table:has(> .pc-table:where(:not(.pc-klondike))) { display: flex; flex-direction: column; }
+  .pp-scenic > #table > .pc-table:where(:not(.pc-klondike)) { --width: 100%; flex: 1 0 auto; display: flex; flex-direction: column; padding: 4px 2px 8px; }
+  .pp-scenic > #table > .pc-table:where(:not(.pc-klondike)) > * { flex: none; }
+  .pp-scenic .pc-table:where(:not(.pc-klondike)) > .pc-status { min-height: 36px; }
+  .pp-scenic .pc-table:where(:not(.pc-klondike)) .pc-prompt { padding-inline: 11px; font-size: 13px; }
+  .pp-scenic .pc-table > :is(.pc-green, .pc-hand, .pd-actions, .dl-actions) { margin-top: auto; margin-bottom: 0; }
+  .pp-scenic .pc-table > :is(.pc-center, .dl-crossing, .pd-memory, .pd-stakes, .dl-row) { margin-block: auto; }
+  .pp-scenic .pc-table > .pp-strip { margin-block: 2px 6px; }
+  .pp-scenic .pc-table .pp-chair { padding-block: 4px; }
+  .pp-scenic :is(.pd-pairs, .dl-poker) .pp-chair em { min-height: 1.25em; }
+  .pp-scenic .pd-pairs > .pp-strip { margin-bottom: 3px; }
+}
+/* The shortest phones give up their margins first. */
+@media (max-width: 639.98px) and (max-height: 640px) and (orientation: portrait) {
+  .pp-scenic > #table > .pc-table:where(:not(.pc-klondike)) { padding-block: 2px 4px; }
+  .pp-scenic .pd-color > .dl-crossing:has(.dl-palette) { grid-template-columns: 26% minmax(0, 1fr); }
+  .pp-scenic .pd-color > .dl-crossing:has(.dl-palette) > .dl-stock { display: none; }
+  .pp-scenic .pd-color .dl-call:has(.dl-palette) { width: 100%; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+  .pp-scenic .pc-table > .pp-strip { margin-block: 0 4px; }
+  .pp-scenic .pc-table > .pc-status { margin-bottom: 5px; }
+  .pp-scenic .pd-pairs .pd-memory { gap: 6px; padding: 0; width: min(100%, 279px); margin-inline: auto; }
+  .pp-scenic .pd-actions, .pp-scenic .dl-actions { padding-block: 0; }
+}
+/* Turned over, nothing scrolls: the game is laid out sideways, as in Klondike below. */
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-room.pp-scenic:has(> #table > .pc-table:where(:not(.pc-klondike))) { --tuck: 26Px; --clear: calc(var(--room-height) - var(--bar) - 10px); }
+  .pp-room.pp-scenic:has(> #outcome > .pp-result) { --clear: calc(var(--room-height) - var(--bar) - 76px); }
+  .pp-scenic > #table > .pc-table:where(:not(.pc-klondike)) { width: min(100%, 1000px); min-height: var(--clear); padding: 4px 2px; display: grid; gap: 6px 14px; grid-template-columns: minmax(0, 1fr); }
+  .pp-scenic .pc-table > :is(.pc-grid, .pc-green, .pc-center, .pc-hand, .pd-hill, .pd-hand, .pd-actions, .pd-memory, .pd-stakes, .pp-strip, .dl-row, .dl-actions, .dl-crossing, .dl-count-line, .dl-rush-hand) { margin: 0; border: 0; padding: 0; min-height: 0; }
+  .pp-scenic .pc-table:where(:not(.pc-klondike)) > .pc-status { min-height: 0; margin: 0; }
+  .pp-scenic .pc-table:where(:not(.pc-klondike)) :is(.pc-stat, .pc-prompt) { min-height: 28px; padding: 3px 11px; font-size: 13px; }
+  .pp-scenic .pc-table:where(:not(.pc-klondike)) .pc-stat { font-size: 16px; }
+  .pp-scenic .pc-table .pp-chair { display: block; padding: 3px 6px; line-height: 1.2; }
+  .pp-scenic .pc-table .pp-chair > * { display: block; min-height: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pp-scenic .pc-table .pp-chair strong { font-size: 14px; }
+  .pp-scenic .pc-table .pp-strip:has(> :nth-child(4)) > .pp-chair { padding-inline: 2px; }
+  /* With a column to itself the status is a short stack of plates. */
+  .pp-scenic :is(.pd-freecell, .pc-golf, .pd-pyramid, .pd-tripeaks) > .pc-status { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .pp-scenic :is(.pd-freecell, .pc-golf, .pd-pyramid, .pd-tripeaks) .pc-prompt { margin: 0; text-align: left; }
+  /* Cards on the left, deck on the right. */
+  .pp-scenic > #table > :is(.pc-golf, .pd-pyramid, .pd-tripeaks) { grid-template: auto minmax(0, 1fr) / var(--board) minmax(0, 1fr); }
+  .pp-scenic :is(.pc-golf, .pd-pyramid, .pd-tripeaks) > .pc-status { grid-area: 1 / 2; }
+  .pp-scenic :is(.pc-golf, .pd-pyramid, .pd-tripeaks) > :is(.pc-grid, .pd-hill) { grid-area: 1 / 1 / 3 / 2; }
+  .pp-scenic :is(.pc-golf, .pd-pyramid, .pd-tripeaks) > .pc-green { grid-area: 2 / 2; align-self: end; display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); gap: 8px; padding-bottom: 4px; }
+  .pp-scenic #table :is(.pc-golf, .pd-pyramid, .pd-tripeaks) > .pc-green > * { width: 100%; max-width: 104px; }
+  /* Short strips of the covered cards still show their corner. */
+  .pp-scenic .pc-table:where(:not(.pc-klondike)) .pc-column > .pc-slot:not(:last-child) > .pc-face { container-type: size; }
+  .pp-scenic .pc-table:where(:not(.pc-klondike)) .pc-column > .pc-slot:not(:last-child) .pc-index:first-child { top: max(1px, 8cqh); font-size: min(35cqi, 78cqh); }
+  .pp-scenic .pc-table:where(:not(.pc-klondike)) .pc-column > .pc-slot:not(:last-child) .pc-suit { font-size: 1em; }
+}
+
+/* ---------- Klondike ---------- */
+/* Columns get their room from the cloth below, so the land may take a little of it. */
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic[data-game='klondike'] { --h: 730; --low: max(30Px, var(--tall) * .045); }
+  .pp-stage.pp-scenic > #table > .pc-klondike { --content: min(var(--w) * 1px - 44px, (100cqh - 60px) * 1.36); }
+}
+@media (hover: hover) and (pointer: fine) and (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic[data-game='klondike'] { --low: calc(var(--tall) * .1); }
+}
+@media (max-width: 639.98px) and (orientation: portrait) {
+  .pp-scenic > #table > .pc-klondike { --width: 100%; padding: 4px 2px; }
+  .pp-scenic .pc-klondike .pc-prompt { font-size: 13px; }
+}
+/* On a phone turned over the deck stands left, the four suits right, and the columns between
+   them have the whole height. They close up before they run off it, as on the stage. */
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-room.pp-scenic[data-game='klondike'] { --tuck: 26Px; }
+  .pp-scenic > #table > .pc-klondike {
+    --cell: clamp(42px, 6.4vw, 78px); --step: clamp(20px, 3.5cqi, 34px); --down: clamp(8px, 1.4cqi, 14px);
+    width: min(100%, 1000px); height: calc(var(--room-height) - var(--bar) - 10px); padding: 4px 2px;
+    display: grid; grid-template: auto auto minmax(0, 1fr) / var(--cell) var(--cell) minmax(0, 1fr) var(--cell) var(--cell); gap: 8px 6px; align-items: start;
+  }
+  .pp-scenic .pc-klondike > .pc-status { grid-area: 1 / 1 / 2 / 3; flex-direction: column; align-items: flex-start; gap: 5px; min-height: calc(var(--cell) * 1.4); margin: 0; }
+  .pp-scenic .pc-klondike .pc-prompt { margin: 0; padding: 4px 9px; min-height: 0; text-align: left; font-size: 12.5px; }
+  .pp-scenic .pc-klondike .pc-stat { min-height: 28px; padding-block: 2px; font-size: 17px; }
+  .pp-scenic .pc-klondike > .pc-grid:not(:last-child) { display: contents; }
+  .pp-scenic .pc-klondike > .pc-grid:not(:last-child) > .pc-gap { display: none; }
+  .pp-scenic .pc-klondike > .pc-grid:not(:last-child) > :nth-child(1) { grid-area: 2 / 1; }
+  .pp-scenic .pc-klondike > .pc-grid:not(:last-child) > :nth-child(2) { grid-area: 2 / 2; }
+  .pp-scenic .pc-klondike > .pc-grid:not(:last-child) > :nth-child(4) { grid-area: 1 / 4; }
+  .pp-scenic .pc-klondike > .pc-grid:not(:last-child) > :nth-child(5) { grid-area: 1 / 5; }
+  .pp-scenic .pc-klondike > .pc-grid:not(:last-child) > :nth-child(6) { grid-area: 2 / 4; }
+  .pp-scenic .pc-klondike > .pc-grid:not(:last-child) > :nth-child(7) { grid-area: 2 / 5; }
+  .pp-scenic .pc-klondike > .pc-grid:last-child { grid-area: 1 / 3 / -1 / 4; height: 100%; min-height: 0; margin: 0 6px; grid-template-rows: minmax(0, 1fr); }
+  .pp-scenic .pc-klondike .pc-column { max-height: 100%; }
+  .pp-scenic .pc-klondike .pc-column > :not(:last-child) { flex: 0 1 auto; min-height: 6px; }
+  .pp-scenic .pc-klondike .pc-column > .pc-slot:not(:last-child) { min-height: 15px; }
+  .pp-scenic .pc-klondike .pc-column > .pc-slot:not(:last-child) > .pc-face { container-type: size; }
+  .pp-scenic .pc-klondike .pc-column > .pc-slot:not(:last-child) .pc-index:first-child { top: max(1px, 8cqh); font-size: min(35cqi, 78cqh); }
+  .pp-scenic .pc-klondike .pc-column > .pc-slot:not(:last-child) .pc-suit { font-size: 1em; }
+}
+
+/* ---------- FreeCell ---------- */
+@media (max-width: 639.98px) and (orientation: portrait) {
+  .pp-scenic > #table > .pd-freecell { --step: clamp(21px, (var(--room-height) - 48vw - 208px) / (var(--n) - 1), 9.8cqi); }
+  .pp-scenic .pd-freecell .pd-columns { min-height: 0; }
+  .pp-scenic .pd-freecell .pc-column > .pc-slot:not(:last-child) .pc-index:first-child { top: calc(var(--step) * .17); font-size: min(38cqi, 19px); }
+}
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic[data-game='freecell'] { --h: 690; --high: calc(var(--tall) * .27); }
+  .pp-stage.pp-scenic > #table > .pd-freecell { --step: clamp(4.4cqi, (100cqh - 96px - 36cqi) / (var(--n) - 1), 9cqi); }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic[data-game='freecell'] { --h: 742; }
+  .pp-stage.pp-scenic > #table > .pd-freecell { --content: min(1036px, (100cqh - 60px) * 1.62); --step: clamp(3.4cqi, (100cqh - 92px - 36cqi) / (var(--n) - 1), 7cqi); }
+}
+@media (hover: hover) and (pointer: fine) and (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic #table .pd-freecell .pc-column > .pc-slot:not(:last-child) { min-height: 16Px; }
+}
+@media (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic > #table > .pd-freecell > .pd-rail { border: 0; padding-bottom: 0; }
+  .pp-stage.pp-scenic > #table > .pd-freecell > .pd-columns { margin: 2.2cqi 0 0; }
+}
+/* Turned over: free cells left, the four suits right, columns between them. */
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-scenic > #table > .pd-freecell {
+    --cell: clamp(42px, 6.4vw, 78px); --step: clamp(17px, (var(--clear) - (100cqi - 4 * var(--cell)) * .175) / (var(--n) - 1), 44px);
+    grid-template: auto auto minmax(0, 1fr) / var(--cell) var(--cell) minmax(0, 1fr) var(--cell) var(--cell); gap: 6px; align-items: start;
+  }
+  .pp-scenic .pd-freecell > .pc-status { grid-area: 1 / 1 / 2 / 3; }
+  .pp-scenic .pd-freecell > .pd-rail { display: contents; }
+  .pp-scenic .pd-freecell > .pd-rail > :nth-child(1) { grid-area: 2 / 1; }
+  .pp-scenic .pd-freecell > .pd-rail > :nth-child(2) { grid-area: 2 / 2; }
+  .pp-scenic .pd-freecell > .pd-rail > :nth-child(3) { grid-area: 3 / 1; }
+  .pp-scenic .pd-freecell > .pd-rail > :nth-child(4) { grid-area: 3 / 2; }
+  .pp-scenic .pd-freecell > .pd-rail > :nth-child(5) { grid-area: 2 / 4; }
+  .pp-scenic .pd-freecell > .pd-rail > :nth-child(6) { grid-area: 2 / 5; }
+  .pp-scenic .pd-freecell > .pd-rail > :nth-child(7) { grid-area: 3 / 4; }
+  .pp-scenic .pd-freecell > .pd-rail > :nth-child(8) { grid-area: 3 / 5; }
+  .pp-scenic .pd-freecell > .pd-columns { grid-area: 1 / 3 / -1 / 4; margin: 0 6px; gap: 5px; }
+}
+
+/* ---------- Spider ---------- */
+@media (max-width: 639.98px) and (orientation: portrait) {
+  .pp-room.pp-scenic[data-game='spider'] { --high: 25dvh; }
+  .pp-scenic > #table > .pc-spider { --step: clamp(21px, (var(--room-height) - 34vw - 250px) / (var(--n) - 1), 9.4cqi); --down: clamp(3cqi, (18 - var(--n)) * .55cqi, 5.5cqi); }
+}
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-scenic > #table > .pc-spider { --step: clamp(17px, (var(--clear) - 14cqi - 46px) / (var(--n) - 1), 40px); --down: 9px; align-content: start; }
+}
+
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic[data-game='spider'] { --h: 640; --high: calc(var(--tall) * .32); }
+  .pp-stage.pp-scenic > #table > .pc-spider { --step: clamp(20Px, (100cqh - 110px - 13cqi) / (var(--n) - 1), 8.4cqi); --down: clamp(2.6cqi, (18 - var(--n)) * .5cqi, 5cqi); }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic[data-game='spider'] { --h: 664; }
+  .pp-stage.pp-scenic > #table > .pc-spider { --step: clamp(20Px, (100cqh - 106px - 13.4cqi) / (var(--n) - 1), 6.4cqi); --down: clamp(2cqi, (18 - var(--n)) * .4cqi, 4cqi); }
+}
+
+/* ---------- Golf ---------- */
+@media (max-width: 639.98px) and (orientation: portrait) {
+  .pp-room.pp-scenic[data-game='golf'] { --high: 23dvh; }
+  .pp-scenic > #table > .pc-golf { --step: clamp(24px, (var(--room-height) - 76vw - 150px) / 4, 12.6cqi); }
+  .pp-scenic .pc-golf .pc-grid { min-height: 0; }
+  .pp-scenic .pc-golf .pc-green { border: 0; }
+  .pp-scenic .pc-golf .pc-green > :is(.pc-deck, .pc-discard) { width: min(27%, 13dvh); }
+}
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-scenic > #table > .pc-golf { --board: 76%; --step: min((var(--clear) - 15.4cqi) / 4, 9cqi); }
+}
+
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic[data-game='golf'] { --h: 760; --high: calc(var(--tall) * .27); }
+  .pp-stage.pp-scenic > #table > .pc-golf { --step: min((100cqh - 24cqi - 32cqi - 96px) / 4, 13cqi); }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic[data-game='golf'] { --h: 740; }
+  .pp-stage.pp-scenic > #table > .pc-golf { --content: min(956px, (100cqh - 184px) / .515); }
+}
+
+/* ---------- Pyramid and Tri Peaks ---------- */
+@media (max-width: 639.98px) and (orientation: portrait) {
+  .pp-scenic .pc-table > .pd-hill { width: 100%; margin: auto 0; }
+  .pp-scenic .pd-pyramid .pd-hill { --rise: clamp(7.9cqi, (var(--room-height) - 80vw - 160px) / 6, 11.8cqi); }
+  .pp-scenic .pd-tripeaks .pd-hill { --rise: clamp(7.1cqi, (var(--room-height) - 80vw - 160px) / 3, 13.4cqi); }
+  .pp-scenic :is(.pd-pyramid, .pd-tripeaks) .pc-green { border: 0; }
+  .pp-scenic .pd-pyramid .pc-green > .pc-slot { flex-basis: min(24%, 12dvh); }
+  .pp-scenic .pd-tripeaks .pc-green > .pc-slot { flex-basis: min(30%, 14dvh); }
+}
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-scenic > #table > .pd-pyramid { --board: min((var(--clear) - 12px) / .67, 100% - 176px); }
+  .pp-scenic > #table > .pd-tripeaks { --board: calc(100% - max(23.5%, 197px)); }
+  .pp-scenic .pd-pyramid > .pc-green { grid-template-columns: repeat(auto-fit, minmax(66px, 1fr)); }
+  .pp-scenic #table .pd-pyramid > .pc-green > * { max-width: min(104px, (var(--clear) - 94px) / 2.8); }
+  .pp-scenic .pc-table > .pd-hill { container-type: inline-size; width: 100%; align-self: center; }
+  .pp-scenic .pd-pyramid > .pd-hill { height: auto; aspect-ratio: 1 / .667; }
+  .pp-scenic .pd-tripeaks > .pd-hill { --rise: 10cqi; height: auto; aspect-ratio: 1 / .44; }
+}
+
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic:is([data-game='pyramid'], [data-game='tripeaks']) { --h: 790; --high: calc(var(--tall) * .27); }
+  .pp-stage.pp-scenic .pd-tripeaks .pd-hill { --rise: 12.4cqi; }
+  .pp-stage.pp-scenic .pd-pyramid .pd-hill { --rise: 8.7cqi; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic[data-game='tripeaks'] { --h: 700; }
+  .pp-stage.pp-scenic .pd-tripeaks .pd-hill { --rise: 8.6cqi; margin-block: auto; }
+  .pp-stage.pp-scenic > #table > .pd-tripeaks { --content: min(1036px, (100cqh - 92px) / .625); }
+  .pp-stage.pp-scenic .pd-tripeaks > .pc-green { margin: auto 0 0; padding: 0; }
+  .pp-stage.pp-scenic :is(.pc-golf, .pd-pyramid, .pd-tripeaks) > .pc-status { margin-bottom: 6px; }
+  .pp-stage.pp-scenic > #table > .pd-pyramid { --content: min(1400px, (100cqh - 94px) / .67 + 230px); --deck: min(140px, (100cqh - 130px) / 4.4); }
+}
+
+/* ---------- Blackjack ---------- */
+/* The cards keep their size and close up as a hand grows: `--k` cards in the width `--room`. */
+.pp-scenic .pd-blackjack .pd-fan { --card: 28cqi; --room: 73cqi; --k: 2; --every: min(var(--card) * .68, (var(--room) - var(--card)) / (var(--k) - 1)); padding: 0 calc(var(--card) - var(--every)) 0 0; flex-wrap: nowrap; gap: 0; }
+.pp-scenic .pd-blackjack .pd-fan:has(> :nth-child(3)) { --k: 3; }
+.pp-scenic .pd-blackjack .pd-fan:has(> :nth-child(4)) { --k: 4; }
+.pp-scenic .pd-blackjack .pd-fan:has(> :nth-child(5)) { --k: 5; }
+.pp-scenic .pd-blackjack .pd-fan:has(> :nth-child(6)) { --k: 6; }
+.pp-scenic .pd-blackjack .pd-fan:has(> :nth-child(7)) { --k: 7; }
+.pp-scenic .pd-blackjack .pd-fan:has(> :nth-child(8)) { --k: 8; }
+.pp-scenic .pd-blackjack .pd-fan:has(> :nth-child(9)) { --k: 9; }
+.pp-scenic .pd-blackjack .pd-fan:has(> :nth-child(10)) { --k: 10; }
+.pp-scenic .pd-blackjack :is(.pd-hand, .pd-rival) .pd-fan .pc-card { flex: none; width: var(--card); margin-right: calc(var(--every) - var(--card)); }
+.pp-scenic .pd-blackjack .pd-rival .pd-fan { --card: 17cqi; --room: 29cqi; }
+.pp-scenic .pd-blackjack .pc-status .pc-prompt { flex: 0 1 auto; }
+@media (max-width: 639.98px) and (orientation: portrait) {
+  .pp-scenic .pd-blackjack .pc-status { flex-direction: row; }
+  .pp-scenic .pd-blackjack .pc-stat { padding-inline: 10px; font-size: 14.5px; }
+  .pp-scenic .pd-blackjack .pc-prompt { padding-inline: 10px; font-size: 12px; }
+  .pp-scenic .pd-blackjack > :is(.pd-hand, .pd-rivals) { margin-block: auto; padding-block: 4px; border: 0; }
+  .pp-scenic .pd-blackjack .pd-stakes .pc-card { width: min(36cqi, 20dvh); }
+  .pp-scenic .pd-blackjack .pd-actions .pc-action { min-height: 52px; }
+  .pp-scenic .pd-blackjack .pd-fan { --card: min(28cqi, 16dvh); }
+  .pp-scenic .pd-crowd .pd-hand .pd-fan { --card: min(18cqi, 9.2dvh); }
+  .pp-scenic .pd-crowd .pd-rivals ~ .pd-hand .pd-fan { --card: min(25cqi, 12.2dvh); }
+  .pp-scenic .pd-crowd .pd-rival .pd-fan { --card: min(17cqi, 8.4dvh); }
+}
+@media (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic > #table > .pd-blackjack { --content: calc(var(--w) * 1px - 44px); }
+  .pp-stage.pp-scenic .pd-blackjack .pd-fan { --card: min(26cqi, (100cqh - 232px) / 2.84); }
+  .pp-stage.pp-scenic .pd-blackjack > .pd-hand { padding-block: 0; }
+  .pp-stage.pp-scenic .pd-crowd .pd-hand .pd-fan { --card: min(20cqi, (100cqh - 300px) * .22); }
+  .pp-stage.pp-scenic .pd-crowd .pd-rivals { margin-block: auto; padding: 0; }
+  .pp-stage.pp-scenic .pd-crowd .pd-rivals ~ .pd-hand .pd-fan { --card: min(24cqi, (100cqh - 300px) * .305); }
+  .pp-stage.pp-scenic .pd-crowd .pd-rival .pd-fan { --card: min(17cqi, (100cqh - 300px) * .187); }
+  .pp-stage.pp-scenic .pd-blackjack .pd-stakes .pc-card { width: min(34cqi, (100cqh - 350px) / 1.5); }
+  .pp-stage.pp-scenic .pd-blackjack:has(> .pp-strip) .pd-stakes .pc-card { width: min(34cqi, (100cqh - 430px) / 1.5); }
+}
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic[data-game='blackjack'] { --h: 780; --high: calc(var(--tall) * .27); }
+}
+/* Turned over: the dealer left, you right, and any rivals between. */
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-scenic > #table > .pd-blackjack { grid-template: auto minmax(0, 1fr) auto / repeat(2, minmax(0, 1fr)); align-items: center; }
+  .pp-scenic > #table > .pd-blackjack:has(> .pp-strip) { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); }
+  .pp-scenic .pd-blackjack > :is(.pc-status, .pp-strip, .pd-actions, .pd-stakes) { grid-column: 1 / -1; flex-direction: row; }
+  .pp-scenic .pd-blackjack .pd-fan { --card: min((var(--clear) - 122px) / 1.4, 15cqi); --room: 35cqi; }
+  .pp-scenic .pd-blackjack .pd-score strong { font-size: 26px; }
+  .pp-scenic .pd-blackjack .pd-actions { width: min(100%, 520px); justify-self: center; gap: 12px; }
+  .pp-scenic .pd-blackjack .pd-stakes { grid-template-columns: auto auto; column-gap: 28px; align-content: center; justify-content: center; justify-items: start; background: none; }
+  .pp-scenic .pd-blackjack .pd-stakes > :first-child { grid-row: 1 / 3; margin: 0; width: min((var(--clear) - 130px) / 1.45, 110px); }
+  .pp-scenic .pd-blackjack .pd-stakes > :nth-child(2) { align-self: end; }
+  .pp-scenic .pd-blackjack .pd-stakes > :nth-child(3) { align-self: start; }
+  .pp-scenic .pd-crowd .pd-hand { gap: 8px; }
+  .pp-scenic .pd-crowd .pd-rivals { gap: 6px; font-size: 13px; }
+  .pp-scenic .pd-crowd .pd-rival { padding: 0; font-size: 12px; white-space: nowrap; }
+  .pp-scenic .pd-crowd .pd-hand .pd-fan { --card: min((var(--clear) - 170px) / 1.4, 10cqi); --room: 21cqi; }
+  .pp-scenic .pd-crowd .pd-rival .pd-fan { --card: min((var(--clear) - 196px) / 1.4, 7cqi); --room: 11.4cqi; }
+}
+
+/* ---------- Memory ---------- */
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic[data-game='pairs'] { --h: 850; }
+  .pp-stage.pp-scenic > #table > .pd-pairs { --content: min(600px, (100cqh - 80px) * .7); }
+  .pp-stage.pp-scenic > #table > .pd-pairs:has(.pp-strip) { --content: min(600px, (100cqh - 144px) * .7); }
+}
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-scenic > #table > .pd-pairs { --used: 58px; justify-items: center; grid-template-rows: auto minmax(0, 1fr); }
+  .pp-scenic > #table > .pd-pairs:has(> .pp-strip) { --used: 110px; grid-template-rows: auto auto minmax(0, 1fr); }
+  .pp-scenic .pd-pairs > :is(.pc-status, .pp-strip) { width: 100%; }
+  .pp-scenic .pd-pairs > .pd-memory { align-self: center; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; width: min(100%, (var(--clear) - var(--used)) / 2.8 * 8 + 56px); }
+}
+
+/* ---------- Crazy Eights and Color Rush ---------- */
+@media (max-width: 639.98px) and (orientation: portrait) {
+  /* Two rows of four, then rows of six that lap over: a longer hand, never a smaller card. */
+  .pp-scenic .pc-table > .pc-hand { --wide: min(22.6cqi, 14dvh); display: grid; grid-template-columns: repeat(4, var(--wide)); gap: 8px; justify-content: center; justify-items: start; border: 0; padding: 8px 0 0; }
+  .pp-scenic .pc-table > .pc-hand:not(:has(> :nth-child(5))) { --wide: 24.4cqi; gap: .7cqi; grid-template-columns: repeat(auto-fit, var(--wide)); }
+  .pp-scenic .pc-table > .pc-hand:not(:has(> :nth-child(4))) { --wide: 26cqi; gap: 2cqi; }
+  .pp-scenic .pc-table > .pc-hand:has(> :nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)) var(--wide); gap: 8px 0; }
+  .pp-scenic .pc-table > .pc-hand:has(> :nth-child(19)) { grid-template-columns: repeat(7, minmax(0, 1fr)) var(--wide); }
+  .pp-scenic #table .pc-table > .pc-hand > .pc-slot { width: var(--wide); max-width: none; }
+  .pp-scenic .pc-eights .pc-center > :is(.pc-deck, .pc-discard) { width: max(23%, min(27%, 11.6dvh)); }
+  .pp-scenic .pc-eights .pc-center { margin-block: auto; }
+  .pp-scenic .pc-eights .pc-choices { gap: 8px; }
+}
+/* On the stage a hand is one row, closing up as it grows; the longest take two. */
+.pp-scenic .pc-hand { --k: 2; }
+.pp-scenic .pc-table > .pc-hand > .pc-slot { position: relative; z-index: 0; }
+.pp-scenic .pc-hand:has(> :nth-child(3)) { --k: 3; }
+.pp-scenic .pc-hand:has(> :nth-child(4)) { --k: 4; }
+.pp-scenic .pc-hand:has(> :nth-child(5)) { --k: 5; }
+.pp-scenic .pc-hand:has(> :nth-child(6)) { --k: 6; }
+.pp-scenic .pc-hand:has(> :nth-child(7)) { --k: 7; }
+.pp-scenic .pc-hand:has(> :nth-child(8)) { --k: 8; }
+.pp-scenic .pc-hand:has(> :nth-child(9)) { --k: 9; }
+.pp-scenic .pc-hand:has(> :nth-child(10)) { --k: 10; }
+.pp-scenic .pc-hand:has(> :nth-child(11)) { --k: 11; }
+.pp-scenic .pc-hand:has(> :nth-child(12)) { --k: 12; }
+.pp-scenic .pc-hand:has(> :nth-child(13)) { --k: 13; }
+.pp-scenic .pc-hand:has(> :nth-child(14)) { --k: 14; }
+.pp-scenic .pc-hand:has(> :nth-child(15)) { --k: 15; }
+.pp-scenic .pc-hand:has(> :nth-child(16)) { --k: 16; }
+.pp-scenic .pc-hand:has(> :nth-child(17)) { --k: 12; justify-content: flex-start; }
+@media (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic .pc-table > .pc-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 0; margin-block: auto 0; padding: 0 0 4px; }
+  .pp-stage.pp-scenic #table .pc-table > .pc-hand > .pc-slot { flex: 0 0 var(--wide); width: var(--wide); max-width: none; margin-right: calc(min(var(--wide) + 12px, (100% - var(--wide)) / (var(--k) - 1) - .3px) - var(--wide)); }
+  .pp-stage.pp-scenic #table .pc-table > .pc-hand > .pc-slot:last-child { margin-right: 0; }
+  .pp-stage.pp-scenic .pc-eights { --free: calc(100cqh - 202px); }
+  .pp-stage.pp-scenic .pc-eights > .pc-center { margin-block: auto; }
+  .pp-stage.pp-scenic .pc-eights > .pc-center > :is(.pc-deck, .pc-discard) { width: min(25cqi, var(--free) * .4); }
+  .pp-stage.pp-scenic .pd-color { --free: calc(100cqh - 272px); }
+  .pp-stage.pp-scenic .pd-color > .dl-crossing { --pile: min(22cqi, var(--free) * .4); grid-template-columns: var(--pile) var(--pile) minmax(0, 1fr); gap: 4cqi; padding: 8px 22px 11px; }
+  .pp-stage.pp-scenic .pd-color > .dl-count-line { margin: 0 0 4px; }
+  .pp-stage.pp-scenic .pd-color .dl-palette { gap: 10px; }
+  .pp-stage.pp-scenic .pd-color .dl-palette .dl-chip { min-height: max(44Px, 52px); }
+  .pp-stage.pp-scenic .pc-eights .pc-choices { gap: 10px; }
+  .pp-stage.pp-scenic .pc-eights .pc-choice { width: 72px; height: 72px; font-size: 44px; }
+  .pp-stage.pp-scenic .pc-eights .pc-call .pc-action { min-height: 44px; margin-top: 10px; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic > #table > :is(.pc-eights, .pd-color) { --content: calc(var(--w) * 1px - 44px); }
+  .pp-stage.pp-scenic:is([data-game='eights'], [data-game='color']) { --h: 700; }
+  .pp-stage.pp-scenic :is(.pc-eights, .pd-color) > .pc-hand { --wide: min(clamp(12.8cqi, 101.2cqi / var(--k) - 1.2cqi, 16cqi), var(--free) * .33); }
+}
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic:is([data-game='eights'], [data-game='color']) { --h: 780; --high: calc(var(--tall) * .27); }
+  .pp-stage.pp-scenic :is(.pc-eights, .pd-color) > .pc-hand { --wide: min(clamp(15.4cqi, 101.4cqi / var(--k) - 1.4cqi, 22cqi), var(--free) * .31); }
+  .pp-stage.pp-scenic :is(.pc-eights, .pd-color) > .pc-hand:has(> :nth-child(9)) { --k: 8; --wide: min(18cqi, var(--free) * .195); justify-content: flex-start; }
+}
+/* Turned over: the pile left, your hand right. */
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-scenic > #table > :is(.pc-eights, .pd-color) { --lines: 2; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+  .pp-scenic :is(.pc-eights, .pd-color) > * { grid-column: 1; }
+  .pp-scenic :is(.pc-eights, .pd-color) > .pc-status { grid-column: 1 / -1; }
+  .pp-scenic :is(.pc-eights, .pd-color) > .pp-strip:has(> :nth-child(3)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pp-scenic :is(.pc-eights, .pd-color) > .pp-strip:has(> :nth-child(3)) :is(strong, .pp-chair-info) { display: inline; margin-right: 6px; }
+  .pp-scenic > #table > .pc-eights { grid-template-rows: auto auto minmax(0, 1fr); }
+  .pp-scenic .pc-eights > .pc-center { align-self: center; gap: 10px; }
+  .pp-scenic .pc-eights > .pc-center > :is(.pc-deck, .pc-discard) { width: 29%; }
+  .pp-scenic .pc-eights .pc-call { min-width: 0; }
+  .pp-scenic .pc-eights .pc-called { white-space: nowrap; font-size: 18px; }
+  .pp-scenic .pc-eights > .pc-hand { grid-area: 2 / 2 / 4 / 3; align-self: center; gap: 8px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pp-scenic .pc-eights:has(.pc-hand > :nth-child(13)) { --lines: 3; }
+  .pp-scenic .pc-eights > .pc-hand:has(> :nth-child(9)) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pp-scenic .pc-eights > .pc-hand > .pc-slot { max-width: min(100%, (var(--clear) - 44px - var(--lines) * 8px) / (var(--lines) * 1.4)); }
+  .pp-scenic > #table > .pd-color { grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .pp-scenic .pd-color > .pp-strip { grid-row: 2 / 4; align-self: start; }
+  .pp-scenic .pd-color > .dl-crossing { grid-row: 4; }
+  .pp-scenic .pd-color > .dl-crossing { align-self: center; grid-template-columns: 31% 31% minmax(0, 1fr); gap: 3%; padding: 10px; border: 1px solid #fff6df24; }
+  /* While you choose a colour, the choices take the place of the stock. */
+  .pp-scenic .pd-color > .dl-crossing:has(.dl-palette) { grid-template-columns: 26% minmax(0, 1fr); }
+  .pp-scenic .pd-color > .dl-crossing:has(.dl-palette) > .dl-stock { display: none; }
+  .pp-scenic .pd-color .dl-call:has(.dl-palette) { width: 100%; gap: 7px; }
+  .pp-scenic .pd-color .dl-palette .dl-chip { font-size: 13px; }
+  .pp-scenic .pd-color > :is(.dl-recap, .dl-count-line) { grid-area: 2 / 2; align-self: start; font-size: 14px; }
+  .pp-scenic .pd-color > .dl-recap ~ .dl-count-line { display: none; }
+  /* A long hand closes up instead of growing another row. */
+  .pp-scenic .pd-color > .dl-rush-hand { --wide: min(22%, (var(--clear) - 96px) / 2.8); --per: 4; grid-area: 3 / 2 / 6 / 3; align-content: center; gap: 8px 0; }
+  .pp-scenic .pd-color > .dl-rush-hand:not(:has(> :nth-child(9))) { --wide: min(12.4cqi, (var(--clear) - 96px) / 2.8); justify-self: center; width: calc(4 * (var(--wide) + 8px) + 1px); max-width: 100%; }
+  .pp-scenic .pd-color > .dl-rush-hand:has(> :nth-child(5)):not(:has(> :nth-child(7))) { --per: 3; width: calc(3 * (var(--wide) + 8px) + 1px); }
+  .pp-scenic .pd-color > .dl-rush-hand:has(> :nth-child(9)) { --per: 6; justify-content: flex-start; }
+  .pp-scenic .pd-color > .dl-rush-hand:has(> :nth-child(13)) { --per: 8; }
+  .pp-scenic #table .pd-color > .dl-rush-hand > .pc-slot { flex: 0 0 var(--wide); max-width: none; margin-right: min(8px, (100% - var(--wide)) / (var(--per) - 1) - var(--wide) - 1px); }
+}
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) and (max-width: 640px) {
+  .pp-scenic .pc-eights > .pc-center:has(.pc-choices) > .pc-deck { display: none; }
+}
+
+/* ---------- Poker: Five Card Draw, Texas Hold'em, Seven Card Stud ---------- */
+/* Your own cards are the big ones: `--mine` wide, and they lap over when `--of` of them fill the `--span`. */
+.pp-scenic .dl-poker { --mine: 25cqi; --span: 96cqi; --wide: 18%; }
+.pp-scenic[data-game='stud'] .dl-poker { --mine: 22cqi; --wide: 14%; }
+.pp-scenic .dl-line { --of: 2; --every: min(var(--mine) + 1.5cqi, (var(--span) - var(--mine)) / (var(--of) - 1)); }
+.pp-scenic .dl-line:has(> :nth-child(3)) { --of: 3; }
+.pp-scenic .dl-line:has(> :nth-child(4)) { --of: 4; }
+.pp-scenic .dl-line:has(> :nth-child(5)) { --of: 5; }
+.pp-scenic .dl-line:has(> :nth-child(6)) { --of: 6; }
+.pp-scenic .dl-line:has(> :nth-child(7)) { --of: 7; }
+.pp-scenic #table .dl-poker > :is(.dl-mine, .dl-middle + .dl-row) > .dl-line { gap: 0; }
+.pp-scenic #table .dl-poker > :is(.dl-mine, .dl-middle + .dl-row) > .dl-line > * { flex: 0 0 var(--mine); max-width: none; }
+.pp-scenic #table .dl-poker > :is(.dl-mine, .dl-middle + .dl-row) > .dl-line > * + * { margin-left: calc(var(--every) - var(--mine)); }
+.pp-scenic .dl-poker .dl-line > .pc-slot { position: relative; z-index: 0; }
+.pp-scenic .dl-poker .dl-line > .pc-slot.pc-selected { z-index: 0; transform: translateY(-5px); }
+@media (max-width: 639.98px) and (orientation: portrait) {
+  .pp-scenic .dl-poker .dl-actions .pc-action { min-height: 52px; }
+  .pp-scenic .dl-poker { --mine: min(25cqi, 13.4dvh); }
+  .pp-scenic[data-game='stud'] .dl-poker { --mine: min(22cqi, 12dvh); }
+  .pp-scenic[data-game='holdem'] .dl-poker { --mine: min(25cqi, 12.4dvh); }
+  .pp-scenic[data-game='holdem'] .dl-crowd { --mine: min(32cqi, 16dvh); }
+  /* Two cards leave room for the name beside them. */
+  .pp-scenic[data-game='holdem'] .dl-poker > .dl-row:not(.dl-middle) { flex-direction: row; }
+  .pp-scenic[data-game='holdem'] .dl-poker > .dl-row:not(.dl-middle) > .dl-caption { flex: 0 0 22%; width: auto; display: grid; justify-items: start; text-align: left; gap: 2px; }
+  .pp-scenic[data-game='holdem'] .dl-poker > .dl-row:not(.dl-middle) > .dl-line { flex: 1; width: auto; margin-right: 22%; }
+  .pp-scenic[data-game='holdem'] #table .dl-poker > .dl-row:not(.dl-middle, .dl-mine, .dl-middle + .dl-row) > .dl-line > .pc-card { flex: 0 0 min(17cqi, 9dvh); }
+  .pp-room.pp-scenic[data-game='draw']:has(.dl-crowd) { --high: 28dvh; }
+  .pp-room.pp-scenic[data-game='holdem']:has(.dl-crowd) { --high: 24dvh; }
+}
+@media (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic > #table > .dl-poker { --content: calc(var(--w) * 1px - 44px); --free: calc(100cqh - 276px); --span: 75cqi; }
+  .pp-stage.pp-scenic > #table > .dl-poker:has(> .dl-five) { --free: calc(100cqh - 303px); }
+  .pp-stage.pp-scenic .dl-poker .dl-line > .pc-slot.pc-selected { transform: translateY(-10px); }
+  .pp-stage.pp-scenic .dl-poker > .dl-row { padding-block: 4px; }
+  .pp-stage.pp-scenic .dl-poker > .dl-middle { padding-block: 10px; }
+  .pp-stage.pp-scenic .dl-poker .dl-five { padding-block: 4px; }
+  .pp-stage.pp-scenic #table .dl-poker > .dl-row:not(.dl-mine, .dl-middle + .dl-row) > .dl-line { gap: 0; }
+  .pp-stage.pp-scenic #table .dl-poker > .dl-row:not(.dl-mine, .dl-middle + .dl-row) > .dl-line > .pc-card { flex: 0 0 var(--wide); margin-right: min(10px, (100% - var(--wide)) / (var(--of) - 1) - var(--wide)); }
+  .pp-stage.pp-scenic #table .dl-poker > .dl-row:not(.dl-mine, .dl-middle + .dl-row) > .dl-line > .pc-card:last-child { margin-right: 0; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic > #table > .dl-poker { --wide: min(14.5cqi, var(--free) * .27); --mine: min(15cqi, var(--free) * .34); }
+  .pp-stage.pp-scenic[data-game='holdem'] > #table > .dl-poker { --wide: min(14.5cqi, var(--free) * .211); --mine: min(20cqi, var(--free) * .233); }
+  .pp-stage.pp-scenic[data-game='holdem'] > #table > .dl-crowd:not(:has(> .dl-seat)) { --wide: min(14.5cqi, var(--free) * .32); --mine: min(20cqi, var(--free) * .35); }
+  .pp-stage.pp-scenic[data-game='draw'] > #table > .dl-crowd:not(:has(> .dl-seat)) { --span: 97cqi; --mine: min(18.4cqi, var(--free) * .56); }
+  .pp-stage.pp-scenic > #table > .dl-crowd:has(> .dl-seat) { --wide: min(14.5cqi, var(--free) * .142); --mine: min(15cqi, var(--free) * .26); }
+}
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic:is([data-game='draw'], [data-game='holdem'], [data-game='stud']) { --h: 780; --high: calc(var(--tall) * .27); }
+  .pp-stage.pp-scenic > #table > .dl-poker { --free: calc(100cqh - 356px); --span: 97cqi; --mine: min(18.4cqi, var(--free) * .32); --wide: min(17cqi, var(--free) * .25); }
+  .pp-stage.pp-scenic[data-game='stud'] > #table > .dl-poker { --mine: min(22cqi, var(--free) * .32); --wide: min(16cqi, var(--free) * .22); }
+  .pp-stage.pp-scenic[data-game='holdem'] > #table > .dl-poker { --mine: min(24cqi, var(--free) * .235); --wide: min(17cqi, var(--free) * .204); }
+  .pp-stage.pp-scenic[data-game='holdem'] > #table > .dl-crowd:not(:has(> .dl-seat)) { --mine: min(30cqi, var(--free) * .34); --wide: min(17cqi, var(--free) * .24); }
+  .pp-stage.pp-scenic > #table > .dl-crowd:has(> .dl-seat) { --wide: min(13cqi, var(--free) * .13); --mine: min(20cqi, var(--free) * .25); }
+}
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic > #table > .dl-poker:has(> .dl-five) { --free: calc(100cqh - 384px); }
+}
+/* A name stands over the cards when they need the whole width. */
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic .dl-poker > .dl-row:not(.dl-seat) { flex-direction: column; gap: 8px; }
+  .pp-stage.pp-scenic .dl-poker > .dl-row:not(.dl-seat) > .dl-caption { flex: none; width: 100%; display: flex; align-items: baseline; justify-content: center; gap: 14px; }
+  .pp-stage.pp-scenic .dl-poker > .dl-row:not(.dl-seat) > .dl-line { flex: none; width: 100%; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic[data-game='draw'] .dl-crowd:not(:has(> .dl-seat)) > .dl-mine { flex-direction: column; gap: 10px; }
+  .pp-stage.pp-scenic[data-game='draw'] .dl-crowd:not(:has(> .dl-seat)) > .dl-mine > .dl-caption { flex: none; width: 100%; display: flex; align-items: baseline; justify-content: center; gap: 14px; }
+  .pp-stage.pp-scenic[data-game='draw'] .dl-crowd:not(:has(> .dl-seat)) > .dl-mine > .dl-line { flex: none; width: 100%; }
+}
+/* Hold'em with company: the others' cards stand side by side over the board. */
+@media (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic[data-game='holdem'] > #table > .dl-crowd:has(> .dl-seat) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-content: space-between; --wide: min(14.5cqi, var(--free) * .21); --mine: min(20cqi, var(--free) * .22); }
+  .pp-stage.pp-scenic[data-game='holdem'] .dl-crowd:has(> .dl-seat) > * { grid-column: 1 / -1; margin-block: 0; }
+  .pp-stage.pp-scenic[data-game='holdem'] #table .dl-crowd > .dl-seat { --wide: min(13cqi, var(--free) * .16); grid-column: span 2; flex-direction: column; gap: 6px; }
+  .pp-stage.pp-scenic[data-game='holdem'] #table .dl-crowd:not(:has(> .dl-seat + .dl-seat + .dl-seat)) > .dl-seat { grid-column: span 3; }
+  .pp-stage.pp-scenic[data-game='holdem'] #table .dl-crowd > .dl-seat > .dl-line { flex: none; width: 100%; }
+}
+/* Hold'em, upright: the others' cards stand side by side. */
+@media (max-width: 639.98px) and (orientation: portrait) {
+  .pp-scenic[data-game='holdem'] #table > .dl-crowd:has(> .dl-seat) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-content: space-between; }
+  .pp-scenic[data-game='holdem'] .dl-crowd:has(> .dl-seat) > * { grid-column: 1 / -1; }
+  .pp-scenic[data-game='holdem'] #table .dl-crowd > .dl-seat { grid-column: span 2; flex-direction: column; align-self: start; padding: 0; }
+  .pp-scenic[data-game='holdem'] #table .dl-crowd:not(:has(> .dl-seat + .dl-seat + .dl-seat)) > .dl-seat { grid-column: span 3; }
+  .pp-scenic[data-game='holdem'] #table .dl-crowd > .dl-seat > .dl-caption { flex: none; width: 100%; justify-items: center; text-align: center; }
+  .pp-scenic[data-game='holdem'] #table .dl-crowd > .dl-seat > .dl-line { flex: none; width: 100%; margin: 0; }
+  .pp-scenic[data-game='holdem'] #table .dl-crowd > .dl-seat > .dl-line > .pc-card { flex: 0 0 min(13cqi, 7dvh); }
+}
+/* Turned over: the others and the board left, your cards and the buttons right. */
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-scenic > #table > .dl-poker { --mine: min((var(--clear) - 178px) / 1.4, 13cqi); --span: 47.6cqi; row-gap: 0; grid-template: auto repeat(12, minmax(calc((var(--clear) - 56px) / 12), auto)) / repeat(3, minmax(0, 1fr)) minmax(0, 3.1fr); }
+  .pp-scenic[data-game='holdem'] > #table > .dl-poker { --span: 40cqi; --wide: min(10.6cqi, (var(--clear) - 124px) / 2.8); grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2.2fr); }
+  .pp-scenic .dl-poker > .pc-status { grid-column: 1 / -1; margin-bottom: 6px; }
+  .pp-scenic .dl-poker > .pp-strip { grid-area: 2 / 4 / 4 / 5; align-self: start; }
+  .pp-scenic .dl-poker > .dl-row { grid-area: 2 / 1 / 8 / 4; }
+  .pp-scenic .dl-poker > .dl-middle { grid-row: 8 / 14; }
+  .pp-scenic .dl-poker > .dl-seat { grid-row: span 4; }
+  .pp-scenic .dl-poker > :is(.dl-mine, .dl-middle + .dl-row) { grid-area: 4 / 4 / 12 / 5; }
+  .pp-scenic .dl-poker > .dl-five { grid-area: 10 / 4 / 12 / 5; align-self: center; padding: 0; font-size: 12px; white-space: nowrap; }
+  .pp-scenic .dl-poker:has(> .dl-five) > .dl-middle + .dl-row { grid-row: 4 / 10; }
+  .pp-scenic > #table > .dl-poker:has(> .dl-actions):has(> .dl-five) { --mine: min((var(--clear) - 218px) / 1.4, 13cqi); }
+  .pp-scenic .dl-poker > .dl-actions { grid-area: 11 / 4 / 14 / 5; align-self: end; }
+  /* Hold'em shows the others' two cards side by side over the board. */
+  .pp-scenic[data-game='holdem'] #table .dl-crowd > .dl-seat { grid-area: 2 / 1 / 8 / 2; flex-direction: column; }
+  .pp-scenic[data-game='holdem'] #table .dl-crowd > .dl-seat + .dl-seat { grid-column: 2; }
+  .pp-scenic[data-game='holdem'] #table .dl-crowd > .dl-seat + .dl-seat + .dl-seat { grid-column: 3; }
+  .pp-scenic .dl-crowd:not(:has(> .dl-seat)) > .dl-middle { grid-row: 2 / 14; }
+  /* With nothing to show for the others, your hand has the table. */
+  .pp-scenic #table .dl-crowd:not(:has(> :is(.dl-seat, .dl-middle))) > * { grid-column: 1 / -1; }
+  .pp-scenic > #table > .dl-crowd:not(:has(> :is(.dl-seat, .dl-middle))) { --span: 96cqi; }
+  .pp-scenic .dl-poker .dl-caption strong { font-size: 17px; }
+  .pp-scenic .dl-poker .dl-caption span { font-size: 12px; }
+  /* A name stands over a long row of cards and beside a short one. */
+  .pp-scenic .dl-poker > .dl-row { align-self: center; flex-direction: column; gap: 5px; }
+  .pp-scenic .dl-poker > .dl-row > .dl-caption { flex: none; width: 100%; display: flex; align-items: baseline; justify-content: center; gap: 10px; }
+  .pp-scenic .dl-poker > .dl-row > .dl-line { width: 100%; flex: none; }
+  .pp-scenic .dl-poker > .dl-middle { padding-block: 6px; }
+  /* The others' cards lap over before they get small: they are `--wide`, one line of them. */
+  .pp-scenic .dl-poker { --wide: min(11.6cqi, (var(--clear) - 124px) / 2.8); }
+  .pp-scenic[data-game='stud'] .dl-poker { --wide: 8.7cqi; }
+  .pp-scenic .dl-crowd { --wide: min(8.6cqi, (var(--clear) - 60px) / 4.8); }
+  .pp-scenic[data-game='stud'] .dl-crowd { --wide: min(5.9cqi, (var(--clear) - 60px) / 4.8); }
+  .pp-scenic #table .dl-poker > .dl-row:not(.dl-mine, .dl-middle + .dl-row) > .dl-line { gap: 0; }
+  .pp-scenic #table .dl-poker > .dl-row:not(.dl-mine, .dl-middle + .dl-row) > .dl-line > .pc-card { flex: 0 0 var(--wide); margin-right: min(var(--dl-gap), (100% - var(--wide)) / (var(--of) - 1) - var(--wide)); }
+  .pp-scenic #table .dl-poker > .dl-row:not(.dl-mine, .dl-middle + .dl-row) > .dl-line > .pc-card:last-child { margin-right: 0; }
+  .pp-scenic #table .dl-crowd > .dl-seat { flex-direction: row; }
+  .pp-scenic #table .dl-crowd > .dl-seat > .dl-caption { flex: 0 0 21%; display: grid; justify-items: start; gap: 1px; text-align: left; }
+  .pp-scenic #table .dl-crowd > .dl-seat > .dl-line { flex: 1; width: auto; gap: 3px; }
+  .pp-scenic[data-game='holdem'] #table .dl-crowd > .dl-seat > .dl-caption { flex: none; justify-items: center; }
+  .pp-scenic[data-game='holdem'] #table .dl-crowd > .dl-seat > .dl-line { flex: none; width: 100%; }
+  .pp-scenic[data-game='holdem'] #table .dl-crowd > .dl-seat > .dl-line { --wide: min(47%, (var(--clear) - 150px) / 2.8); }
+  .pp-scenic .dl-poker .dl-emblem :is(strong, span) { font-size: 18px; white-space: nowrap; }
+}
+
+/* ---------- the end of a game ---------- */
+/* A cleared table is an empty one, so the place takes over: the land rises, and only what is
+   left of the game stands on the cloth. `--one` is the width of a card in that last picture. */
+.pp-room.pp-scenic:has(> #outcome > .pp-result):has(> #table > :is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks)):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back))) { --high: 48dvh; --mark-y: 21vh; --mark-size: 30vh; }
+.pp-room.pp-scenic:has(> #outcome > .pp-result):has(> #table > :is(.pc-eights, .pd-color)):not(:has(.pc-hand > *)) { --high: 38dvh; --mark-y: 24vh; --mark-size: 34vh; }
+.pp-room.pp-scenic:has(> #outcome > .pp-result):has(> #table > .dl-poker):not(:has(.dl-actions)) { --high: 36dvh; }
+.pp-room.pp-scenic:has(> #outcome > .pp-result):has(> #table > .pc-spider):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back))) { --high: 74dvh; --mark-y: 10vh; --mark-size: 17vh; }
+.pp-scenic:has(> #outcome > .pp-result) > #table > :is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back))) > :is(.pc-grid:not(.pd-rail), .pd-hill) { display: none; }
+.pp-scenic:has(> #outcome > .pp-result) > #table > .pd-freecell:is(:is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back)))) > .pd-rail > :nth-child(-n + 4) { display: none; }
+.pp-scenic:has(> #outcome > .pp-result) > #table > .pd-freecell:is(:is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back)))) > .pd-rail { display: flex; justify-content: center; gap: 12px; border: 0; padding: 0; }
+.pp-scenic:has(> #outcome > .pp-result) > #table > .pc-spider:is(:is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back)))) > .pc-status > :is(.pc-prompt, .pc-action) { display: none; }
+.pp-scenic:has(> #outcome > .pp-result) > #table > :is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back))) > :is(.pd-rail, .pc-green) { margin-block: auto; padding: 0; }
+.pp-scenic:has(> #outcome > .pp-result) > #table > :is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back))) > :is(.pd-rail, .pc-green) > * { flex: 0 1 var(--one); width: var(--one); max-width: none; }
+.pp-scenic:has(> #outcome > .pp-result) > #table > :is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back))) { min-height: 0; }
+.pp-scenic:has(> #outcome > .pp-result) > #table > :is(.pc-eights, .pd-color):not(:has(.pc-hand > *)) > :is(.pc-hand, .dl-count-line) { display: none; }
+/* A match of poker ends on its scoreboard. */
+.pp-scenic > #table > .dl-poker:not(:has(> .dl-actions)) { display: flex; flex-direction: column; gap: 10px; }
+.pp-scenic > #table > .dl-poker:not(:has(> .dl-actions)) > .dl-five { flex: 1 1 auto; max-height: 104px; display: grid; place-content: center; padding: 8px 14px; border-radius: 14px; background: var(--plate); box-shadow: inset 0 0 0 1px #fff6df2e; color: #fff6df; font-weight: 700; font-size: clamp(15px, 4.6cqi, 24px); line-height: 1.3; text-wrap: balance; white-space: normal; }
+@media (max-width: 639.98px) and (orientation: portrait) {
+  .pp-scenic > #table > :is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back))) { --one: min(22.6cqi, 15dvh); }
+  .pp-scenic > #table > :is(.pc-golf, .pd-pyramid, .pd-tripeaks):is(:is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back)))) { --one: min(27cqi, 15dvh); }
+  /* Memory keeps its cards on the table, so they make room for the result. */
+  .pp-scenic:has(> #outcome > .pp-result) .pd-pairs > .pd-memory { width: min(100%, (100dvh - 296px) * .72); margin-inline: auto; }
+  .pp-scenic:has(> #outcome > .pp-result) .pd-pairs > .pp-strip ~ .pd-memory { width: min(100%, (100dvh - 346px) * .72); }
+}
+@media (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic:has(> #outcome > .pp-result):has(> #table > :is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks)):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back))) { --h: 390; --band: calc(var(--tall) * .54); --sink: 0Px; --tuck: calc(74 * min(var(--frame) / var(--w), (var(--tall) - var(--band)) / (var(--h) - 74))); }
+  .pp-stage.pp-scenic:has(> #outcome > .pp-result):has(> #table > .pc-spider):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back))) { --band: calc(var(--tall) * .78); }
+  .pp-stage.pp-scenic:has(> #outcome > .pp-result):has(> #table > :is(.pc-eights, .pd-color)):not(:has(.pc-hand > *)) { --h: 480; --band: calc(var(--tall) * .4); --sink: 0Px; --tuck: calc(74 * min(var(--frame) / var(--w), (var(--tall) - var(--band)) / (var(--h) - 74))); }
+  .pp-stage.pp-scenic:has(> #outcome > .pp-result):has(> #table > .dl-poker):not(:has(.dl-actions)) { --h: 470; --band: calc(var(--tall) * .4); --sink: 0Px; --tuck: calc(74 * min(var(--frame) / var(--w), (var(--tall) - var(--band)) / (var(--h) - 74))); }
+  .pp-stage.pp-scenic:has(> #outcome > .pp-result) > #table > :is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back))) { --content: calc(var(--w) * 1px - 44px); --one: min(20cqi, (100cqh - 96px) / 1.45); }
+  .pp-stage.pp-scenic:has(> #outcome > .pp-result) #table .pd-pyramid:is(:is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back)))) .pc-green { position: static; translate: none; flex-direction: row; }
+  .pp-stage.pp-scenic:has(> #outcome > .pp-result) > #table > :is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back))) > :is(.pd-rail, .pc-green) > * { flex: none; width: var(--one); }
+  .pp-stage.pp-scenic:has(> #outcome > .pp-result) > #table > .pc-eights:is(:is(.pc-eights, .pd-color):not(:has(.pc-hand > *))) { --free: calc((100cqh - 196px) * 1.7); }
+  .pp-stage.pp-scenic:has(> #outcome > .pp-result) > #table > .pd-color:is(:is(.pc-eights, .pd-color):not(:has(.pc-hand > *))) { --free: calc((100cqh - 228px) * 1.7); }
+  .pp-stage.pp-scenic > #table > .dl-poker:not(:has(> .dl-actions)) > .dl-five { max-height: 88px; padding-block: 6px; font-size: clamp(17px, 3cqi, 25px); }
+}
+@media (max-width: 639.98px) and (max-height: 640px) and (orientation: portrait) {
+  .pp-scenic > #table > .dl-poker:not(:has(> .dl-actions)) { gap: 4px; }
+  .pp-scenic > #table > .dl-poker:not(:has(> .dl-actions)) > .dl-five { padding-block: 3px; }
+}
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic:has(> #outcome > .pp-result)[data-game='pairs'] { --band: max(var(--tall) * .19, 96Px); }
+  .pp-stage.pp-scenic:has(> #outcome > .pp-result) > #table > .pd-pairs:has(> .pp-strip) { --content: min(600px, (100cqh - 166px) * .7); }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic:has(> #outcome > .pp-result)[data-game='pairs'] { --band: max(var(--tall) * .18, 84Px); }
+  .pp-stage.pp-scenic:has(> #outcome > .pp-result)[data-game='pairs']:has(.pp-strip) { --band: max(var(--tall) * .15 - 28Px, 44Px); }
+  .pp-stage.pp-scenic:has(> #outcome > .pp-result):has(> #table > .dl-poker):not(:has(.dl-actions)):has(.dl-crowd) { --band: calc(var(--tall) * .38 - 26Px); }
+  .pp-stage.pp-scenic > #table > .dl-poker:not(:has(> .dl-actions)) { --content: min(100vw - 60Px, 980Px); }
+  /* Four lines stand two by two. */
+  .pp-stage.pp-scenic > #table > .dl-crowd:is(.dl-poker:not(:has(> .dl-actions))) { display: grid; grid-template: auto auto / repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, max(36Px, 76px)); }
+  .pp-stage.pp-scenic > #table > .dl-crowd:is(.dl-poker:not(:has(> .dl-actions))) > :is(.pc-status, .pp-strip) { grid-column: 1 / -1; }
+  .pp-stage.pp-scenic > #table > .dl-crowd:is(.dl-poker:not(:has(> .dl-actions))) > .dl-five { font-size: 19Px; }
+}
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-scenic:has(> #outcome > .pp-result) > #table > :is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back))) { --one: calc((100dvh - 214px) * .56); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .pp-scenic:has(> #outcome > .pp-result) > #table > :is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back))) > .pc-status { width: 100%; flex-direction: row; }
+  .pp-scenic:has(> #outcome > .pp-result) > #table > .pd-pairs { min-height: 0; }
+  .pp-scenic:has(> #outcome > .pp-result) > #table > .pd-pairs:has(> .pp-strip) { --used: 118px; }
+  .pp-scenic:has(> #outcome > .pp-result) > #table > :is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back))) .pc-prompt { margin-left: auto; }
+  .pp-scenic:has(> #outcome > .pp-result) > #table > :is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back))) > :is(.pd-rail, .pc-green) { display: flex; align-self: center; gap: 14px; }
+  .pp-scenic:has(> #outcome > .pp-result) > #table > :is(.pd-freecell, .pc-spider, .pc-golf, .pd-pyramid, .pd-tripeaks):not(:has(:is(.pc-column, .pd-hill) :is(.pc-face, .pc-back))) > :is(.pd-rail, .pc-green) > * { flex: none; width: var(--one); }
+  .pp-scenic:has(> #outcome > .pp-result) > #table > :is(.pc-eights, .pd-color):not(:has(.pc-hand > *)) { --one: calc((100dvh - 214px) * .56); min-height: 0; grid-template: auto auto / minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px 22px; }
+  .pp-scenic:has(> #outcome > .pp-result) > #table > :is(.pc-eights, .pd-color):not(:has(.pc-hand > *)) > .pp-strip { grid-area: 2 / 1; align-self: center; grid-auto-flow: row; grid-template-columns: 1fr; }
+  .pp-scenic:has(> #outcome > .pp-result) > #table > :is(.pc-eights, .pd-color):not(:has(.pc-hand > *)) > :is(.pc-center, .dl-crossing) { grid-area: 2 / 2; justify-content: start; grid-template-columns: var(--one) var(--one) minmax(0, 1fr); gap: 14px; }
+  .pp-scenic:has(> #outcome > .pp-result) > #table > .pc-eights:is(:is(.pc-eights, .pd-color):not(:has(.pc-hand > *))) > .pc-center > :is(.pc-deck, .pc-discard) { flex: none; width: var(--one); }
+  .pp-scenic > #table > .dl-poker:not(:has(> .dl-actions)) { display: grid; grid-template: auto auto / repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); min-height: 0; gap: 8px; }
+  .pp-scenic > #table > .dl-poker:not(:has(> .dl-actions)) > * { grid-area: auto; }
+  .pp-scenic > #table > .dl-poker:not(:has(> .dl-actions)) > :is(.pc-status, .pp-strip) { grid-column: 1 / -1; margin: 0; }
+  .pp-scenic > #table > .dl-poker:not(:has(> .dl-actions)) > .dl-five { align-self: stretch; min-height: 44px; padding: 6px 12px; font-size: 16px; }
+}
+/* On a small phone turned over, the result needs the room that the picker's title takes. */
+@media (orientation: landscape) and (max-height: 599.98px) and (max-width: 740px) {
+  .pp-scenic:has(> #table > .pc-table) .pp-result .pp-seats-label { width: min-content; line-height: 1.15; }
+  .pp-scenic:has(> #table > .pc-table) .pp-result .pp-seats .pp-button { min-width: 44px; padding-inline: 4px; }
+  .pp-scenic:has(> #table > .pc-table) .pp-result:has(.pp-seats) strong { flex: 1 1 0; }
+}

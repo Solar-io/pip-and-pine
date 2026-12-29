@@ -1,0 +1,302 @@
+/* A phone game is pinned to the whole screen from its start cover on, even when the browser
+   won't enter fullscreen. The toolbar is away during play and floats over the picture on Pause. */
+.pp-room:has(.arc.arc-live:not(.field-desktop)[data-running='true']) :is(.pp-bar, #screen-note),
+.pp-focus .pp-room:has(.arc-live.field-desktop) :is(.pp-bar, #screen-note) {
+  display: none;
+}
+.pp-room:has(.arc-live[data-running='false'], .pw-still) .pp-bar {
+  position: relative;
+  z-index: 4;
+  background: none;
+  border-color: transparent;
+}
+.pp-room:has(.arc-live[data-running='false'], .pw-still) .pp-bar :is(button, #fullscreen) {
+  color: #fff5da;
+  background: #0b2a2ce6;
+  border: 1px solid #fff5da42;
+  box-shadow: none;
+}
+.pp-room:has(.arc-live[data-running='false'], .pw-still) .pp-play-tools :is(button, #fullscreen)[aria-pressed='false'] {
+  color: #b9cdc2;
+}
+.pp-room:has(.arc-live[data-running='false'], .pw-still) .pp-play-tools :is(button, #fullscreen)[aria-pressed='true'] {
+  color: #103d33;
+  background: #ffce69;
+}
+/* Cut-out lettering, as on the touch areas: it reads on snow, sand and night. */
+.pp-room:has(.arc-live[data-running='false'], .pw-still) .pp-heading :is(h1, span) {
+  color: #fff9e6;
+  text-shadow: 1.5px 0 #0b2a2c, -1.5px 0 #0b2a2c, 0 1.5px #0b2a2c, 0 -1.5px #0b2a2c, 1px 1px #0b2a2c,
+    -1px 1px #0b2a2c, 1px -1px #0b2a2c, -1px -1px #0b2a2c, 0 2.5px #0b2a2c;
+}
+.pp-room:has(.arc-live[data-running='false'], .pw-still) #screen-note:not(:empty) {
+  position: fixed;
+  z-index: 4;
+  inset: auto 0 calc(var(--safe-bottom) + 10px);
+  margin: 0 auto;
+}
+/* The toolbar is one more inset: the field, the cards and the instruments all start below it. */
+:is(.arc-live, .pw)[data-running='false'] {
+  --safe-top: var(--shelf, env(safe-area-inset-top, 0px));
+  --room-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+}
+/* One shade over the field and the scenery around it, so that the frame stays invisible. */
+.arc-live[data-running='false'] {
+  --veil: #07222238;
+}
+.arc-live[data-running='false'] .arc-cover {
+  background: var(--veil);
+  border-radius: 0;
+}
+.arc-live[data-running='false']:has(.arc-scene)::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: -1;
+  width: 100%;
+  height: 100lvh;
+  background: var(--veil);
+  pointer-events: none;
+}
+/* After the end the result hangs under the toolbar, on the same picture. */
+.pp-room:has(.arc-live.arc-over) #outcome {
+  position: relative;
+  z-index: 4;
+}
+.pp-room:has(.arc-live.arc-over) .pp-result {
+  margin-block: 6px 8px;
+}
+.pp-room:has(.arc-live.arc-over) #outcome .pp-trial {
+  width: fit-content;
+  max-width: min(100%, 700px);
+  margin: 0 auto;
+  padding: 7px 16px;
+  text-wrap: balance;
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .pp-room:has(.arc-live.arc-over) #outcome {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 5px 8px;
+  }
+  .pp-room:has(.arc-live.arc-over) .pp-result {
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin: 0;
+    padding: 5px 6px 5px 16px;
+  }
+  .pp-room:has(.arc-live.arc-over) .pp-result strong {
+    font-size: 20px;
+  }
+  .pp-room:has(.arc-live.arc-over) .pp-result .pp-button {
+    min-height: 44px;
+    padding-block: 8px;
+  }
+  .pp-room:has(.arc-live.arc-over) #outcome .pp-trial {
+    margin: 0;
+  }
+}
+/* --edge-top and --edge-bottom are sampled from the picture in play. They colour what the
+   browser keeps for itself: its bars, and the strips beside a notch. */
+html:has(.arc-live),
+html:has(.pw[data-running])[style*='--edge-top'] {
+  background: var(--edge-top, #092f29);
+  overscroll-behavior: none;
+}
+body:has(.arc-live),
+html[style*='--edge-top'] body:has(.pw[data-running]) {
+  background: var(--edge-top, #092f29)
+    linear-gradient(var(--edge-top, #092f29) 50%, var(--edge-bottom, #092f29) 50%);
+  overflow: hidden;
+}
+/* The picture takes the whole screen. The padding keeps the field and every control
+   exactly where the clear part of the screen puts them. */
+.pp-room .arc.arc-live[data-running] {
+  position: fixed;
+  inset: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  height: 100dvh;
+  margin: 0;
+  padding: var(--safe-top) var(--safe-side) var(--safe-bottom);
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--edge-bottom, #0b3934);
+  touch-action: none;
+}
+/* Behind the field, and on under a toolbar that floats over the page. */
+.arc .arc-scene {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: -1;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+}
+.arc-live .arc-stage {
+  border-radius: 0;
+  min-width: 0;
+}
+.arc-live .arc-hud {
+  padding: 4px 8px;
+  gap: 5px;
+}
+.arc-live .arc-hud strong {
+  font-variant-numeric: tabular-nums;
+}
+.arc-live .arc-hud button {
+  min-width: 44px;
+}
+.arc-live.arc-defense .arc-pad:not([hidden]),
+.arc-live.arc-defense .arc-hint:not(:empty) {
+  display: none;
+}
+@media (orientation: portrait), (orientation: landscape) and (min-height: 531px) {
+  .pp-room .arc.arc-live[data-running] {
+    display: grid;
+    grid-template-rows: auto auto auto auto;
+    align-content: space-evenly;
+    justify-items: center;
+    --free: 176px;
+  }
+  .arc-live .arc-hud,
+  .arc-live .arc-pad {
+    width: min(100%, 550px);
+  }
+  .arc-live .arc-pad {
+    padding: 5px 8px 9px;
+  }
+  .arc-live .arc-hint:not(:empty) {
+    margin: 0;
+    padding: 2px 8px 6px;
+    font-size: 13px;
+  }
+  .pp-room .arc.arc-live .arc-stage {
+    width: 100%;
+    max-width: calc((var(--room-height) - var(--free)) * var(--ratio));
+  }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .pp-room .arc.arc-live[data-running] {
+    --wing: clamp(99px, 14vw, 144px);
+    grid-template-columns:
+      minmax(0, 1fr) min(calc(100% - 2 * var(--wing)), var(--room-height) * var(--ratio))
+      minmax(0, 1fr);
+  }
+  .arc-live .arc-directions button {
+    width: clamp(42px, 6vw, 60px);
+  }
+}
+
+/* Pine Rally fills the screen; its controls float over the verge. See thumbs.css. */
+.pp-room .arc.arc-live.arc-wide[data-running] {
+  display: block;
+}
+.arc-live.arc-wide .arc-stage {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.pp-room .arc.arc-live.arc-wide .arc-stage {
+  max-width: none;
+}
+.arc-live.arc-wide canvas {
+  width: 100%;
+  height: 100%;
+}
+.arc-live.arc-wide .arc-hud {
+  position: absolute;
+  z-index: 1;
+  width: auto;
+  top: calc(var(--safe-top) + 3px);
+  right: calc(var(--safe-side) + 4px);
+  padding: 0;
+}
+.arc-live.rally-upright .arc-hud {
+  top: calc(var(--safe-top) + 8px);
+  right: 8px;
+}
+.arc-live.arc-wide .arc-pause {
+  background: #092e2cce;
+  font-size: 12px;
+  border: 1px solid #fff7df94;
+}
+.arc-live.rally-upright .arc-pause {
+  min-height: 44px;
+  padding-inline: 8px;
+}
+.arc-live.arc-wide .arc-hud strong,
+.arc-live.arc-wide .arc-hint:not(:empty) {
+  display: none;
+}
+/* An item in hand. Phones say it on the Item area itself: see thumbs.css. */
+.arc[data-game='rally']:not(.arc-touch.arc-live) .arc-pad .rally-ready {
+  outline: 3px solid #ffe18b;
+  outline-offset: 1px;
+}
+.rally-stick,
+.rally-rest,
+.arc-setup:empty {
+  display: none;
+}
+
+/* It stands below the toolbar when the race fills the screen. */
+.arc.arc-live.arc-wide .arc-setup:not(:empty) {
+  top: var(--safe-top);
+}
+/* The starting grid is part of the cabinet, not another modal. Keep Start a
+   real button with an unobstructed centre point even on a 320 px phone. */
+.arc[data-game='rally'] .arc-setup:not(:empty) {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0,1fr));
+  gap: 5px;
+  background: #0c3432ee;
+  padding: 9px;
+  max-width: 420px;
+  margin: auto;
+  color: #fff7df;
+  text-align: center;
+  border-radius: 0 0 16px 16px;
+}
+.arc[data-game='rally'] .arc-setup button {
+  grid-column: span 2;
+  color: #fff7df;
+  background: #285750;
+  min-height: 42px;
+  font-size: 14px;
+  padding: 4px;
+}
+.arc[data-game='rally'] .arc-setup button:first-child { background: #e65d28; color: white; }
+.arc[data-game='rally'] .arc-setup .rally-course { grid-column: span 4; }
+.arc[data-game='rally'] .arc-setup button:last-child { grid-column: span 6; }
+.arc[data-game='rally'] .arc-setup button[aria-pressed='true'] { background: #ffcf63; color: #14372e; }
+.arc-setup :is(strong, ol, span) { grid-column: 1 / -1; }
+.arc-setup ol { display: grid; grid-template-columns: 1fr 1fr; padding: 0; margin: 0; list-style: none; font-size: 13px; text-align:left; }
+.arc-setup li { padding: 1px 8px; }
+.rally-you { color: #ffcf63; font-weight: bold; }
+.arc[data-game='rally'] .arc-stage:has(.arc-setup:not(:empty)) .arc-cover {
+  top:auto;
+  height: 24%;
+  min-height: 52px;
+  align-content: center;
+  background: linear-gradient(transparent,#092c2ee0);
+}
+.arc[data-game='rally'] .arc-stage:has(.arc-setup:not(:empty)) .arc-cover span { padding: 9px 24px; }
+@media (max-width: 600px), (max-height: 530px) {
+  .arc[data-game='rally'] .arc-setup:not(:empty) { padding: 4px; gap: 3px; font-size: 13px; }
+  .arc[data-game='rally'] .arc-setup button { font-size: 13px; min-height: 40px; }
+  .arc[data-game='rally'] .arc-stage:has(.arc-setup:not(:empty)) { min-height: 192px; }
+  .arc[data-game='rally'] .arc-stage:has(.arc-setup:not(:empty)) .arc-cover:has(.arc-rotate) {
+    display: flex;
+    gap: 7px;
+    justify-content: center;
+    align-items: center;
+  }
+  .arc[data-game='rally'] .arc-cover .arc-rotate { max-width: 45%; padding: 4px; font-size: 11px; }
+  .arc[data-game='rally'] .arc-stage:has(.arc-setup:not(:empty)) .arc-cover span { padding: 8px 14px; font-size: 16px; }
+}

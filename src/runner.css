@@ -1,0 +1,363 @@
+/* The entire road is the controller. Keep the shelf toolbar one pause away. */
+.pp-room .arc[data-game='runner']:not(.arc-live) {
+  display: block;
+  width: min(100%, max(285px, (var(--room-height) - 162px) * var(--ratio)));
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.pp-room .arc[data-game='runner'] .arc-stage { max-width: none; width: 100%; border-radius: 0; }
+.pp-room .arc[data-game='runner'] .arc-pad { display: none; }
+.arc[data-game='runner'] .arc-hint:not(:empty) { margin: 0; padding: 9px 4px; font-size: 12px; }
+.pp-room .arc[data-game='runner'] .arc-hud {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  gap: 4px;
+  width: auto;
+  padding: 8px;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.pp-room .arc[data-game='runner'] { position: relative; }
+.pp-room .arc[data-game='runner'] .arc-hud strong,
+.pp-room .arc[data-game='runner'] .arc-pause,
+.run-route, .run-card {
+  color: #fff7dc;
+  background: #112f32e8;
+  border: 1px solid #fff2bb55;
+  box-shadow: 0 3px 9px #12272826;
+  border-radius: 18px;
+}
+.pp-room .arc[data-game='runner'] .arc-pause { pointer-events: auto; min-height: 44px; padding: 0 12px; }
+.pp-room .arc[data-game='runner'] .arc-hud strong {
+  display: block;
+  width: auto;
+  padding: 8px 10px;
+  font-size: clamp(12px, 3.45vw, 16px);
+}
+.arc[data-game='runner'] .arc-cover {
+  inset: 56% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  height: auto;
+  padding: 0;
+  background: transparent;
+}
+.run-card, .run-route {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 14px;
+}
+.run-card {
+  top: 18%;
+  width: min(94%, 340px);
+  padding: 12px 9px;
+  container: run-card / inline-size;
+}
+.run-card [role='group'] { display: flex; gap: 4px; margin-top: 8px; }
+.run-card [role='group'][hidden] { display: none; }
+.run-card button { flex: 1; min-height: 44px; padding: 0 4px; background: #ffffff17; }
+.run-card button[aria-pressed='true'] { background: #ffe098; color: #142f2b; }
+.run-wallet { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.run-wallet b { flex: 1; padding-left: 6px; text-align: left; font-size: 17px; }
+.run-card .run-wallet button { flex: 0 0 auto; min-width: 88px; padding: 0 12px; }
+.run-card .run-head[aria-pressed='true'] { padding: 0 10px; }
+/* Before a run the pace is at the top of the road and the missions at the bottom. Once a run is
+   under way or over, the beast is at the bottom and the space under the card is free, so the
+   two make one stack: the missions start where the card ends, whatever its buttons measure. */
+.run-desk { display: contents; }
+.arc:is(:not(.arc-live), .arc-over) .run-desk:has([role='group'][hidden]) {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 4px;
+  width: min(94%, 340px);
+  pointer-events: none;
+}
+.arc:is(:not(.arc-live), .arc-over) .run-desk:has([role='group'][hidden]) > * { position: static; transform: none; width: auto; }
+.run-desk .run-card { pointer-events: auto; }
+@media (max-width: 350px) {
+  .run-wallet b { padding-left: 2px; font-size: 15px; }
+  .run-card .run-wallet button { min-width: 64px; padding: 0 7px; font-size: 13px; }
+}
+/* A low desktop window makes the road, and so the card, narrower than any phone. */
+@container run-card (max-width: 270px) {
+  .arc:not(.arc-live) .run-wallet b { padding-left: 2px; font-size: 15px; }
+  .arc:not(.arc-live) .run-wallet button { min-width: 64px; padding: 0 6px; font-size: 13px; }
+}
+/* Something new is within reach. */
+.run-card .run-open[data-ready] { color: #ffe098; border: 2px solid #ffce69; background: #ffce6926; }
+
+.run-price { position: relative; display: inline-flex; align-items: center; gap: .22em; color: #ffdc90; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.run-price svg { flex: none; width: 1.02em; height: 1.1em; }
+.run-price i { position: absolute; left: 0; width: 1px; overflow: hidden; clip-path: inset(50%); }
+.run-flame { fill: #ff8a2b; }
+.run-core { fill: #ffe98f; }
+
+.run-missions, .run-shop { color: #fff7dc; background: #112f32f2; border: 1px solid #fff2bb55; border-radius: 18px; }
+.run-missions {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: min(94%, 340px);
+  padding: 7px 14px 10px;
+  font-size: 13px;
+  pointer-events: none;
+}
+.run-missions h2 { margin: 0; font: 700 14px/1.3 var(--serif); color: #ffdc90; }
+.run-missions ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.run-missions li { display: grid; grid-template-columns: 1fr auto 3.1em; column-gap: 8px; align-items: center; }
+.run-missions small { font-size: 12px; font-variant-numeric: tabular-nums; color: #d9dcc4; }
+.run-pay { justify-self: end; }
+.run-bar { grid-column: 1 / -1; height: 4px; margin-top: 2px; border-radius: 2px; background: #ffffff24; overflow: hidden; }
+.run-bar::after { content: ''; display: block; height: 100%; border-radius: 2px; background: #ffce69; width: calc(var(--done) * 100%); }
+
+/* The shop: a picture of each thing, what it is, and one clear state. */
+.run-shop {
+  position: absolute;
+  inset: 6px;
+  z-index: 3;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 0 10px 12px;
+  background: #112f32;
+  text-align: left;
+  container: run-shop / inline-size;
+}
+.run-shop[hidden] { display: none; }
+.run-shop-top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 8px 0; background: #112f32; font-size: 19px; }
+.run-shop-top h2 { margin: 0 auto 0 4px; font: 700 23px/1 var(--serif); }
+.run-shop h3 { margin: 6px 4px; font: 700 16px/1.2 var(--serif); color: #ffdc90; }
+.run-shop .run-close { min-width: 92px; min-height: 48px; border: 0; border-radius: 14px; background: #ffe098; color: #142f2b; font-size: 16px; font-weight: 800; }
+.run-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.run-shop .run-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 0 9px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: #1f4548;
+  box-shadow: inset 0 0 0 1px #fff2bb38;
+  color: #fff7dc;
+  text-align: center;
+  opacity: 1;
+}
+.run-art { display: block; flex: none; width: 100%; aspect-ratio: 132 / 104; overflow: hidden; }
+.pp-room .arc[data-game='runner'] .run-art canvas { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; touch-action: pan-y; }
+.run-words { flex: 1; display: grid; align-content: start; gap: 2px; padding: 7px 6px 8px; }
+.run-words b { font-size: 15px; line-height: 1.15; }
+.run-words small { font-size: 12px; line-height: 1.25; color: #d9dcc4; text-wrap: balance; }
+.run-tag { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; align-self: center; gap: 0 .3em; min-height: 32px; padding: 3px 12px; border-radius: 16px; font-size: 14px; font-weight: 800; }
+.run-tag small { flex-basis: 100%; font-size: 12px; font-weight: 600; color: #d9dcc4; }
+[data-state='use'] .run-tag { background: #fff7dc26; }
+[data-state='buy'] .run-tag, [data-state='buy'] .run-price { background: #ffce69; color: #2b1d10; }
+[data-state='buy'] .run-flame { fill: #b8400f; }
+[data-state='chosen'] .run-tag, [data-state='owned'] .run-tag { color: #ffdc90; }
+[data-state='short'] .run-tag { padding: 0; }
+[data-state='short'] .run-art { filter: saturate(.5) brightness(.72); }
+.run-item[data-state='chosen']::after { content: ''; position: absolute; inset: 0; border: 3px solid #ffce69; border-radius: inherit; }
+.run-shop button:focus-visible { outline: 3px solid #fff7dc; outline-offset: 2px; }
+
+/* Gear needs a sentence each, so on a narrow panel it takes a row each. */
+@container run-shop (max-width: 599px) {
+  /* Three to a row leaves no room to spare beside a four-figure price. */
+  .run-shelf:not(.run-gear) [data-state='buy'] .run-tag { padding-inline: 4px; white-space: nowrap; }
+  .run-gear .run-row { grid-template-columns: 1fr; }
+  .run-shop .run-gear .run-item { flex-direction: row; align-items: center; padding: 0 12px 0 0; text-align: left; }
+  .run-gear .run-art { width: 104px; }
+  .run-gear .run-words { padding: 8px 10px; }
+  .run-gear .run-words small { text-wrap: pretty; }
+  .run-gear .run-item[data-state='short'] .run-tag { text-align: center; }
+}
+/* Anywhere wider, the shelves run across the panel: four to a row, the gear three. */
+@container run-shop (min-width: 600px) {
+  .run-shop h3 { margin: 10px 4px; font-size: 20px; }
+  .run-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .run-gear .run-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .run-art { aspect-ratio: 4 / 3; }
+  .run-words { padding: 9px 10px 8px; }
+  .run-words b { font-size: 17px; }
+  .run-words small { font-size: 14px; }
+  .run-tag { min-height: 34px; padding: 3px 16px; border-radius: 17px; font-size: 16px; }
+}
+/* A phone on its side has no height to spare: the picture goes beside the words. */
+@media (max-height: 530px) {
+  @container run-shop (min-width: 600px) {
+    .run-shop-top { padding: 5px 0; }
+    .run-shop h3 { margin: 4px 4px 5px; font-size: 16px; }
+    .run-row, .run-gear .run-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .run-shop .run-item { display: grid; grid-template: 1fr auto / 92px 1fr; min-height: 77px; padding: 0 8px 0 0; text-align: left; }
+    .run-art { grid-row: 1 / 3; height: 100%; aspect-ratio: auto; }
+    .run-words { gap: 1px; padding: 5px 0 3px 9px; }
+    .run-words b { font-size: 15px; }
+    .run-words small { font-size: 12px; text-wrap: pretty; }
+    .run-tag { justify-self: start; min-height: 25px; margin: 0 0 6px 9px; padding: 1px 11px; font-size: 13px; }
+    :is([data-state='short'], [data-state='chosen'], [data-state='owned']) .run-tag { padding: 0; }
+    .run-tag small { flex-basis: auto; }
+  }
+}
+
+.run-route { top: 64px; padding: 6px 12px; pointer-events: none; font-weight: 800; white-space: nowrap; }
+/* Arriving somewhere is an event; so is being chased. */
+.run-place {
+  position: absolute;
+  top: 112px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 22px 10px;
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+  font: 700 25px/1.1 var(--serif);
+  color: #ffe098;
+  background: #112f32e8;
+  border: 2px solid #ffce69;
+  border-radius: 18px;
+  animation: run-arrive .3s ease-out;
+}
+.run-place::after { content: attr(data-at); display: block; margin-top: 3px; font: 700 13px/1 var(--sans); color: #fff7dc; }
+@keyframes run-arrive { from { opacity: 0; transform: translate(-50%, 14px); } }
+@media (prefers-reduced-motion: reduce) { .run-place { animation: none; } }
+.run-route[data-kind='chase'] { background: #9c2f22; border-color: #ffb59a; }
+.run-route[data-kind='paid'] { color: #ffe098; }
+.run-wallet [hidden] { display: none; }
+:is(.run-route, .run-place):empty, .arc[data-running='true'] :is(.run-card, .run-missions, .run-shop), .arc:not(.arc-live) .run-route, .arc[data-running='false'] :is(.run-route, .run-place),
+.pp-room .arc.arc-live[data-game='runner'] .arc-hint { display: none; }
+.pp-room .arc.arc-live[data-game='runner'][data-running] { display: block; position: fixed; }
+.pp-room .arc.arc-live[data-game='runner'] .arc-hud { inset: var(--safe-top) var(--safe-side) auto; }
+.pp-room .arc.arc-live[data-game='runner'] .arc-stage { position: absolute; inset: 0; height: 100%; }
+.arc-live :is(.run-route, .run-place) { margin-top: var(--safe-top); }
+.pp-room .arc.arc-live[data-game='runner'] .arc-stage > canvas { height: 100%; }
+@media (max-height: 530px) {
+  .pp-room .arc[data-game='runner']:not(.arc-live) { width: min(100%, 440px); }
+  .arc[data-game='runner']:not(.arc-live) .arc-stage > canvas { height: max(280px, var(--room-height) - 98px); object-fit: cover; }
+  .run-card { top: 16%; padding: 6px; }
+  .arc[data-game='runner'] .arc-cover { top: 70%; }
+  .run-route { top: 14px; left: auto; right: 86px; transform: none; font-size: 13px; }
+  .run-place { top: 58px; display: flex; align-items: baseline; gap: 10px; padding: 5px 16px 6px; font-size: 20px; }
+  .run-place::after { margin: 0; }
+  .arc-live .run-route { margin-right: var(--safe-side); }
+}
+/* On a phone the toolbar pushes the score down, so the card starts below it, or beside it in landscape. */
+.arc-live[data-running='false'] .run-card { top: calc(var(--safe-top) + 58px); }
+@media (max-height: 530px) {
+  .arc-live[data-running='false'] .run-card { top: calc(var(--safe-top) + 8px); }
+}
+@media (max-height: 530px) and (max-width: 740px) {
+  .arc-live[data-running='false'] .run-card { left: auto; right: calc(var(--safe-side) + 10px); transform: none; width: 330px; }
+}
+@media (orientation: portrait) and (max-height: 600px) {
+  .arc-live[data-game='runner'] .arc-cover { top: 68%; }
+}
+
+/* A short landscape screen puts the choices left of Start and the missions right of it. */
+@media (max-height: 530px) and (orientation: landscape) and (min-width: 700px) {
+  .arc-live[data-running='false'] .run-card {
+    top: calc(var(--safe-top) + 52px);
+    left: calc(var(--safe-side) + 8px);
+    right: auto;
+    transform: none;
+    width: 244px;
+  }
+  .arc-live[data-running='false'] .run-missions {
+    top: calc(var(--safe-top) + 52px);
+    bottom: auto;
+    left: auto;
+    right: calc(var(--safe-side) + 8px);
+    transform: none;
+    width: 244px;
+  }
+  .arc-live[data-game='runner'] .arc-cover { top: 47%; }
+  /* The head start takes a line of its own there. */
+  .arc-live .run-wallet { flex-wrap: wrap; }
+  .arc-live .run-card .run-wallet .run-head { order: 1; flex: 1 0 100%; }
+}
+.arc-live .run-missions { bottom: calc(var(--safe-bottom) + 8px); }
+.arc-live .run-shop { inset: calc(var(--safe-top) + 6px) calc(var(--safe-side) + 6px) calc(var(--safe-bottom) + 6px); }
+/* There, Start sits between the two cards, or the missions make way for it. */
+@media (min-height: 481px) and (max-height: 530px) {
+  .arc[data-game='runner']:not(.arc-live) .arc-cover { top: 60%; }
+}
+@media (max-height: 480px) {
+  .arc:not(.arc-live) .run-missions { display: none; }
+}
+@media (max-height: 530px) {
+  .arc:not(.arc-live) .run-desk:has([role='group'][hidden]) { top: 16%; }
+  .arc:not(.arc-live) .run-card:has([role='group'][hidden]) + .run-missions { display: none; }
+}
+/* After a crash on a phone or tablet the stack starts below the result, like the card before a run. */
+.arc.arc-live.arc-over .run-desk:has([role='group'][hidden]) { top: calc(var(--safe-top) + 58px); gap: 8px; }
+@media (min-width: 600px) and (min-height: 600px) {
+  .arc.arc-live.arc-over .run-desk:has([role='group'][hidden]) { top: calc(var(--safe-top) + 76px); width: min(94%, 480px); }
+}
+/* On its side a phone has no height for a stack, so the two stand either side of the road. */
+@media (max-height: 530px) and (orientation: landscape) {
+  .arc.arc-live.arc-over .run-desk:has([role='group'][hidden]) {
+    top: calc(var(--safe-top) + 52px);
+    left: calc(var(--safe-side) + 8px);
+    right: calc(var(--safe-side) + 8px);
+    transform: none;
+    grid-template-columns: repeat(2, minmax(0, 262px));
+    justify-content: space-between;
+    align-items: start;
+    width: auto;
+  }
+}
+/* The shop stands alone: nothing sits on its Done button or shows round its edges. */
+.arc[data-game='runner']:has(.run-shop:not([hidden])) :is(.arc-hud, .arc-cover, .run-card, .run-missions) { visibility: hidden; }
+/* Tablets have room for larger targets. */
+@media (min-width: 700px) and (min-height: 700px) {
+  .arc-live :is(.run-card, .run-missions) { width: 440px; font-size: 17px; }
+  .arc-live .run-card button { min-height: 56px; }
+  .arc-live .run-card .run-wallet button { min-width: 108px; }
+  .arc-live .run-wallet b { font-size: 21px; }
+  .arc-live .run-missions { padding: 12px 20px 16px; }
+  .arc-live .run-missions h2 { font-size: 18px; }
+  .arc-live .run-missions ul { gap: 9px; margin-top: 4px; }
+  .arc-live .run-missions small { font-size: 15px; }
+  .arc-live .run-shop { inset: calc(var(--safe-top) + 6px) max(calc(var(--safe-side) + 12px), calc(50% - 390px)) auto; max-height: calc(100% - var(--safe-top) - var(--safe-bottom) - 12px); padding: 0 18px 18px; }
+  .arc-live .run-shop .run-close { min-width: 120px; min-height: 52px; font-size: 18px; }
+  .arc-live .run-shop-top { padding: 12px 0; font-size: 23px; }
+  .arc-live .run-shop-top h2 { font-size: 29px; }
+  .arc-live .run-place { top: 122px; font-size: 34px; padding: 11px 30px 14px; }
+  .arc-live .run-place::after { font-size: 16px; }
+}
+/* On its side, a tablet has room beside the road, so the missions leave the runner's feet alone. */
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  .arc-live .run-missions { left: auto; right: calc(var(--safe-side) + 16px); bottom: calc(var(--safe-bottom) + 16px); transform: none; width: 350px; }
+}
+
+/* The head start on the crash card: a second way to play again, big enough for a thumb. */
+.pp-result #headstart { min-height: 56px; min-width: 210px; font-size: 19px; font-weight: 800; background: #ffce69; color: #142f2b; border-color: #9a6a12; box-shadow: 0 3px 0 #9a6a12; }
+/* On a phone or tablet the two ways to run again share one row and one size. */
+.pp-room:has(.arc-live.arc-over) .pp-result:has(#headstart) strong { flex: 1 0 100%; }
+.pp-room:has(.arc-live.arc-over) .pp-result:has(#headstart) :is(#rematch, #headstart) { min-width: min(156px, 50% - 7px); min-height: 56px; padding-inline: 12px; font-size: 18px; font-weight: 800; }
+@media (max-width: 380px) {
+  .pp-room:has(.arc-live.arc-over) .pp-result:has(#headstart) { gap: 10px; }
+  .pp-room:has(.arc-live.arc-over) .pp-result:has(#headstart) :is(#rematch, #headstart) { min-width: 0; font-size: 17px; }
+}
+/* A very small phone needs the height: the score is already in the result, so it goes. */
+@media (orientation: portrait) and (max-height: 700px) {
+  .arc.arc-live.arc-over[data-game='runner'] .arc-hud { display: none; }
+  .arc.arc-live.arc-over .run-desk:has([role='group'][hidden]) { top: calc(var(--safe-top) + 6px); }
+  .pp-room:has(.arc-live.arc-over) .pp-result:has(#headstart) { gap: 8px; padding: 9px; }
+  .pp-room:has(.arc-live.arc-over) .pp-result:has(#headstart) :is(#rematch, #headstart) { min-width: 0; min-height: 48px; padding: 8px 14px; font-size: 16px; }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .pp-room:has(.arc-live.arc-over) .pp-result:has(#headstart) strong { flex: 0 1 auto; }
+  .pp-room:has(.arc-live.arc-over) .pp-result:has(#headstart) :is(#rematch, #headstart) { min-width: 0; min-height: 44px; font-size: 16px; }
+}
+/* The shop takes the result's place too, so buying a head start there moves nothing under the finger. */
+.pp-room:has(.arc-live.arc-over .run-shop:not([hidden])) #outcome { display: none; }

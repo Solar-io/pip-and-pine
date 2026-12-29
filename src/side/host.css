@@ -1,0 +1,25 @@
+/* Structure the stage cannot work without. Zero specificity: side.css has the last word. */
+:where(.side) { position: fixed; inset: 0; z-index: 20; overflow: hidden; background: #9bd3e8; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+:where(.side-canvas, .side-touch) { position: absolute; inset: 0; width: 100%; height: 100%; }
+:where(.side-touch) { touch-action: none; }
+:where(.side-stick, .side-jump, .side-act) { position: absolute; pointer-events: none; font-style: normal; transform: translate(-50%, -50%); }
+:where(.side-hud) { position: absolute; top: env(safe-area-inset-top); left: env(safe-area-inset-left); right: env(safe-area-inset-right); display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 8px 12px; pointer-events: none; }
+:where(.side-hud button) { pointer-events: auto; min-width: 44px; min-height: 44px; margin-left: auto; }
+:where(.side-layer) { position: absolute; inset: 0; display: grid; place-items: center; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); pointer-events: none; }
+:where(.side-cover) { pointer-events: auto; padding: 8px 20px 20px; border-radius: 22px; background: var(--paper); color: var(--ink); box-shadow: 0 12px 40px #062a2459; max-width: min(440px, 100%); max-height: 100%; overflow: auto; text-align: center; }
+:where(.side-menu) { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+:where(.side-menu button) { min-height: 44px; min-width: 96px; }
+:where(.side-map) { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.side-node { position: absolute; width: 56px; height: 56px; min-width: 44px; transform: translate(-50%, -50%); background: none; border: 0; border-radius: 50%; padding: 0; color: transparent; font-size: 1px; overflow: hidden; }
+/* The stage owns the screen; the shell's controls are reached from its panels. */
+.pp-room:has(.side) .pp-bar { visibility: hidden; }
+.side[data-view='map'] .side-touch { display: none; }
+.side-map[hidden], .side-enter[hidden], .side-node[hidden], .side-act[hidden] { display: none; }
+:where(.side-stick) { left: 72px; top: calc(100% - 96px); }
+:where(.side-jump) { left: calc(100% - 72px); top: calc(100% - 96px); }
+:where(.side-act) { left: calc(100% - 72px); top: 26%; }
+:where(.gun-aim, .gun-fire) { position: absolute; pointer-events: none; font-style: normal; border-radius: 50%; transform: translate(-50%, -50%); }
+:where(.gun-aim) { left: calc(100% - 96px); top: 62%; width: 96px; height: 96px; border: 2px dashed #fff3d6aa; }
+:where(.gun-fire) { left: calc(50% + var(--dx, 0px)); top: calc(50% + var(--dy, 0px)); width: 40px; height: 40px; background: #fff3d6cc; }
+:where(.side-pause)[hidden] { display: none; }
+@media (hover: hover) and (pointer: fine) { :where(.side) :where(.gun-aim) { display: none; } }

@@ -1,0 +1,493 @@
+.cl-game {
+  width: min(100%, 710px);
+  margin: auto;
+  container-type: inline-size;
+  color: var(--ink);
+  --cl-grain: repeating-linear-gradient(
+    175deg,
+    #fff4c30a 0 1px,
+    transparent 1px 4px,
+    #7330180e 4px 6px,
+    transparent 6px 12px
+  );
+  --cl-wood: var(--cl-grain), linear-gradient(120deg, #8f482b, #be6834 39%, #763624 80%, #96491e);
+}
+.cl-game button {
+  position: relative;
+  border: none;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  background: transparent;
+  line-height: 1;
+  border-radius: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.cl-game button:focus-visible {
+  z-index: 10;
+  outline: 3px solid #1175fa;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px white;
+}
+.cl-game button:disabled {
+  opacity: 1;
+}
+.cl-game button > * {
+  pointer-events: none;
+}
+.cl-art,
+.cl-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cl-header,
+.cl-hint,
+.cl-info,
+.cl-roll,
+.cl-trays,
+.cl-home {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.cl-header {
+  margin: 0 auto 9px;
+  min-height: 46px;
+}
+.cl-title {
+  font: bold clamp(18px, 4cqw, 25px)/1.08 var(--serif);
+}
+.cl-detail {
+  font-size: clamp(12px, 2.8cqw, 15px);
+  font-weight: 650;
+}
+.cl-hint {
+  min-height: 44px;
+  justify-content: center;
+  font-weight: 650;
+  font-size: clamp(13px, 3.2cqw, 16px);
+  text-align: center;
+}
+.cl-game .cl-action,
+.cl-game .cl-choice {
+  border-radius: 100px;
+  padding: 0 16px;
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 750;
+  background: var(--pine);
+  color: white;
+  box-shadow: 0 3px #103229;
+}
+.cl-game .cl-action:not(:disabled):hover,
+.cl-game .cl-choice:hover {
+  background: #247260;
+}
+.cl-board {
+  position: relative;
+  border: clamp(5px, 1.6cqw, 12px) solid #703820;
+  border-radius: 12px;
+  box-shadow:
+    0 3px #572d1d,
+    0 6px 8px #45230f30,
+    inset 0 0 0 2px #ffd581;
+  isolation: isolate;
+}
+.cl-board::before {
+  content: '';
+  position: absolute;
+  inset: -1.6cqw;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--cl-wood);
+  border: 1px solid #562619;
+  border-radius: inherit;
+  box-shadow: inset 0 2px #ffdc9785;
+}
+.cl-game[data-board='chess'] {
+  width: min(100%, max(315px, 100dvh - 256px), 685px);
+}
+.cl-game[data-board='chess'] .cl-board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  aspect-ratio: 1;
+  padding: 1.2%;
+}
+.cl-game .cl-square {
+  background: var(--cl-grain), #f6d8a0;
+  display: grid;
+  place-items: center;
+  color: #633625;
+}
+.cl-game .cl-dark {
+  background: var(--cl-grain), #5b9880;
+  color: #0c3a32;
+}
+.cl-square .cl-art {
+  z-index: 1;
+  width: 93%;
+  height: 93%;
+  filter: drop-shadow(0 1.5px 0 #49261066);
+}
+.cl-square.cl-source .cl-art {
+  filter: drop-shadow(0 2px 0 #a26711) drop-shadow(0 -2px 0 #ffce48) drop-shadow(1px 0 0 #ffe17d)
+    drop-shadow(-1px 0 0 #ffe17d);
+}
+.cl-square.cl-last {
+  box-shadow: inset 0 0 0 0.6cqw #fff5a5;
+  background-color: #e2ad4c;
+}
+.cl-square.cl-chosen {
+  background: #ffd151;
+  box-shadow: inset 0 0 0 0.6cqw #bd491d;
+}
+.cl-square.cl-check {
+  background: #ff7545;
+  box-shadow: inset 0 0 0 0.6cqw #bb2021;
+}
+.cl-square.cl-target::before {
+  content: '';
+  position: absolute;
+  inset: 35%;
+  border-radius: 50%;
+  background: #124534;
+  box-shadow: 0 0 0 2px #fff6b8;
+}
+.cl-square.cl-capture::before {
+  inset: 0;
+  background: transparent;
+  border: 1cqw solid #da431e;
+  box-shadow: inset 0 0 0 2px #ffeb92;
+}
+.cl-square::after {
+  position: absolute;
+  font: bold max(9px, 1.6cqw)/1 var(--sans);
+}
+.cl-square[data-rank]::after {
+  content: attr(data-rank);
+  left: 3%;
+  top: 3%;
+}
+.cl-square[data-file]::after {
+  content: attr(data-file);
+  bottom: 2%;
+  right: 4%;
+}
+.cl-game .cl-choice {
+  padding: 0 6px;
+  font-size: 13px;
+  background: var(--gold);
+  color: var(--ink);
+  border-radius: 8px;
+}
+.cl-choice .cl-art {
+  width: clamp(24px, 6cqw, 48px);
+}
+.cl-game[data-board='backgammon'] {
+  width: min(100%, max(340px, 135dvh - 375px), 860px);
+}
+.cl-game[data-board='backgammon'] .cl-info {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 3px;
+}
+.cl-roll {
+  gap: clamp(3px, 0.9cqw, 8px);
+}
+.cl-die {
+  width: clamp(23px, 6cqw, 38px);
+  aspect-ratio: 1;
+  display: block;
+  background: #fff3d8;
+  color: #682b1b;
+  box-shadow:
+    0 2px 0 #874323,
+    inset 0 0 0 1px #bc9159;
+  border-radius: 20%;
+}
+.cl-die.cl-pine {
+  background: #154b41;
+  color: #fff4d6;
+  box-shadow: 0 2px 0 #102d2b;
+}
+.cl-die.cl-spent {
+  opacity: 0.46;
+  transform: scale(0.84);
+}
+.cl-game[data-board='backgammon'] .cl-board {
+  padding: 1.5%;
+}
+.cl-points {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) 5% repeat(6, minmax(0, 1fr));
+  grid-template-rows: 1fr 1fr;
+  aspect-ratio: 1.42;
+  container-type: inline-size;
+  isolation: isolate;
+  background: repeating-radial-gradient(ellipse at 50%, transparent 0 9px, #51624009 10px 11px), #f8d99e;
+  box-shadow:
+    inset 0 0 10px #64361172,
+    0 0 0 1px #612710;
+}
+.cl-points::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: linear-gradient(90deg, #92542b, transparent 47%, #92542b);
+}
+.cl-bridge {
+  grid-area: 1/7/3/8;
+  background: var(--cl-wood);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 1px #773e23;
+}
+.cl-bridge .cl-art {
+  height: 38%;
+}
+.cl-point {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+.cl-game .cl-south,
+.cl-south .cl-stack {
+  flex-direction: column-reverse;
+}
+.cl-point::before {
+  content: '';
+  position: absolute;
+  inset: 12% 3% 6%;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: linear-gradient(90deg, #113d34, #2a6856);
+}
+.cl-point.cl-ochre::before {
+  background: linear-gradient(90deg, #b83921, #e26c33);
+}
+.cl-south::before {
+  transform: rotate(180deg);
+  inset: 6% 3% 12%;
+}
+.cl-number {
+  position: relative;
+  font: 800 clamp(10px, 2.1cqw, 16px)/1 var(--sans);
+  height: 12%;
+  display: grid;
+  place-items: center;
+}
+.cl-stack {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  flex-direction: column;
+}
+.cl-man {
+  display: grid;
+  place-items: center;
+  position: relative;
+  aspect-ratio: 1;
+  width: 7cqw;
+  border-radius: 50%;
+  color: #502918;
+  font-size: clamp(10px, 2.6cqw, 20px);
+  font-weight: 900;
+  background: radial-gradient(
+    circle at 44% 38%,
+    #fff8df 29%,
+    #f6d495 31%,
+    #fff3c9 47%,
+    #dca360 49%,
+    #ffedc2 56%,
+    #fffcdd 63%,
+    #b97539 66%
+  );
+  box-shadow:
+    0 1.5px 1px #5b321b,
+    0 2px 3px #37160c77;
+  border: 1px solid #804521;
+}
+.cl-man.cl-pine {
+  color: white;
+  background: radial-gradient(
+    circle at 44% 38%,
+    #286851 28%,
+    #143831 31%,
+    #0f4a43 47%,
+    #5f9581 48%,
+    #1d5c4e 55%,
+    #30806d 63%,
+    #0d3533 66%
+  );
+  border-color: #092a27;
+}
+.cl-north .cl-man + .cl-man {
+  margin-top: -1.18cqw;
+}
+.cl-south .cl-man + .cl-man {
+  margin-bottom: -1.18cqw;
+}
+.cl-trays {
+  padding-top: 1.8%;
+  gap: 4%;
+}
+.cl-home {
+  width: 48%;
+  gap: 2%;
+  padding: 0 1%;
+  background: #44231988;
+  border-radius: 6px;
+}
+.cl-home .cl-man {
+  width: 6cqw;
+}
+.cl-game .cl-tray {
+  border-radius: 5px;
+  color: #fff8df;
+  font-size: clamp(12px, 2.8cqw, 17px);
+  font-weight: 700;
+  flex: 1;
+  min-height: 38px;
+}
+.cl-point.cl-source,
+.cl-tray.cl-source {
+  box-shadow:
+    inset 0 0 0 2.5px #ffd041,
+    inset 0 0 0 4px #704115;
+  border-radius: 5px;
+}
+.cl-point.cl-chosen,
+.cl-tray.cl-chosen {
+  background: #ffab41;
+  box-shadow: inset 0 0 0 3px #b33516;
+  color: #331f13;
+}
+.cl-point.cl-target,
+.cl-tray.cl-target {
+  background: #b4e19d;
+  color: #102e24;
+  box-shadow: inset 0 0 0 3px #227751;
+}
+.cl-point.cl-target::after {
+  content: '';
+  position: absolute;
+  width: 50%;
+  aspect-ratio: 1;
+  border-radius: 100%;
+  background: #ffe773;
+  box-shadow: 0 0 0 2px #134534;
+  top: 80%;
+}
+.cl-south.cl-target::after {
+  top: 9%;
+}
+.cl-game[data-board='mahjong'] {
+  width: min(100%, max(310px, 102dvh - 248px), 655px);
+}
+.cl-game[data-board='mahjong'] .cl-board {
+  aspect-ratio: 1.025;
+  overflow: hidden;
+  background: radial-gradient(ellipse at top left, #328877, #124f47 70%, #143933);
+  box-shadow:
+    0 3px #522714,
+    inset 0 0 0 2px #ffcb72,
+    inset 0 0 0 5px #275d4e,
+    inset 0 0 0 6px #fac975;
+}
+.cl-game[data-board='mahjong'] .cl-board::before {
+  background: repeating-linear-gradient(50deg, transparent 0 12px, #ffffff07 12px 14px);
+  inset: 2%;
+  border: none;
+  box-shadow: none;
+}
+.cl-board .cl-tile {
+  position: absolute;
+  left: calc(5% + 11.35% * var(--cl-x) - 0.82% * var(--cl-z));
+  top: calc(3.7% + 13.2% * var(--cl-y) - 1.48% * var(--cl-z));
+  width: 11.05%;
+  height: 12.5%;
+  padding: 0 0.52%;
+  z-index: calc(1 + var(--cl-z));
+  background: linear-gradient(125deg, #fffef2, #ffe6a9);
+  border: 1px solid #825c34;
+  border-radius: 12%;
+  box-shadow:
+    0 0.42cqw #d8b683,
+    0 0.95cqw #38c68c,
+    0 1.18cqw #123f32,
+    0.6cqw 1.5cqw 1cqw #091f2080,
+    inset 1px 1px #fff;
+}
+.cl-tile:disabled {
+  filter: brightness(0.77) saturate(0.78);
+  box-shadow:
+    0 0.8cqw #957343,
+    0 1.2cqw #1c392d,
+    0.4cqw 1cqw 1cqw #09291c;
+}
+.cl-tile.cl-suggest {
+  background: #ffeb78;
+  box-shadow:
+    inset 0 0 0 3px #df4d1f,
+    0 1cqw #df7e1f;
+}
+.cl-tile.cl-chosen {
+  transform: translateY(-5%);
+  background: #ffd361;
+  box-shadow:
+    inset 0 0 0 3px #e44210,
+    0 1cqw #eb6328;
+}
+@media (hover: hover) {
+  .cl-game .cl-board button:enabled:hover {
+    filter: brightness(1.09);
+    outline: 2px solid #e5612b;
+    outline-offset: -2px;
+  }
+}
+@container (width < 480px) {
+  .cl-header {
+    gap: 3px;
+  }
+  .cl-title {
+    font-size: 16px;
+  }
+  .cl-game .cl-action {
+    font-size: 14px;
+    padding: 0 10px;
+  }
+  .cl-game[data-board='mahjong'] .cl-info {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cl-game[data-board='backgammon'] .cl-board {
+    padding: 1.2%;
+  }
+  .cl-points {
+    aspect-ratio: 1.09;
+  }
+  .cl-point::before {
+    inset: 12% 4% 7%;
+  }
+  .cl-south::before {
+    inset: 7% 4% 12%;
+  }
+  .cl-north .cl-man + .cl-man,
+  .cl-south .cl-man + .cl-man {
+    margin: 0;
+  }
+  .cl-square .cl-art {
+    width: 97%;
+    height: 97%;
+  }
+  .cl-game .cl-choice {
+    padding: 0 4px;
+  }
+}

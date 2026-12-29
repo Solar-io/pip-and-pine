@@ -1,0 +1,176 @@
+.coil-arena canvas {
+  cursor: crosshair;
+}
+.coil-tip {
+  display: block;
+  margin-top: 4px;
+  max-width: 24ch;
+  font: 600 14px/1.25 var(--sans);
+}
+.coil-arena .coil-currents {
+  display: flex;
+  gap: 5px;
+  padding: 7px 0 0;
+}
+.coil-arena .coil-currents button {
+  flex: 1;
+  font-size: 14px;
+  background: #ffffff17;
+  color: #fff4d6;
+  min-height: 44px;
+}
+.coil-arena .coil-currents .coil-open {
+  flex: 1.7;
+  white-space: nowrap;
+  padding-inline: 6px;
+}
+.coil-arena .coil-currents button[aria-pressed='true'] {
+  background: #ffd077;
+  color: #123933;
+  box-shadow: inset 0 -3px #ce8443;
+}
+.coil-stick {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  background: #062d3670;
+  border: 2px solid #fff2cbbb;
+  border-radius: 50%;
+  width: 80px;
+  height: 80px;
+}
+.coil-stick::after {
+  content: '';
+  position: absolute;
+  inset: 24px;
+  background: #fff2cb;
+  border-radius: 50%;
+  transform: translate(var(--dx), var(--dy));
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .coil-arena:not(.arc-live) .coil-currents {
+    grid-area: 2 / 1;
+    flex-direction: column;
+    padding: 0 5px;
+  }
+  .coil-arena:has(.coil-currents) .arc-directions:not(:empty) {
+    display: none;
+  }
+  .coil-arena .coil-currents button {
+    min-height: 38px;
+  }
+}
+.pp-room .arc.arc-live.coil-arena[data-running] {
+  display: block;
+}
+.pp-room .arc.arc-live.coil-arena .arc-stage {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  height: 100%;
+}
+.arc-live.coil-arena canvas {
+  width: 100%;
+  height: 100%;
+}
+.arc-live.coil-arena .arc-pad:not([hidden]) {
+  display: contents;
+}
+.arc-live.coil-arena .arc-directions:not(:empty),
+.arc-live.coil-arena .arc-hud strong {
+  display: none;
+}
+.arc-live.coil-arena .arc-hud {
+  position: absolute;
+  right: calc(var(--safe-side) + 10px);
+  top: calc(var(--safe-top) + 10px);
+  width: auto;
+  padding: 0;
+  z-index: 2;
+}
+/* The currents to choose from lie across the foot of the river until the first run. */
+.arc-live.coil-arena .coil-currents {
+  position: absolute;
+  z-index: 2;
+  inset: auto max(14px, var(--safe-side)) calc(var(--safe-bottom) + 18px);
+  max-width: 420px;
+  margin: auto;
+  padding: 0;
+}
+.arc-live.coil-arena .coil-currents button:not([aria-pressed='true']) {
+  background: #0b2a2ce6;
+  border: 1px solid #fff5da42;
+}
+.arc-live.coil-arena .arc-pause {
+  background: #0c302fec;
+  color: #fff4d6;
+  min-height: 44px;
+  min-width: 56px;
+}
+/* Skins and kings: one scrolling page over the river, before Start. */
+.coil-arena {
+  position: relative;
+}
+.coil-sheet {
+  position: absolute;
+  z-index: 5;
+  inset: max(8px, var(--safe-top, 0px)) max(8px, var(--safe-side, 0px)) max(8px, var(--safe-bottom, 0px));
+  max-width: 460px;
+  margin: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 10px 14px 16px;
+  border-radius: 14px;
+  background: #0b2a2cf7;
+  color: #fff4d6;
+  text-align: left;
+  font: 600 14px/1.35 var(--sans);
+}
+.coil-sheet h3 {
+  margin: 10px 0 6px;
+  font-size: 17px;
+}
+.coil-sheet p {
+  margin: 0 0 8px;
+}
+.coil-arena .coil-sheet button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 6px;
+  text-align: left;
+  background: #ffffff17;
+  color: #fff4d6;
+}
+.coil-arena .coil-sheet button[aria-pressed='true'] {
+  background: #ffd077;
+  color: #123933;
+}
+.coil-arena .coil-sheet button:disabled {
+  opacity: 0.7;
+}
+.coil-arena .coil-sheet .coil-done {
+  justify-content: center;
+  position: sticky;
+  top: 0;
+  background: #174547;
+}
+.coil-skin i {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #fff4d6;
+  border-radius: 50%;
+}
+.coil-skin b,
+.coil-skin small {
+  display: block;
+}
+/* The game holds every swipe. On this page a swipe scrolls, wherever it starts. */
+.pp-room .arc.coil-arena .coil-sheet,
+.pp-room .arc.coil-arena .coil-sheet * {
+  touch-action: pan-y;
+}

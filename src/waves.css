@@ -1,0 +1,92 @@
+/* Give desktop players a window by default, without reintroducing a control rail. */
+html:not(.pp-focus):has(.field-desktop.arc-live) {
+  background: var(--paper);
+}
+html:not(.pp-focus) body:has(.field-desktop.arc-live) {
+  background: var(--paper);
+  overflow: auto;
+}
+html:not(.pp-focus) .pp-room .arc.field-desktop.arc-live[data-running='true'] {
+  position: relative;
+  inset: auto;
+  width: min(100%, 1000px, max(520px, (var(--room-height) - 98px) * 1.6));
+  height: auto;
+  aspect-ratio: 1.6;
+  margin: 0 auto 16px;
+  border-radius: 18px;
+  box-shadow:
+    0 4px #082e2a,
+    0 14px 25px -10px #1f261a60;
+}
+.field-desktop.arc-live .arc-stage {
+  border-radius: inherit;
+}
+.pp-focus .arc.arc-live.field-desktop .arc-hud .field-exit {
+  display: grid;
+  place-items: center;
+}
+.arc.arc-live.arc-defense .arc-hud .field-auto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.field-auto::before {
+  content: '○';
+}
+.arc.arc-live.arc-defense .arc-hud .field-auto[aria-pressed='true'] {
+  background: #ffcf64;
+  color: #183832;
+}
+.field-auto[aria-pressed='true']::before {
+  content: '✓';
+}
+.wave-count {
+  display: inline-block;
+  background: #153e36;
+  color: #ffedb3;
+  border-radius: 10px;
+  padding: 3px 5px;
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.arc.arc-live.arc-defense .arc-hud .field-wave:has(.wave-count:not([hidden])) {
+  max-width: 72px;
+}
+@media (max-width: 950px) {
+  .arc.arc-live.arc-defense .arc-hud .field-auto {
+    font-size: 11px;
+    gap: 2px;
+    padding-inline: 3px;
+  }
+  .arc.arc-live.arc-defense .arc-hud strong {
+    max-width: 16vw;
+    font-size: 11px;
+  }
+  .arc.arc-live.arc-defense .arc-hud .field-wave:has(.wave-count:not([hidden])) {
+    max-width: 59px;
+  }
+  .wave-count {
+    display: block;
+    margin: 2px auto 0;
+    max-width: 32px;
+    padding: 2px 4px;
+  }
+}
+@media (orientation: portrait) {
+  .arc.arc-live.arc-defense .arc-hud strong {
+    max-width: none;
+    flex: 1;
+  }
+  .arc.arc-live.arc-defense .arc-hud {
+    gap: 3px;
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 800px) {
+  html:not(.pp-focus) .pp-room:has(.field-desktop.arc-live) .pp-bar {
+    display: grid;
+  }
+}

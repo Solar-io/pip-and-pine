@@ -1,0 +1,169 @@
+{
+ "version": "0.47.0",
+ "books": {
+  "climbing": {
+   "format": "pip-and-pine/1",
+   "mode": "solo",
+   "slots": {
+    "solo:thunderbell": {
+     "state": {
+      "kind": "thunderbell-1",
+      "mode": "solo",
+      "best": 2,
+      "clean": false,
+      "run": {
+       "fighter": "marlow",
+       "order": [
+        "bo",
+        "yew",
+        "rook",
+        "pepper",
+        "nils",
+        "tika"
+       ],
+       "rung": 2,
+       "rounds": [
+        1,
+        1
+       ],
+       "continued": false,
+       "lost": false
+      },
+      "versus": null
+     },
+     "past": [],
+     "at": 1,
+     "record": {
+      "best": 2,
+      "gold": false
+     }
+    },
+    "together:thunderbell": {
+     "state": {
+      "kind": "thunderbell-1",
+      "mode": "together",
+      "best": 0,
+      "clean": false,
+      "run": null,
+      "versus": {
+       "picks": [
+        "rook",
+        "nils"
+       ],
+       "rounds": [
+        1,
+        0
+       ],
+       "matches": [
+        0,
+        1
+       ]
+      }
+     },
+     "past": [],
+     "at": 1
+    }
+   }
+  },
+  "lost": {
+   "format": "pip-and-pine/1",
+   "mode": "solo",
+   "slots": {
+    "solo:thunderbell": {
+     "state": {
+      "kind": "thunderbell-1",
+      "mode": "solo",
+      "best": 1,
+      "clean": false,
+      "run": {
+       "fighter": "yew",
+       "order": [
+        "tika",
+        "bo",
+        "rook",
+        "pepper",
+        "nils",
+        "marlow"
+       ],
+       "rung": 1,
+       "rounds": [
+        0,
+        0
+       ],
+       "continued": false,
+       "lost": true
+      },
+      "versus": null
+     },
+     "past": [],
+     "at": 1,
+     "record": {
+      "best": 1,
+      "gold": false
+     }
+    }
+   }
+  },
+  "clean": {
+   "format": "pip-and-pine/1",
+   "mode": "solo",
+   "slots": {
+    "solo:thunderbell": {
+     "state": {
+      "kind": "thunderbell-1",
+      "mode": "solo",
+      "best": 7,
+      "clean": true,
+      "run": null,
+      "versus": null
+     },
+     "past": [],
+     "at": 1,
+     "record": {
+      "best": 7,
+      "gold": true
+     }
+    }
+   }
+  },
+  "boss": {
+   "format": "pip-and-pine/1",
+   "mode": "solo",
+   "slots": {
+    "solo:thunderbell": {
+     "state": {
+      "kind": "thunderbell-1",
+      "mode": "solo",
+      "best": 6,
+      "clean": false,
+      "run": {
+       "fighter": "pepper",
+       "order": [
+        "tika",
+        "bo",
+        "yew",
+        "rook",
+        "nils",
+        "marlow"
+       ],
+       "rung": 6,
+       "rounds": [
+        0,
+        0
+       ],
+       "continued": true,
+       "lost": false
+      },
+      "versus": null
+     },
+     "past": [],
+     "at": 1,
+     "record": {
+      "best": 6,
+      "gold": false
+     }
+    }
+   }
+  }
+ }
+}

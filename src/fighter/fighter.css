@@ -1,0 +1,144 @@
+/* Thunderbell: the pause button under the clock, the fighters' cards and the two thumbs. */
+.side[data-game='thunderbell'] { background: #14233a; }
+.side[data-game='thunderbell'] .side-hud { justify-content: center; padding-top: calc(var(--top) + 58px); }
+.side[data-game='thunderbell'] .side-hud > .side-pause { margin: 0; width: 44px; height: 44px; }
+/* Tablets get a score line half as big again: see `roomy` in session.ts. */
+@media (min-width: 900px) and (min-height: 700px) { .side[data-game='thunderbell'] .side-hud { padding-top: calc(var(--top) + 84px); } }
+.side .tb-status { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.side[data-game='thunderbell'] .side-cover[data-kind='select'] { width: min(100%, 560px); max-width: none; padding-inline: 18px; }
+.tb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; margin-top: 16px; }
+.side-cover .tb-grid .tb-card { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; border-bottom: 5px solid var(--main); }
+/* Two abreast, the seventh takes the whole of the last row. */
+@media (max-width: 414px) { .side-cover .tb-grid .tb-card { padding: 7px 4px; } .tb-grid .tb-card:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.tb-card strong { font-family: var(--serif); font-size: 16px; }
+.tb-card span { font-size: 11px; font-weight: 600; line-height: 1.3; color: #4d685f; }
+.tb-face { display: block; max-width: 100%; border-radius: 12px; }
+.side-cover > .tb-face { margin: 14px auto 0; }
+.tb-versus { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 14px; }
+.tb-versus figure { margin: 0; font-weight: 700; }
+.tb-versus .tb-face { margin: 0 auto 4px; }
+.tb-versus b { font-family: var(--serif); font-size: 22px; }
+
+/* Normal or Easy: one switch in two halves, the chosen one filled. */
+.tb-level { display: flex; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 19px; background: #153e3514; }
+.side-cover .tb-level button { flex: 1; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; background: none; }
+.tb-level strong { font-size: 17px; }
+.tb-level span { font-size: 12px; font-weight: 600; }
+.side-cover .tb-level button[aria-pressed='true'] { background: #0f3a34; color: #fff3d6; box-shadow: 0 2px 0 var(--key); }
+/* Pause: whose moves, and what to press for each. */
+.tb-who { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
+.tb-who .tb-face { border: 2px solid var(--key); }
+.tb-who strong { font: 700 20px/1.1 var(--serif); }
+.tb-who span { font-size: 13px; font-weight: 700; color: #4d685f; }
+.tb-moves { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 6px 12px; margin: 12px 0 0; text-align: left; font-size: 15px; line-height: 1.25; }
+.tb-moves dt { padding: 4px 9px; border-radius: 8px; background: #153e3517; font-size: 12.5px; font-weight: 800; text-align: center; white-space: nowrap; }
+.tb-moves dd { margin: 0; font-weight: 600; }
+
+/* The finisher: as big as a child's palm, under the fighters and clear of the thumbs. */
+.side .tb-finish { pointer-events: auto; touch-action: manipulation; align-self: end; justify-self: center; display: flex; align-items: center; justify-content: center; gap: 14px; min-width: min(330px, 86vw); min-height: 112px; margin-bottom: 14px; padding: 12px 24px 12px 14px; border: 4px solid #ffd05c; border-radius: 28px; background: var(--main); background: color-mix(in srgb, var(--main) 74%, #1c0b1c); box-shadow: 0 0 0 4px #3b1c26, 0 9px 0 3px #3b1c26, 0 0 46px 10px #ffd05c8c; color: #fff; cursor: pointer; animation: tb-pulse 0.7s ease-in-out infinite alternate; }
+.side .tb-finish:active { translate: 0 5px; box-shadow: 0 0 0 4px #3b1c26, 0 4px 0 3px #3b1c26, 0 0 46px 10px #ffd05c8c; }
+.tb-finish canvas { flex: none; width: 84px; height: 84px; border: 3px solid #3b1c26; border-radius: 50%; background: radial-gradient(#fffbe8 30%, #ffdf94); }
+.tb-finish span { display: grid; gap: 6px; text-align: left; }
+.tb-finish small { font: 800 15px/1 var(--sans); color: #ffeeb8; }
+.tb-finish strong { font: 700 27px/1.05 var(--serif); }
+.tb-finish[hidden] { display: none; }
+@media (orientation: portrait) { .side .tb-finish { margin-bottom: 9vh; } }
+@media (min-width: 900px) and (min-height: 700px) {
+  .side .tb-finish { min-width: 470px; min-height: 148px; gap: 22px; border-radius: 36px; }
+  .tb-finish canvas { width: 116px; height: 116px; }
+  .tb-finish small { font-size: 20px; }
+  .tb-finish strong { font-size: 40px; }
+}
+/* On its side it waits where the right thumb already is, in the strip the fighters keep out of. */
+@media (max-height: 460px) and (hover: none) {
+  .side .tb-finish { justify-self: end; flex-direction: column; gap: 8px; width: 160px; min-width: 0; min-height: 186px; margin-bottom: 8px; padding: 10px 8px 12px; }
+  .tb-finish span { gap: 4px; text-align: center; }
+  .tb-finish strong { font-size: 21px; }
+}
+.side[data-game='thunderbell'][data-finish='true'] :is(.tb-zone, .side-stick) { display: none; }
+@keyframes tb-pulse { to { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .side .tb-finish { animation: none; } }
+
+/* On a short screen Fight, Change fighter and New game share the first row, above the fold. */
+@media (max-height: 460px) {
+  /* All seven in a row, where there is width for it. */
+  .side[data-game='thunderbell'] .side-cover[data-kind='select'] { width: min(100%, 860px); padding-block: 14px; }
+  .side-cover[data-kind='select'] .tb-level { margin-top: 10px; }
+  .side-cover[data-kind='select'] .tb-level button { min-height: 44px; padding: 3px 6px; }
+  .side-cover[data-kind='select'] .tb-grid { grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)); margin-top: 10px; }
+  .side[data-game='thunderbell'] .side-cover[data-kind='select'] p { max-width: none; margin-top: 7px; }
+  .side-cover[data-kind='select'] .side-menu { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-top: 10px; }
+  .side[data-game='thunderbell'] .side-cover[data-kind='ladder'] { width: min(100%, 560px); max-width: none; padding-block: 12px; }
+  .side[data-game='thunderbell'] .side-cover[data-kind='ladder'] .side-menu { grid-template-columns: repeat(3, 1fr); margin-top: 10px; }
+  .side[data-game='thunderbell'] .side-cover[data-kind='ladder'] .side-menu > button { grid-column: auto; }
+  .side[data-game='thunderbell'] .side-cover[data-kind='ladder'] .tb-versus { margin-top: 6px; }
+  .side[data-game='thunderbell'] .side-cover[data-kind='ladder'] .tb-versus .tb-face { width: 60px; height: 60px; }
+  .side[data-game='thunderbell'] .side-cover[data-kind='ladder'] p { margin-top: 6px; }
+  .side[data-game='thunderbell'] .side-cover[data-kind='ladder'] .tb-stack { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .side[data-game='thunderbell'] .side-cover[data-kind='ladder'] .tb-level { margin-top: 6px; flex: 0 1 260px; }
+  .side[data-game='thunderbell'] .side-cover[data-kind='ladder'] small { display: none; }
+  /* Paused: the moves on the left, the buttons on the right, and nothing to scroll. */
+  .side[data-game='thunderbell'] .side-cover[data-kind='pause'] { display: grid; grid-template-columns: fit-content(56%) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 26px; width: min(100%, 660px); max-width: none; padding: 16px 20px 18px 24px; }
+  .side[data-game='thunderbell'] .side-cover[data-kind='pause'] .side-title { align-self: end; }
+  .side[data-game='thunderbell'] .side-cover[data-kind='pause'] .side-menu { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: 1fr 1fr; align-content: center; gap: 7px; margin: 0; }
+  .side[data-game='thunderbell'] .side-cover[data-kind='pause']:not(:has(.tb-stack)) { grid-template-columns: 1fr 2fr; }
+  .side-cover[data-kind='pause'] .side-menu button:last-child:nth-child(even) { grid-column: 1 / -1; }
+  .side-cover[data-kind='pause'] .tb-stack { align-self: start; }
+  .side-cover[data-kind='pause'] .tb-who { margin-top: 10px; }
+  .side-cover[data-kind='pause'] .tb-who .tb-face { width: 36px !important; height: 36px !important; }
+  .side-cover[data-kind='pause'] .tb-moves { margin-top: 9px; gap: 5px 10px; font-size: 14px; }
+}
+
+@media (max-height: 460px) and (max-width: 780px) {
+  .side-cover[data-kind='select'] .tb-grid { grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .side-cover[data-kind='select'] .tb-card { justify-content: center; padding: 7px 2px; }
+  .side-cover[data-kind='select'] .tb-card strong { font-size: 13.5px; }
+  .side-cover[data-kind='select'] .tb-card span { display: none; }
+}
+
+/* The four attack zones: big discs for the right thumb, faint enough to fight behind. */
+.tb-zone {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 82px;
+  height: 82px;
+  border: 2px solid #fff3d6b3;
+  border-radius: 50%;
+  background: #0f3a347a;
+  color: #fff3d6;
+  font: 800 15px/1 var(--sans);
+  font-style: normal;
+  pointer-events: none;
+  right: calc(var(--right) + var(--x));
+  bottom: calc(var(--bottom) + var(--y));
+}
+.tb-zone[data-held] { background: #f36533d9; border-color: #fff3d6; }
+.tb-punch { --x: 100px; --y: 24px; width: 90px; height: 90px; }
+.tb-kick { --x: 10px; --y: 72px; width: 90px; height: 90px; }
+.tb-block { --x: 110px; --y: 126px; width: 70px; height: 70px; }
+.tb-special { --x: 22px; --y: 178px; width: 74px; height: 74px; }
+/* Up only on a full meter, and not to be missed: red and gold, with a ring going out from it. */
+.side .tb-super { --x: 104px; --y: 200px; width: 96px; height: 96px; border: 4px solid #ffd05c; background: radial-gradient(#e5402f 35%, #a01c1f); box-shadow: 0 0 0 3px #3b1c26, 0 0 26px 6px #ffd05c99; font-size: 18px; text-shadow: 0 2px 0 #3b1c26; animation: tb-beat 0.9s ease-in-out infinite alternate; }
+.side .tb-super::after { content: ''; position: absolute; inset: -4px; border: 4px solid #ffe08a; border-radius: 50%; animation: tb-ring 1.3s ease-out infinite; }
+.side .tb-super[data-held] { background: #ffb52e; color: #3b1c26; text-shadow: none; }
+@keyframes tb-beat { to { scale: 1.06; } }
+@keyframes tb-ring { to { transform: scale(1.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .side .tb-super, .side .tb-super::after { animation: none; } }
+.side[data-super='false'] .tb-super { display: none; }
+@media (max-height: 460px) {
+  .tb-zone { font-size: 13px; }
+  .tb-punch { --x: 78px; --y: 10px; width: 70px; height: 70px; }
+  .tb-kick { --x: 6px; --y: 48px; width: 70px; height: 70px; }
+  .tb-block { --x: 84px; --y: 88px; width: 60px; height: 60px; }
+  .tb-special { --x: 10px; --y: 126px; width: 60px; height: 60px; }
+  .side .tb-super { --x: 76px; --y: 156px; width: 80px; height: 80px; font-size: 15px; }
+}
+/* A keyboard needs none of it, and two players have no thumbs to spare. */
+@media (hover: hover) and (pointer: fine) {
+  .tb-zone,
+  .side[data-game='thunderbell'] .side-stick { display: none; }
+}
+.side[data-players='2'] .tb-zone,
+.side[data-game='thunderbell'][data-players='2'] .side-stick,
+.side[data-game='thunderbell'][data-running='false'] :is(.tb-zone, .side-stick) { display: none; }

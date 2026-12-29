@@ -1,0 +1,69 @@
+import { expect, test } from 'bun:test';
+import { games } from '../src/catalog';
+import { decode, empty, create, slot } from '../src/library';
+import { personalBest } from '../src/records';
+import { EVENTS, eventById } from '../src/overcrest/events';
+import { buy, initial, settle, upgrade, valid, type OvercrestState } from '../src/overcrest/state';
+
+const game = games.find((g) => g.id === 'overcrest')!;
+function career() {
+  const s = initial();
+  for (const id of ['harbor-1', 'harbor-2']) settle(s, eventById(id)!, 3, 1);
+  expect(buy(s, 'badger')).toBe(true);
+  expect(upgrade(s, 'grip')).toBe(true);
+  s.event = 'mesa-1';
+  return s;
+}
+
+test('a career in progress is accepted and survives a backup', () => {
+  const s = career();
+  expect(valid(initial())).toBe(true);
+  expect(valid(s)).toBe(true);
+  expect(game.valid(s, 'solo')).toBe(true);
+  expect(game.valid(s, 'together')).toBe(false);
+  const book = empty();
+  book.slots[slot('overcrest', 'solo')] = { ...create(game, 'solo'), state: s };
+  expect(decode(JSON.stringify(book), games)).toEqual(book);
+  expect(personalBest(game, s)).toEqual({ best: 6, gold: false });
+});
+
+test('tampering is refused', () => {
+  const bad: ((s: any) => void)[] = [
+    (s) => (s.extra = 1),
+    (s) => delete s.event,
+    (s) => (s.kind = 'overcrest-2'),
+    (s) => (s.credits = -1),
+    (s) => (s.credits = 1e12),
+    (s) => (s.credits = 1.5),
+    (s) => (s.car = 'comet'), // not owned
+    (s) => (s.owned = ['badger']), // the first car is never lost
+    (s) => s.owned.push('badger'),
+    (s) => s.owned.push('rocket'),
+    (s) => (s.upgrades.comet = { speed: 1, accel: 0, grip: 0, nitro: 0 }),
+    (s) => (s.upgrades.badger.grip = 4),
+    (s) => (s.upgrades.badger.wings = 1),
+    (s) => delete s.upgrades.badger.speed,
+    (s) => (s.stars['harbor-1'] = 4),
+    (s) => (s.stars['harbor-1'] = 0),
+    (s) => (s.stars['moon-1'] = 3),
+    (s) => (s.stars['ember-3'] = 3), // not yet open
+    (s) => (s.event = 'ember-1'),
+    (s) => (s.event = 'nowhere'),
+    (s) => (s.stars = []),
+  ];
+  for (const spoil of bad) {
+    const s = structuredClone(career()) as OvercrestState;
+    spoil(s);
+    expect([String(spoil), valid(s)]).toEqual([String(spoil), false]);
+  }
+});
+
+test('buying and tuning cost credits, and a repeat win pays less than a first', () => {
+  const s = initial();
+  expect(buy(s, 'comet')).toBe(false);
+  expect(upgrade(s, 'speed')).toBe(false);
+  const first = settle(s, EVENTS[0], 3, 0);
+  expect(settle(s, EVENTS[0], 3, 0)).toBeLessThan(first);
+  settle(s, EVENTS[0], 1, 0);
+  expect(s.stars['harbor-1']).toBe(3);
+});

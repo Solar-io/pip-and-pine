@@ -1,0 +1,389 @@
+/* The way to the trophy wall: at the foot of every resting screen, in the toolbar's own ink. */
+.arc .tw-wall-open {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 6px 15px 6px 9px;
+  translate: -50% 0;
+  pointer-events: auto;
+  touch-action: manipulation;
+  color: #fff5da;
+  background: #0b2a2cf2;
+  border: 1px solid #fff5da42;
+  border-radius: 14px;
+  font: 750 16px/1.1 var(--sans);
+  white-space: nowrap;
+}
+.arc-live .tw-wall-open {
+  bottom: calc(var(--safe-bottom) + 16px);
+}
+.tw-wall-open small {
+  color: #c9d8c6;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.arc .tw-wall-open[data-fresh] {
+  border-color: #ffc94f;
+}
+.tw-wall-open[data-fresh] small {
+  color: #ffd25a;
+}
+@media (hover: hover) {
+  .arc .tw-wall-open:hover {
+    background: #17474a;
+  }
+}
+.arc .tw-wall-open:focus-visible,
+.tw-wall .tw-plaques:focus-visible,
+.tw-wall .tw-close:focus-visible {
+  outline: 3px solid #ffd25a;
+  outline-offset: 2px;
+}
+/* The host lays every canvas in the cabinet over the whole stage. This one is a stamp. */
+.tw-badge {
+  position: static !important;
+  flex: none;
+  width: 32px !important;
+  height: 32px !important;
+}
+.arc[data-game='angler'] .tw-told {
+  position: absolute;
+  left: 50%;
+  bottom: 74px;
+  margin: 0;
+  padding: 7px 14px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
+  translate: -50% 0;
+  color: #ffe9b0;
+  background: #0b2a2cf2;
+  border-radius: 12px;
+  font: 700 15px/1.3 var(--sans);
+  text-align: center;
+  text-wrap: balance;
+  white-space: pre-line;
+}
+.arc-live[data-game='angler'] .tw-told {
+  bottom: calc(var(--safe-bottom) + 76px);
+}
+/* At the quay it stands to the left of Next trip, and level with it. */
+.arc-setup:has(.tw-quay) .tw-wall-open {
+  left: auto;
+  bottom: 17px;
+  right: calc(100% - (var(--part)) + 5px);
+  translate: none;
+}
+.arc-live .arc-setup:has(.tw-quay) .tw-wall-open {
+  bottom: calc(var(--safe-bottom) + 29px);
+}
+@media (max-width: 365px) {
+  .arc-setup:has(.tw-quay) .tw-wall-open {
+    gap: 6px;
+    padding-right: 11px;
+    font-size: 14.5px;
+  }
+  .arc-setup:has(.tw-quay) .tw-wall-open small {
+    display: none;
+  }
+  .arc[data-game='angler'] .arc-stage:has(.tw-quay) {
+    --part: 50% - 3px;
+  }
+}
+@media (min-width: 600px) and (min-height: 600px) {
+  .arc-touch .tw-wall-open {
+    min-height: 58px;
+    padding: 7px 21px 7px 13px;
+    font-size: 19px;
+  }
+  .arc-touch .tw-wall-open small {
+    font-size: 17px;
+  }
+  .arc-touch.arc-live .arc-setup:has(.tw-quay) .tw-wall-open {
+    bottom: calc(var(--safe-bottom) + 38px);
+  }
+  .arc-touch.arc-live[data-game='angler'] .tw-told {
+    bottom: calc(var(--safe-bottom) + 86px);
+    font-size: 18px;
+  }
+}
+/* A short, wide screen has the lesson along the bottom, so the wall keeps to a corner. */
+@media (max-height: 530px) and (min-width: 560px) {
+  .arc-setup:not(:has(.tw-quay)) .tw-wall-open {
+    left: auto;
+    right: 12px;
+    translate: none;
+  }
+  .arc-live .arc-setup:not(:has(.tw-quay)) .tw-wall-open {
+    right: calc(var(--safe-side) + 14px);
+    bottom: calc(var(--safe-bottom) + 12px);
+  }
+  .arc[data-game='angler'] .tw-told {
+    left: auto;
+    right: 12px;
+    translate: none;
+  }
+  .arc-live[data-game='angler'] .tw-told {
+    right: calc(var(--safe-side) + 14px);
+    bottom: calc(var(--safe-bottom) + 70px);
+  }
+  .arc-live .arc-setup:has(.tw-quay) .tw-wall-open {
+    bottom: calc(var(--safe-bottom) + 19px);
+  }
+}
+
+/* The wall itself takes the whole screen. */
+dialog.tw-wall {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  pointer-events: auto;
+  color: #fff5da;
+  background: #1a4f49;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-align: left;
+  user-select: none;
+  -webkit-user-select: none;
+}
+dialog.tw-wall[open] {
+  display: flex;
+  flex-direction: column;
+}
+.tw-wall canvas {
+  pointer-events: none;
+}
+.tw-wall :is(h2, h3, p, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tw-wall-head {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 2px max(16px, env(safe-area-inset-left, 0px));
+}
+.tw-wall .tw-wall-head h2 {
+  padding: 0;
+  font: 750 30px/1.05 var(--serif);
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px #0b2a2c;
+}
+.tw-wall .tw-wall-head p {
+  margin-top: 3px;
+  color: #e6efdc;
+  font-size: 15.5px;
+  line-height: 1.25;
+}
+dialog.tw-wall .tw-close {
+  flex: none;
+  min-width: 92px;
+  min-height: 48px;
+  padding: 0 20px;
+  color: #14372e;
+  background: #ffc94f;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 3px #b9721f;
+  font: 800 17px/1 var(--sans);
+  touch-action: manipulation;
+}
+.tw-plaques {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(188px, 1.4fr);
+  grid-auto-rows: minmax(166px, 1fr);
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.tw-wall .tw-plaques {
+  padding: 6px max(9px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(9px, env(safe-area-inset-left, 0px));
+}
+.tw-wall .tw-plaque {
+  position: relative;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  min-width: 0;
+  padding: 0 19px 17px;
+}
+.tw-plaque[data-kind='oldtom'] {
+  grid-column: 1 / -1;
+}
+/* A brass plate for a fish that hangs there, a paper tag for one still at large. */
+.tw-plate,
+.tw-tag {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 268px);
+  padding: 6px 9px 7px;
+  text-align: center;
+}
+.tw-plate {
+  color: #2b1a07;
+  background: linear-gradient(#ffd873 0 46%, #f6c24c 46%);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px #b9721f, 0 0 0 2px #0e2a30, 0 4px 0 1px #04181c70;
+}
+.tw-tag {
+  color: #2f3f33;
+  background: #f3e6c6;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1.5px #0e2a30, 0 3px 0 1px #04181c70;
+}
+.tw-wall .tw-plaque h3 {
+  font: 780 14.5px/1.15 var(--sans);
+}
+.tw-plate strong {
+  display: block;
+  font: 750 21px/1.12 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 365px) {
+  .tw-plate strong {
+    font-size: 17.5px;
+  }
+}
+.tw-wall .tw-plaque p {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.tw-wall .tw-tag p {
+  margin-top: 1px;
+  text-wrap: balance;
+}
+.tw-tale {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 9px;
+}
+.tw-tale span {
+  white-space: nowrap;
+}
+/* A small plaque gives the line to the fish, and keeps the count. */
+@media (max-width: 699px), (max-height: 530px) {
+  .tw-plaque:not([data-kind='oldtom']) .tw-tale span:first-child {
+    display: none;
+  }
+}
+/* Tacked over the top of the frame, clear of the fish. */
+.tw-new {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  padding: 3px 9px;
+  translate: -50% 0;
+  color: #fff8e4;
+  background: #b5331b;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1.5px #0e2a30;
+  font: 800 13px/1.15 var(--sans);
+}
+
+/* Wider than tall: Old Tom takes the end of the wall, and the rest hang three by two. */
+@media (min-aspect-ratio: 5 / 4) {
+  .tw-plaques {
+    grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: minmax(150px, 1fr);
+  }
+  .tw-plaque[data-kind='oldtom'] {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+}
+/* A tablet or a big window has the room for larger lettering. */
+@media (min-width: 700px) and (min-height: 700px) {
+  .tw-plaques {
+    gap: 14px;
+  }
+  .tw-wall .tw-plaques {
+    padding-inline: 22px;
+    padding-bottom: 30px;
+  }
+  .tw-wall .tw-wall-head {
+    padding: max(20px, env(safe-area-inset-top, 0px)) 30px 6px;
+  }
+  .tw-wall .tw-wall-head h2 {
+    font-size: 42px;
+  }
+  .tw-wall .tw-wall-head p {
+    font-size: 18px;
+  }
+  .tw-wall .tw-plaque {
+    padding: 0 26px 26px;
+  }
+  .tw-wall .tw-plaque h3 {
+    font-size: 18px;
+  }
+  .tw-plate strong {
+    font-size: 28px;
+  }
+  .tw-wall .tw-plaque p {
+    font-size: 15px;
+  }
+  .tw-plate,
+  .tw-tag {
+    padding: 9px 13px 10px;
+  }
+  .tw-new {
+    top: -4px;
+    font-size: 15px;
+  }
+}
+@media (min-width: 700px) and (min-height: 700px) and (max-aspect-ratio: 5 / 4) {
+  .tw-plaques {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-height: 530px) and (min-width: 560px) {
+  .tw-wall .tw-wall-head {
+    padding-block: max(6px, env(safe-area-inset-top, 0px)) 0;
+  }
+  .tw-wall .tw-plaques {
+    padding-top: 2px;
+  }
+  .tw-wall .tw-wall-head > div {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .tw-wall .tw-wall-head h2 {
+    font-size: 25px;
+  }
+  dialog.tw-wall .tw-close {
+    min-height: 44px;
+  }
+  .tw-wall .tw-plaque {
+    padding: 0 15px 13px;
+  }
+  .tw-plate,
+  .tw-tag {
+    padding: 3px 7px 4px;
+  }
+  .tw-plate strong {
+    font-size: 19px;
+  }
+}

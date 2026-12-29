@@ -1,0 +1,240 @@
+.pt-game {
+  width: min(100%, 580px, max(300px, 100dvh - 245px));
+  margin-inline: auto;
+  font-weight: 650;
+  font-size: clamp(14px, 2.4vw, 17px);
+}
+.pt-meter,
+.pt-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.17;
+  padding: 7px 2px;
+}
+.pt-meter strong {
+  font: bold 1.32em/1.1 var(--serif);
+  letter-spacing: -0.03em;
+}
+.pt-meter span {
+  text-align: right;
+}
+.pt-foot {
+  min-height: 49px;
+  justify-content: center;
+  text-align: center;
+  text-wrap: balance;
+}
+.pt-board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  position: relative;
+  isolation: isolate;
+  padding: 2%;
+  border: 3px solid #153e35;
+  box-shadow:
+    inset 0 0 0 2px #fff5bf87,
+    0 4px 0 #153e35;
+  border-radius: 5%;
+}
+.pt-board button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 21%;
+}
+.pt-board svg {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 0 #092d345e);
+}
+.pt-board button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -2px;
+  box-shadow: 0 0 0 2px #16352f;
+  z-index: 2;
+}
+.pt-board button[aria-pressed='true'] {
+  background: #ffed97;
+  box-shadow:
+    inset 0 0 0 3px #16352f,
+    0 0 0 2px #fff8d6;
+  z-index: 1;
+}
+.pt-board button[aria-pressed='true'] svg {
+  transform: scale(0.83) rotate(-6deg);
+}
+@media (hover: hover) {
+  .pt-board button:enabled:hover svg {
+    transform: translateY(-4%) scale(1.06);
+  }
+}
+.pt-board button:enabled:active svg {
+  transform: scale(0.85);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pt-board button svg {
+    transition: transform 0.12s ease-out;
+  }
+}
+
+/* Tide pools, with kelp and air beads visible through the emptied columns. */
+.pt-cove .pt-board {
+  background:
+    radial-gradient(ellipse 80% 15% at 22% 108%, #eec479 87%, transparent 88%),
+    radial-gradient(ellipse 59% 13% at 88% 104%, #cfa65e 87%, transparent 88%),
+    repeating-radial-gradient(ellipse 150% 64% at 0 -50%, transparent 0 10%, #bcfff316 10% 11%),
+    linear-gradient(165deg, #69c9be, #187480 52%, #094162);
+}
+.pt-cove .pt-board::before,
+.pt-cove .pt-board::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 89% 50%, transparent 1.1%, #e1fff5a8 1.2% 1.5%, transparent 1.6%),
+    radial-gradient(circle at 86% 42%, #e1fff577 0.8%, transparent 0.9%),
+    radial-gradient(ellipse 2% 17% at 89% 91%, #188c81 94%, transparent),
+    radial-gradient(ellipse 3% 12% at 84% 98%, #39b392 96%, transparent),
+    radial-gradient(ellipse 2% 24% at 94% 93%, #135c64 96%, transparent);
+}
+.pt-cove .pt-board::after {
+  transform: scaleX(-1);
+}
+.pt-foam-1 {
+  color: #ff795b;
+}
+.pt-foam-2 {
+  color: #4fefd9;
+}
+.pt-foam-3 {
+  color: #ffda49;
+}
+.pt-foam-4 {
+  color: #dba1ff;
+}
+
+/* Jewel settings sit behind the facets, not on the falling pieces. */
+.pt-jewels .pt-board {
+  background: repeating-linear-gradient(140deg, #25465b 0 5%, #29495f 5% 6%, #25465b 6% 9%);
+  gap: 2px;
+}
+.pt-jewels .pt-board button.pt-drag {
+  z-index: 4;
+  cursor: grabbing;
+}
+.pt-jewels .pt-board button.pt-drag svg {
+  transform: scale(1.08);
+  filter: drop-shadow(0 4px 7px #0009);
+}
+.pt-jewels .pt-board button {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  background: #112d46;
+  box-shadow: inset 0 2px #041e33;
+}
+.pt-jewels .pt-board .pt-gold {
+  background: #6f5027;
+  box-shadow:
+    inset 0 0 0 3px #ffc032,
+    inset 0 0 0 5px #be7722;
+}
+.pt-jewels .pt-gold::before,
+.pt-jewels .pt-gold::after {
+  position: absolute;
+  content: '';
+  top: 4%;
+  left: 4%;
+  width: 15%;
+  height: 15%;
+  background: #fff6af;
+  border-radius: 90% 0;
+}
+.pt-jewels .pt-gold::after {
+  inset: auto 4% 4% auto;
+}
+.pt-jewels .pt-board svg {
+  width: 85%;
+}
+.pt-jewels .pt-board button[aria-pressed='true'] {
+  background: #0c866f;
+  box-shadow: inset 0 0 0 3px white;
+}
+
+/* A scalloped tree canopy with numbered picks, and the harvest button in thumb reach. */
+.pt-orchard {
+  width: min(100%, 479px, max(296px, 83dvh - 206px));
+}
+.pt-orchard .pt-meter {
+  flex-direction: column;
+  gap: 3px;
+}
+.pt-orchard .pt-board {
+  gap: 2px;
+  background:
+    radial-gradient(ellipse at top, #7b9f43, transparent 66%), linear-gradient(145deg, #376c3d, #134a3c);
+}
+.pt-orchard .pt-board button {
+  background: #fcf4ce;
+  border-radius: 48% 42% 48% 39%;
+  box-shadow: inset 0 -3px #efd9a1;
+}
+.pt-orchard .pt-board svg {
+  width: 89%;
+}
+.pt-orchard button.pt-fruit-4 {
+  background: #284d31;
+  box-shadow: none;
+  border-radius: 14%;
+}
+.pt-orchard button.pt-fruit-5 {
+  background: #ffdf52;
+}
+.pt-orchard .pt-board button[aria-pressed='true'] {
+  background: #feed74;
+  box-shadow: inset 0 0 0 3px #ff6e17;
+}
+.pt-orchard button[aria-pressed='true']::after {
+  content: attr(data-order);
+  position: absolute;
+  top: -2%;
+  right: -1%;
+  min-width: 1.5em;
+  padding: 0.12em;
+  color: white;
+  background: #153e35;
+  border-radius: 50%;
+  font-size: 0.8em;
+}
+.pt-orchard .pt-foot {
+  justify-content: space-between;
+  text-align: left;
+  padding-top: 11px;
+}
+.pt-pick {
+  min-width: 82px;
+  min-height: 44px;
+  border-radius: 25px;
+  background: #ffbd46;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px var(--ink);
+  font-weight: 750;
+}
+.pt-pick:disabled {
+  background: #ebe5d6;
+  color: #5d695a;
+  box-shadow: none;
+}
+.pt-pick:enabled:active {
+  transform: translateY(2px);
+}

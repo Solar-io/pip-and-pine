@@ -1,0 +1,167 @@
+/* Fitting the puzzles to their places. One block per game: see SCENERY.md. */
+
+/* Every puzzle, dice and word game has one small thing lying on the surface (`still` in
+   puzzles.ts). A game gives it a size, `--still`, only where there is bare cloth for it; it lies in
+   the bottom right corner, `--still-in` and `--still-up` from the edges. */
+.pp-room.pp-scenic {
+  --still-in: 14Px; --still-up: 14Px; --view: var(--high);
+  --still-x: calc(116vw - var(--still) - var(--still-in));
+  --still-y: calc(100dvh - var(--safe-top) - var(--safe-bottom) - var(--bar) - var(--view) - var(--tuck) - var(--still) * .74 - var(--still-up));
+}
+@media (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic {
+    --still-in: calc(var(--fit) * 34); --still-up: calc(var(--fit) * 22);
+    --still-x: calc(var(--frame) * 1.16 - var(--still) - var(--still-in));
+    --still-y: calc(var(--tall) - var(--band) - var(--tuck) - var(--still) * .74 - var(--still-up));
+  }
+}
+
+/* ---------- Sudoku ---------- */
+.pp-scenic .ppz-sudoku #sudoku-level { background: var(--plate); box-shadow: inset 0 0 0 1px #fff6df5c, 0 3px 8px #0004; }
+.pp-scenic .ppz-sudoku .ppz-aids button { background: var(--plate); box-shadow: inset 0 0 0 1px #fff6df38; }
+.pp-scenic .ppz-sudoku .ppz-aids button[aria-pressed='true'] { background: #ffcf65; box-shadow: none; }
+.pp-scenic .ppz-sudoku .ppz-grid { background: #b9c3dd; box-shadow: 0 0 0 3px var(--plate), 0 8px 20px #0a123666; }
+.pp-scenic .ppz-sudoku .ppz-grid button:is(:nth-child(9n + 3), :nth-child(9n + 6))::before { background: var(--plate); }
+.pp-scenic .ppz-sudoku .ppz-grid button:is(:nth-child(n + 19):nth-child(-n + 27), :nth-child(n + 46):nth-child(-n + 54)):not(.pick) { box-shadow: 0 2px var(--plate); }
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  /* Its words and keys are beside the board here, so the board stands in front of the land. */
+  .pp-room.pp-scenic[data-game='sudoku'] { --tuck: calc(var(--fit) * 100); --mark-x: 86%; --mark-y: calc(var(--fit) * 520); --mark-size: calc(var(--fit) * 200); }
+  .pp-scenic #table .ppz-sudoku .ppz-aids { display: grid; grid-template-columns: auto auto auto; }
+  .pp-scenic #table .ppz-sudoku .ppz-aids button { padding-inline: 4px; }
+  .pp-stage.pp-scenic > #table > .ppz-sudoku { --content: calc(100cqh - 32px + 340px); padding-block: 10px; }
+}
+
+/* These lands stand on their bottom edge, and even a strip of one should show what stands there. */
+.pp-room.pp-scenic:is([data-game='mines'], [data-game='pegs'], [data-game='slide'], [data-game='lights'], [data-game='mahjong'], [data-game='cove'], [data-game='jewels'], [data-game='orchard']) { --sink: 0Px; }
+
+/* ---------- Minesweeper: a tilled bed, cut into squares ---------- */
+.pp-scenic .ppz-mines .ppz-grid { background: #2a1c0f; box-shadow: 0 0 0 4px #2a1c0f, 0 0 0 6px #b07a44, 0 8px 20px #0007; }
+.pp-scenic .ppz-mines .ppz-grid button:not(.dug, .mine) { background: #efe0bd; box-shadow: inset 0 -3px #b98f55, inset 1px 2px #fff8e4; }
+.pp-scenic .ppz-mines .ppz-grid .dug { background: #cfb98f; color: #6b340a; }
+.pp-scenic .ppz-mines .ppz-grid .clue-1 { color: #133f7d; }
+.pp-scenic .ppz-mines .ppz-grid .clue-2 { color: #0c4a2c; }
+.pp-scenic .ppz-mines .ppz-grid .clue-3 { color: #8b1b0f; }
+.pp-scenic .ppz-mines .ppz-grid .mine { background: #d8432b; }
+
+/* ---------- Peg Solitaire: a turned walnut board on brocade ---------- */
+.pp-scenic .ppz-pegs .ppz-grid { box-shadow: inset 0 2px 3px #fff4be90, 0 6px #6d3517, 0 14px 22px #1c040b80; }
+
+/* ---------- Fifteen: an iron turntable of wagons ---------- */
+.pp-scenic .ppz-slide .ppz-grid { background: #132227; box-shadow: inset 0 3px 9px #000a, 0 0 0 3px #a4552f, 0 0 0 5px #132227, 0 10px 20px #0008; }
+.pp-scenic .ppz-slide .ppz-grid button { background: linear-gradient(160deg, #fff6e2, #ecd6ae); box-shadow: 0 4px #b98046, inset 0 0 0 3px #ffffff31; color: #1d3238; }
+.pp-scenic .ppz-slide .ppz-grid button.right { background: linear-gradient(160deg, #ffe3a4, #f0b95c); box-shadow: 0 4px #a4602a, inset 0 0 0 3px #ffffff31; }
+.pp-scenic .ppz-slide .ppz-grid button.right::after { background: #a4552f; }
+.pp-scenic .ppz-slide .ppz-grid button.gap { background: #0005; box-shadow: inset 0 3px 8px #000b; }
+
+/* ---------- Lights Out: windows in a dark wall ---------- */
+.pp-scenic .ppz-lights .ppz-grid { background: #100e22; box-shadow: inset 0 3px 9px #000a, 0 0 0 3px #8a5a5e, 0 0 0 5px #100e22, 0 10px 20px #0008; }
+.pp-scenic .ppz-lights .ppz-grid button { color: #a9b0dc; background: radial-gradient(#3d3f66, #282a4b); }
+.pp-scenic .ppz-lights .ppz-grid .lit { color: #fff6d2; background: radial-gradient(#ffcf5a, #ef7b22); box-shadow: 0 0 26px #ffad3859, inset 0 1px 4px #ffeaa1; }
+
+/* ---------- Mahjong, Bubble Cove, Gem Falls and Orchard Trail: the board in its place's own stuff ---------- */
+.pp-scenic :is(.cl-title, .pt-meter strong) { color: #ffda8c; }
+.pp-scenic .cl-game[data-board='mahjong'] .cl-board { box-shadow: 0 0 0 4px #5a2b14, 0 6px #371408, 0 14px 22px #2206068c, inset 0 0 0 2px #ffcb72, inset 0 0 0 5px #275d4e, inset 0 0 0 6px #fac975; }
+.pp-scenic .pt-cove .pt-board { border-color: #ff9a72; box-shadow: inset 0 0 0 2px #062a4066, 0 4px #a4503a, 0 12px 20px #02192899; }
+.pp-scenic .pt-jewels .pt-board { border-color: #c98a4a; background: #3a2464; box-shadow: inset 0 0 0 2px #1a0d30, 0 4px #6d3f22, 0 12px 20px #0d041c99; }
+.pp-scenic .pt-jewels .pt-board button:not(.pt-gold, [aria-pressed='true']) { background: #1d1038; box-shadow: inset 0 2px #0f0720; }
+.pp-scenic .pt-orchard .pt-board { border-color: #5f3517; background: repeating-linear-gradient(#b87b42 0 calc(14.28% - 3px), #c98f55 calc(14.28% - 3px) calc(14.28% - 1px), #6e4020 calc(14.28% - 1px) 14.28%); box-shadow: inset 0 0 0 2px #e6b478, 0 4px #43240e, 0 12px 20px #0a200899; }
+.pp-scenic .pt-orchard .pt-board button { box-shadow: inset 0 -3px #efd9a1, 0 2px 3px #43240e80; }
+.pp-scenic .pt-orchard .pt-board button[aria-pressed='true'] { box-shadow: inset 0 0 0 3px #ff6e17, 0 2px 3px #43240e80; }
+.pp-scenic .pt-orchard .pt-board .pt-fruit-4 { background: #3f6b2e; box-shadow: inset 0 3px 6px #1f3d14; }
+
+/* A tall phone has the room, so more of the place shows. */
+@media (max-width: 639.98px) and (min-height: 700px) {
+  .pp-room.pp-scenic:is([data-game='pegs'], [data-game='slide'], [data-game='lights']) { --high: 25dvh; }
+  .pp-room.pp-scenic:is([data-game='mahjong'], [data-game='cove'], [data-game='jewels']) { --high: 22dvh; }
+}
+@media (max-width: 639.98px) and (min-height: 820px) {
+  .pp-room.pp-scenic:is([data-game='pegs'], [data-game='slide'], [data-game='lights']):not(:has(> #outcome > .pp-result)) { --still: 104Px; }
+}
+@media (max-width: 639.98px) and (min-height: 890px) {
+  .pp-room.pp-scenic:is([data-game='pegs'], [data-game='slide'], [data-game='lights'], [data-game='mahjong'], [data-game='cove'], [data-game='jewels']):not(:has(> #outcome > .pp-result)) { --still: 128Px; }
+}
+
+/* On the stage the board takes the whole height and its words stand beside it. */
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic:is([data-game='mines'], [data-game='pegs'], [data-game='slide'], [data-game='lights']) {
+    --w: 1010; --h: 660; --tuck: calc(var(--fit) * 100); --mark-x: 9%; --mark-y: calc(var(--fit) * 470); --mark-size: calc(var(--fit) * 210); --still: calc(var(--fit) * 250);
+  }
+  .pp-room.pp-scenic[data-game='mines']:has(.ppz-mine-levels) { --still: calc(var(--fit) * 196); }
+  .pp-stage.pp-scenic > #table > :is(.ppz-mines, .ppz-pegs, .ppz-slide, .ppz-lights) {
+    --content: calc(100cqh - 32px + 340px); padding-block: 10px;
+    display: grid; grid-template: 1fr auto auto auto 1.5fr / minmax(0, 1fr) 310px; gap: 18px 30px;
+  }
+  .pp-scenic #table :is(.ppz-mines, .ppz-pegs, .ppz-slide, .ppz-lights) > * { grid-column: 2; margin: 0; }
+  .pp-scenic #table :is(.ppz-mines, .ppz-pegs, .ppz-slide, .ppz-lights) > .ppz-grid { grid-area: 1 / 1 / 6 / 2; align-self: center; }
+  .pp-scenic #table .ppz-pegs > .ppz-grid { padding: 4%; }
+  .pp-scenic #table .ppz-slide .ppz-grid button { font-size: 60px; }
+  .pp-scenic #table .ppz-lights .ppz-grid button { font-size: 52px; }
+  .pp-scenic #table :is(.ppz-mines, .ppz-pegs, .ppz-slide, .ppz-lights) > .ppz-head { grid-row: 2; padding: 0; display: grid; justify-items: start; gap: 6px; text-align: left; }
+  .pp-scenic #table :is(.ppz-mines, .ppz-pegs, .ppz-slide, .ppz-lights) > .ppz-head > :is(strong, span) { display: block; min-height: 0; padding: 0; background: none; box-shadow: none; text-wrap: balance; }
+  .pp-scenic #table :is(.ppz-pegs, .ppz-slide, .ppz-lights) > .ppz-head > strong { font-size: 60px; line-height: 1; }
+  .pp-scenic #table :is(.ppz-pegs, .ppz-slide, .ppz-lights) > .ppz-head > span { font-size: 21px; }
+  .pp-scenic #table .ppz-mines > .ppz-head > strong { font-size: 32px; line-height: 1.1; }
+  .pp-scenic #table .ppz-mines > .ppz-head > span { font-size: 19px; }
+}
+
+/* The same for the four games on a board of their own: larger words, and the corner put to use. */
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic:is([data-game='mahjong'], [data-game='cove'], [data-game='jewels'], [data-game='orchard']):has(> #table) { --mark-x: 9%; --mark-y: calc(var(--fit) * 500); --mark-size: calc(var(--fit) * 210); --still: calc(var(--fit) * 230); }
+  .pp-scenic #table :is(.cl-game .cl-title, .pt-meter strong) { font-size: 44px; line-height: 1; }
+  .pp-scenic #table .pt-orchard .pt-meter strong { font-size: 36px; }
+  .pp-scenic #table :is(.cl-detail, .cl-hint, .pt-meter, .pt-foot) { font-size: 20px; }
+  .pp-scenic #table .cl-game[data-board='mahjong'] .cl-header { bottom: calc(50% + 24px); }
+  .pp-scenic #table .cl-game[data-board='mahjong'] .cl-hint { top: calc(50% - 4px); }
+}
+
+/* A phone turned over: the board takes the height, its words stand beside it, and nothing scrolls. */
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-room.pp-scenic { --view: 6Px; --still-up: 8Px; }
+  .pp-room.pp-scenic:is([data-game='mines'], [data-game='pegs'], [data-game='slide'], [data-game='lights']) { --tuck: 56Px; --mark-x: 11%; --mark-y: 45dvh; --mark-size: 34dvh; }
+  .pp-scenic > #table > :is(.ppz-mines, .ppz-pegs, .ppz-slide, .ppz-lights) {
+    --board: min(var(--room-height) - var(--bar) - 14px, 540px); --beside: min(230px, 100vw - var(--board) - 50px);
+    width: max-content; margin: 0 auto; padding: 0; display: grid; gap: 10px 22px;
+    grid-template: 1fr auto auto auto 1.4fr / var(--board) var(--beside);
+  }
+  .pp-scenic #table :is(.ppz-mines, .ppz-pegs, .ppz-slide, .ppz-lights) > * { grid-column: 2; margin: 0; }
+  .pp-scenic #table :is(.ppz-mines, .ppz-pegs, .ppz-slide, .ppz-lights) > .ppz-grid { grid-area: 1 / 1 / 6 / 2; width: 100%; aspect-ratio: 1; box-sizing: border-box; }
+  .pp-scenic #table :is(.ppz-slide, .ppz-lights) > .ppz-grid { padding: 8px; gap: 5px; }
+  .pp-scenic #table :is(.ppz-mines, .ppz-pegs, .ppz-slide, .ppz-lights) .ppz-grid button { aspect-ratio: auto; min-height: 0; }
+  .pp-scenic #table .ppz-pegs .ppz-grid button { aspect-ratio: 1; }
+  .pp-scenic #table :is(.ppz-mines, .ppz-pegs, .ppz-slide, .ppz-lights) > .ppz-head { grid-row: 2; padding: 0; display: grid; justify-items: start; gap: 4px; text-align: left; }
+  .pp-scenic #table :is(.ppz-mines, .ppz-pegs, .ppz-slide, .ppz-lights) > .ppz-head > :is(strong, span) { display: block; min-height: 0; padding: 0; background: none; box-shadow: none; text-wrap: balance; }
+  .pp-scenic #table .ppz > .ppz-head > strong { font-size: 24px; line-height: 1.1; }
+  .pp-scenic #table :is(.ppz-pegs, .ppz-slide, .ppz-lights) > .ppz-head > strong { font-size: 38px; }
+  .pp-scenic #table .ppz > .ppz-head > span { font-size: 16px; }
+  .pp-scenic #table .ppz-mine-levels { grid-row: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 13px; }
+  .pp-scenic #table :is(.ppz-mines, .ppz-pegs, .ppz-slide, .ppz-lights) > .ppz-actions { grid-row: 4; }
+  .pp-scenic #table .ppz-mines .ppz-actions button { min-height: 46px; }
+}
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 780px) {
+  .pp-room.pp-scenic:is([data-game='mines'], [data-game='pegs'], [data-game='slide'], [data-game='lights'], [data-game='mahjong'], [data-game='cove'], [data-game='jewels'], [data-game='orchard']):has(> #table) { --still: min(150Px, 38dvh); --mark-x: 11%; --mark-size: 34dvh; }
+}
+
+/* Upright on a small tablet or in half a window, the height decides. */
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic > #table > .cl-game[data-board='mahjong'] { width: min(var(--face), 100cqw - 24Px, (100cqh - 112px) * 1.025); }
+  .pp-stage.pp-scenic[data-game='orchard'] > #table > .pt-orchard { width: min(var(--face), 100cqw - 24Px, (100cqh - 135px) * .863); }
+  .pp-stage.pp-scenic > #table > .pt-game:not(.pt-orchard) { width: min(var(--face), 100cqw - 24Px, 100cqh - 128px); }
+  .pp-room.pp-scenic[data-game='mines']:has(> #outcome > .pp-result) { --h: 806; }
+}
+
+/* In the hand the land keeps its share (scenery.css), so each board is drawn at just the height it needs. */
+@media (orientation: portrait) and (pointer: coarse) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic:is([data-game='mahjong'], [data-game='cove'], [data-game='jewels']) { --h: 790; }
+  .pp-room.pp-scenic[data-game='orchard'] { --h: 858; --part: .85; }
+  .pp-room.pp-scenic[data-game='sudoku'] { --h: 856; --part: .6; }
+  .pp-room.pp-scenic[data-game='mines'] { --part: .66; }
+}
+
+@media (max-width: 359.98px) {
+  .pp-scenic[data-game='mines'] .ppz-head { gap: 6px; }
+  .pp-scenic[data-game='mines'] .ppz-head > :is(strong, span) { padding-inline: 8px; font-size: 12.5px; }
+}
+
+/* Keyboard rings that show on these surfaces. */
+.pp-scenic .cl-game .cl-action:focus-visible { outline-color: #fff6df; outline-offset: 2px; }
+.pp-scenic .pt-orchard .pt-board button:focus-visible { outline-color: #2a1206; }

@@ -1,0 +1,456 @@
+/* Table games with the whole screen: on a tablet, and on a desktop for every game that has a
+   place of its own (src/scenery/). The shell gives `.pp-stage` to those rooms only. The toolbar
+   stays as it is; the rest of the screen is the table.
+
+   `--px` is one design pixel. scripts/scale.ts rewrites every ordinary px in the table sheets
+   (this one too) to count it, so making it larger draws the same table larger: board, type,
+   buttons and shadows together. `16Px` with a capital P means a real one.
+
+   Each game states the size it was drawn at, `--w` by `--h`, and `--px` is however many times
+   that fits. Anything a game cannot fit simply scrolls, as before. */
+@property --px { syntax: '<length>'; inherits: true; initial-value: 1Px; }
+:root { --px: 1Px; }
+
+/* `:dir()` arrived in Safari together with `@property`, which this file needs. */
+@supports selector(:dir(ltr)) {
+/* ---------- the stage ---------- */
+@media (min-width: 640px) and (min-height: 600px) {
+  /* Safari leaves the empty Skip space out of the toolbar's width and pushes New game off the edge. */
+  @media (pointer: coarse) { .pp-bar #skip-slot { width: 58Px; } }
+  .pp-room.pp-stage {
+    --w: 700; --h: 840; --least: .9;
+    display: flex; flex-direction: column; height: var(--room-height); min-height: 0; padding-bottom: 12Px;
+  }
+  /* A finished table gives up some height to the result above it. */
+  .pp-stage:has(> #outcome > .pp-result) { --least: .78; }
+  .pp-stage > :is(.pp-bar, #outcome) { flex: none; }
+  .pp-stage > :is(#table, .pp-bar, #outcome) { max-width: none; }
+  .pp-room.pp-stage > .pp-bar { padding-block: 7Px; margin-bottom: 10Px; }
+  .pp-stage #screen-note:not(:empty) { position: fixed; z-index: 5; inset: auto 0 calc(var(--safe-bottom) + 10Px); margin: 0 auto; }
+  .pp-stage > #outcome { --px: clamp(1Px, 100vmin / 800, 1.3Px); }
+  .pp-stage .pp-result { max-width: none; margin: 0 auto 10px; padding: 8px 16px; gap: 8px 16px; }
+
+  .pp-room.pp-stage > #table {
+    width: calc(100% - 24Px); flex: 1 1 0; min-height: 0; container-type: size; position: relative;
+    display: flex; flex-direction: column; align-items: center; border-radius: 22Px; color: #fff6df;
+  }
+  .pp-stage > #table > * { --px: max(var(--least) * 1Px, min(100cqw / var(--w), 100cqh / var(--h))); flex: none; margin-block: auto; }
+
+  /* A table still in its own colours gets the cloth it stands on. */
+  .pp-stage[data-game]:not(.pp-scenic):has(> #table > :is(.st-game, .pp-board, .cl-game, .pt-game, .wp, .pp-pass)) > #table {
+    background: var(--weave), radial-gradient(ellipse 72% 66% at 50% 45%, var(--cloth-lit), var(--cloth));
+    box-shadow: 0 0 0 1Px #0e2430, 0 8Px 20Px #13302a30, inset 0 0 0 5Px #0000001c, inset 0 0 60Px #0003;
+  }
+  .pp-stage {
+    --cloth: #124236; --cloth-lit: #246955;
+    --weave: repeating-linear-gradient(45deg, #0002 0 .6Px, transparent .8Px 5Px), repeating-linear-gradient(-45deg, #fff1 0 .5Px, transparent .8Px 5Px);
+  }
+
+  .pp-stage #table :is(select, .pf-actions .pp-button, .py-roll) { min-height: max(44Px, 46px); }
+  .pp-stage #table .cl-game .cl-tray { min-height: max(44Px, 46px); }
+
+  /* ---------- boards: only what stands on the cloth ---------- */
+  .pp-stage > #table > :is(.st-game, .pp-board, .cl-game, .pt-game) {
+    --face: 660px; --lean: 1; --least: 1;
+    width: min(var(--face), 100cqw - 24Px); max-width: none; margin: auto 0; padding: 0; color: #fff6df;
+  }
+  .pp-stage :is(.st-board, .pp-surface, .cl-board, .pt-board), .pp-stage > #table > .wp { color: #153e35; }
+  .pp-stage[data-game='orchard'] > #table > .pt-game { --face: 610px; }
+  .pp-stage :is(.pp-board-level, .pp-board-level strong, .st-prompt, .st-goal, .pp-message, .cl-title, .cl-detail, .cl-hint) { color: #fff6df; }
+  .pp-stage .st-player { background: #0003; color: #fff6df; border-color: #fff6df3d; box-shadow: none; }
+  .pp-stage .st-player.st-active { background: #fff8e4; color: #153e35; border-color: #fff8e4; box-shadow: 0 3px var(--st-trim), 0 6px 14px #0003; }
+  .pp-stage .st-active .st-label { color: #69480f; }
+  .pp-stage .pp-side { background: #0003; color: #fff6df; box-shadow: inset 0 0 0 1px #fff6df3d; }
+  .pp-stage .pp-active { background: #fff8e4; color: #153e35; box-shadow: 0 3px #ffc95c, 0 6px 14px #0003; }
+  .pp-stage .pp-status { max-width: none; gap: 10px; }
+  .pp-stage .cl-game .cl-action { min-height: 46px; padding-inline: 20px; background: #ffc95c; color: #33220a; box-shadow: 0 3px #8d5b14; }
+
+  /* Safari measures a full height field against the board's padded width, which stretched the board. */
+  .pp-stage .st-field { height: auto; aspect-ratio: 1; }
+
+  /* Each cloth is chosen to set its own board off. */
+  .pp-stage:is([data-game='checkers'], [data-game='tictactoe']) { --cloth: #571f24; --cloth-lit: #82363a; --weave: linear-gradient(90deg, #fff0 50%, #ffffff09 0) 0 0 / 56px 56px, linear-gradient(#fff0 50%, #ffffff09 0) 0 0 / 56px 56px; }
+  .pp-stage:is([data-game='four'], [data-game='dots']) {
+    --cloth: #63351f; --cloth-lit: #925733;
+    --weave: repeating-linear-gradient(178deg, #ffdb8312 0 1px, transparent 2px 6px, #30120812 7px 8px), repeating-linear-gradient(90deg, #0000 0 calc(20% - 2px), #2a100640 calc(20% - 2px) 20%);
+  }
+  .pp-stage[data-game='gomoku'] { --cloth: #35422f; --cloth-lit: #596a48; --weave: repeating-linear-gradient(0deg, #0002 0 1px, transparent 1px 5px), repeating-linear-gradient(90deg, #ffffff06 0 2px, transparent 2px 9px); }
+  .pp-stage[data-game='morris'] { --cloth: #5b3421; --cloth-lit: #8a5636; --weave: repeating-linear-gradient(92deg, #ffdb8310 0 1px, transparent 2px 7px, #30120810 8px 9px); }
+  .pp-stage[data-game='reversi'] { --cloth: #1b2f4b; --cloth-lit: #34557d; }
+  .pp-stage[data-game='kalah'] { --cloth: #10393f; --cloth-lit: #246068; }
+  .pp-stage[data-game='chess'] { --cloth: #1e2f2b; --cloth-lit: #3c5a50; }
+  .pp-stage[data-game='backgammon'] { --cloth: #3b1a2b; --cloth-lit: #653047; }
+  .pp-stage[data-game='mahjong'] { --cloth: #451a1d; --cloth-lit: #74302f; }
+  .pp-stage[data-game='cove'] { --cloth: #072b45; --cloth-lit: #14618a; --weave: radial-gradient(ellipse 90% 30% at 50% 0, #9fe6ee3b, transparent), repeating-linear-gradient(100deg, #fff0 0 60px, #ffffff08 90px 110px, #fff0 140px 200px); }
+  .pp-stage[data-game='jewels'] { --cloth: #1a1d36; --cloth-lit: #3b3f6b; --weave: repeating-linear-gradient(140deg, #ffffff08 0 2px, transparent 2px 34px), repeating-linear-gradient(40deg, #00000014 0 2px, transparent 2px 46px); }
+  .pp-stage[data-game='orchard'] { --cloth: #204a2b; --cloth-lit: #44793b; --weave: repeating-linear-gradient(100deg, #ffffff08 0 34px, transparent 34px 68px); }
+
+  .pp-stage:is([data-game='draw'], [data-game='holdem'], [data-game='stud']) { --cloth: #2f1f35; --cloth-lit: #57364d; }
+
+  /* Mancala stands its stores above and below the pits, as it does on a phone. */
+  @media (orientation: portrait) {
+    .pp-stage[data-game='kalah'] { --h: 790; }
+    .pp-stage .pp-kalah .pp-surface { aspect-ratio: 1.02; padding: 4% 3%; grid-template-columns: repeat(6, 1fr); grid-template-rows: 1fr 1.1fr 1.1fr 1fr; gap: 4% 2%; border-radius: 7%; }
+    .pp-stage .pp-kalah .pp-bank { grid-column: 1 / -1; border-radius: 12% / 50%; }
+    .pp-stage .pp-kalah .pp-left { grid-row: 1; }
+    .pp-stage .pp-kalah .pp-right { grid-row: 4; }
+    .pp-stage .pp-bank .pp-pile { inset: 0 28%; }
+    .pp-stage .pp-bank .pp-stone { width: 11%; }
+    .pp-stage .pp-kalah .pp-surface::before, .pp-stage .pp-kalah .pp-surface::after { color: #ffefd3; text-shadow: none; z-index: 1; pointer-events: none; }
+    .pp-stage .pp-kalah .pp-surface::before { left: 8%; right: auto; top: 12%; }
+    .pp-stage .pp-kalah .pp-surface::after { right: 8%; left: auto; bottom: 12%; }
+    .pp-stage[data-game='backgammon'] { --w: 760; --h: 850; }
+    .pp-stage[data-game='backgammon'] > #table > .cl-game { --face: 736px; }
+    .pp-stage .cl-points { aspect-ratio: 1.09; }
+    .pp-stage .cl-point .cl-man + .cl-man { margin: 0; }
+  }
+
+  /* Sideways, the board takes the full height and its words move beside it. */
+  @media (orientation: landscape) {
+    .pp-stage:has(> #table > :is(.st-game, .pp-board, .cl-game, .pt-game)) { --w: 1000; --h: 696; }
+    .pp-stage > #table > :is(.st-game, .pp-board, .cl-game, .pt-game):not(.pp-kalah) {
+      --rail: 270px; --aisle: 34px;
+      position: relative; margin-right: calc(var(--rail) + var(--aisle));
+      width: min(var(--face), (100cqh - 28px) * var(--lean), 100cqw - var(--rail) - var(--aisle) - 28px);
+    }
+    .pp-stage > #table > :is(.st-game, .pp-board, .cl-game, .pt-game):not(.pp-kalah) > :not(.st-board, .pp-surface, .cl-board, .pt-board) {
+      position: absolute; left: calc(100% + var(--aisle)); width: var(--rail); margin: 0;
+    }
+    .pp-stage #table .pp-board-level { top: 0; justify-content: flex-start; }
+
+    .pp-stage #table .st-status { top: 50%; translate: 0 -50%; grid-template-columns: 1fr; gap: 20px; font-size: 18px; text-align: left; }
+    .pp-stage #table .st-player { gap: 12px; padding: 12px 16px; border-radius: 18px; flex-direction: row; text-align: left; }
+    .pp-stage #table .st-player .st-piece { flex-basis: 40px; width: 40px; }
+    .pp-stage #table .st-call { gap: 6px; padding-inline: 4px; }
+    .pp-stage #table .st-prompt { font-size: 28px; }
+    .pp-stage #table :is(.st-label, .st-goal) { font-size: 15px; }
+
+    .pp-stage #table .pp-board:not(.pp-kalah) .pp-status { bottom: calc(50% + 12px); grid-template-columns: 1fr; font-size: 18px; }
+    .pp-stage #table .pp-board:not(.pp-kalah) .pp-side { justify-content: flex-start; padding: 13px 16px; gap: 10px; border-radius: 18px; }
+    .pp-stage #table .pp-board:not(.pp-kalah) .pp-tally { margin-left: auto; font-size: 1.4em; }
+    .pp-stage #table .pp-board:not(.pp-kalah) .pp-message { top: calc(50% + 12px); text-align: left; font: 700 26px/1.12 var(--serif); padding-inline: 4px; text-wrap: balance; }
+    .pp-stage[data-game='four'] > #table > .pp-board { --lean: 1.1; }
+
+    .pp-stage #table .cl-header { bottom: calc(50% + 10px); flex-direction: column; align-items: flex-start; gap: 14px; }
+    .pp-stage #table .cl-info { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .pp-stage #table .cl-title { font-size: 30px; }
+    .pp-stage #table .cl-detail { font-size: 18px; }
+    .pp-stage #table .cl-hint { top: calc(50% + 10px); justify-content: flex-start; text-align: left; font-size: 18px; }
+    .pp-stage[data-game='mahjong'] > #table > .cl-game { --lean: 1.02; }
+    .pp-stage[data-game='backgammon'] { --w: 1190; --h: 720; }
+    .pp-stage[data-game='backgammon'] > #table > .cl-game { --face: 860px; --lean: 1.24; }
+
+    .pp-stage #table .pt-meter { bottom: calc(50% + 10px); flex-direction: column; align-items: flex-start; gap: 8px; font-size: 19px; }
+    .pp-stage #table .pt-meter strong { font-size: 34px; }
+    .pp-stage #table .pt-meter span { text-align: left; }
+    .pp-stage #table .pt-foot { top: calc(50% + 10px); justify-content: flex-start; text-align: left; font-size: 19px; }
+    .pp-stage[data-game='orchard'] > #table > .pt-game { --lean: .863; }
+    .pp-stage[data-game='orchard'] #table .pt-foot { flex-direction: column; align-items: flex-start; gap: 18px; }
+
+    .pp-stage[data-game='kalah'] { --w: 1040; --h: 590; }
+    .pp-stage[data-game='kalah'] > #table > .pp-kalah { width: min(990px, 100cqw - 24Px, (100cqh - 116px) * 2.25); }
+    .pp-stage .pp-kalah .pp-surface { aspect-ratio: 2.25; }
+  }
+  .pp-stage .pt-pick { min-width: 110px; min-height: 54px; font-size: 19px; }
+
+  /* ---------- tables with a panel of their own ---------- */
+  .pp-stage > #table > :is(.pc-table, .ppz, .pdi-table, .pf-chart) {
+    --content: calc(var(--w) * 1px - 44px);
+    width: 100%; min-height: 100%; margin: 0; border-radius: 22Px;
+    display: flex; flex-direction: column; padding: 18px max(22px, (100% - var(--content)) / 2);
+  }
+  .pp-stage > #table > :is(.pc-table, .ppz, .pdi-table) > * { flex: none; }
+  .pp-stage .pp-strip { gap: 10px; }
+  .pp-stage .pp-chair { padding: 9px 12px; border-radius: 13px; justify-content: center; }
+  .pp-stage .pp-chair em:empty { display: none; }
+  .pp-stage .pp-chair strong { font-size: 17px; }
+  .pp-stage .pp-chair-info { font-size: max(14Px, 15px); }
+  .pp-stage .pp-chair em { font-size: max(13Px, 14px); }
+
+  /* Cards. What you hold sits at the bottom edge, where your hands are. */
+  .pp-stage .pc-table { font-size: 16px; }
+  .pp-stage .pc-table .pc-status { margin-inline: 4px; min-height: calc(max(44Px, 46px) + 8px); font-size: max(14Px, 16px); }
+  .pp-stage .pc-table .pc-stat { font-size: 24px; }
+  .pp-stage .pc-table .pc-action { min-height: max(44Px, 46px); padding-inline: 18px; }
+  /* Columns open out down the table, and close up again before they run off it. */
+  .pp-stage > #table > .pc-klondike { --step: 7.6cqi; --down: 3.4cqi; }
+  .pp-stage > #table > .pc-spider { --step: 5.6cqi; --down: 2.6cqi; }
+  .pp-stage > #table > .pd-freecell { --step: 7.2cqi; }
+  .pp-stage > #table > .pc-golf { --step: 9.6cqi; }
+  .pp-stage > #table > :is(.pc-klondike, .pc-spider, .pc-golf, .pd-freecell) { height: 100cqh; }
+  .pp-stage > #table > :is(.pc-klondike, .pc-spider, .pc-golf, .pd-freecell) > .pc-grid:has(> .pc-column) { flex: 1 1 0; min-height: 0; margin-bottom: 0; grid-template-rows: minmax(0, 1fr); }
+  .pp-stage #table .pc-grid > .pc-column { max-height: 100%; }
+  .pp-stage #table .pc-grid > .pc-column > :not(:last-child) { flex: 0 1 auto; min-height: 7Px; }
+  .pp-stage #table .pc-grid > .pc-column > .pc-slot:not(:last-child) { min-height: 20Px; }
+  .pp-stage #table .pc-grid > .pc-column > .pc-slot:not(:last-child) > .pc-face { container-type: size; }
+  .pp-stage #table .pc-grid > .pc-column > .pc-slot:not(:last-child) .pc-index:first-child { top: max(1Px, 8cqh); font-size: min(35cqi, 80cqh); }
+  .pp-stage #table .pc-grid > .pc-column > .pc-slot:not(:last-child) .pc-suit { font-size: 1em; }
+  .pp-stage #table .pc-spider .pc-column > :last-child .pc-index { font-size: 34cqi; }
+  .pp-stage #table .pc-lift > .pc-face .pc-index:first-child { font-size: 35cqi; }
+  .pp-stage :is(.pc-golf, .pd-pyramid, .pd-tripeaks) .pc-green { margin-top: auto; }
+  .pp-stage .pd-hill { width: 100%; }
+  .pp-stage .pc-hand > .pc-slot { max-width: min(26cqi, 15dvh); }
+  .pp-stage .dl-poker .dl-five { font-size: 17px; }
+  .pp-stage:has(> #outcome > .pp-result) .dl-poker .dl-five { padding-block: 1em; border-top: 1px solid #fff2bf38; font-size: 21px; }
+  .pp-stage :is(.pc-eights .pc-center, .pd-color .dl-crossing, .dl-poker .dl-row, .pd-blackjack .pd-hand, .pd-blackjack .pd-stakes) { margin-block: auto; }
+  .pp-stage[data-game='pairs'] .pd-memory { margin-block: auto; }
+  /* Any number of cards stay in one fan. */
+  .pp-stage .pd-blackjack .pd-hand .pd-fan { flex-wrap: nowrap; }
+  .pp-stage .pd-blackjack .pd-hand .pd-fan .pc-card { flex: 0 1 auto; min-width: 0; }
+
+  @media (orientation: portrait) {
+    .pp-stage:is([data-game='klondike'], [data-game='freecell'], [data-game='spider'], [data-game='golf'], [data-game='pyramid'], [data-game='tripeaks'], [data-game='blackjack'], [data-game='eights'], [data-game='color'], [data-game='draw'], [data-game='holdem'], [data-game='stud']) { --w: 740; }
+    .pp-stage[data-game='pairs'] { --w: 680; --h: 880; }
+    .pp-stage > #table > .pd-pairs { --content: min(590px, (100cqh - 130px) * .7); }
+    .pp-stage > #table > .pd-pairs:has(.pp-strip) { --content: min(590px, (100cqh - 240px) * .7); }
+    .pp-stage .pd-tripeaks .pd-hill { --rise: 10cqi; margin-block: auto; }
+    .pp-stage .pd-tripeaks .pc-green > .pc-slot { flex-basis: 22%; }
+    .pp-stage .pd-pyramid .pd-hill { margin-block: auto; }
+    .pp-stage .pc-golf .pc-green > :is(.pc-deck, .pc-discard) { width: 21%; }
+  }
+  @media (orientation: landscape) {
+    .pp-stage[data-game='klondike'] { --w: 1010; --h: 800; }
+    .pp-stage[data-game='freecell'] { --w: 1080; --h: 780; }
+    .pp-stage[data-game='spider'] { --w: 1160; --h: 760; }
+    .pp-stage[data-game='golf'] { --w: 1000; --h: 780; }
+    .pp-stage[data-game='pyramid'] { --w: 1100; --h: 760; }
+    .pp-stage[data-game='tripeaks'] { --w: 1080; --h: 740; }
+    .pp-stage[data-game='blackjack'] { --w: 860; --h: 760; }
+    .pp-stage[data-game='eights'] { --w: 960; --h: 730; }
+    .pp-stage:is([data-game='color'], [data-game='draw']) { --w: 900; --h: 735; }
+    .pp-stage[data-game='holdem'] { --w: 860; --h: 790; }
+    .pp-stage[data-game='stud'] { --w: 990; --h: 700; }
+    .pp-stage[data-game='pairs'] { --w: 1080; --h: 620; }
+    .pp-stage > #table > .pc-klondike { --step: 6.8cqi; --down: 3cqi; }
+    .pp-stage > #table > .pc-golf { --step: 6.8cqi; }
+    .pp-stage > #table > .pd-freecell { --step: 5.6cqi; }
+    /* A shallow screen narrows the layout until its height fits. */
+    .pp-stage > #table > .pd-freecell { --content: min(1036px, (100cqh - 60px) * 1.55); }
+    .pp-stage > #table > .pc-golf { --content: min(956px, (100cqh - 221px) / .52); }
+    .pp-stage > #table > .pd-tripeaks { --content: min(1036px, (100cqh - 105px) / .66); }
+    .pp-stage > #table > .pd-color { --content: min(856px, (100cqh - 302px) / .56); }
+    .pp-stage .pc-hand > .pc-slot { max-width: 12.6cqi; }
+    .pp-stage > #table > .pc-eights { --content: min(916px, (100cqh - 180px) / .616); }
+    .pp-stage > #table > .pd-blackjack { --content: min(816px, (100cqh - 160px) / .75); }
+    .pp-stage > #table > .pd-blackjack:has(.pp-strip) { --content: min(816px, (100cqh - 188px) / .75); }
+    .pp-stage[data-game='draw'] > #table > .pc-table { --content: min(856px, (100cqh - 326px) / .46); }
+    .pp-stage[data-game='holdem'] > #table > .pc-table { --content: min(816px, (100cqh - 275px) / .65); }
+    .pp-stage[data-game='stud'] > #table > .pc-table { --content: min(946px, (100cqh - 338px) / .376); }
+    /* The pyramid takes the height; the deck stands beside it. */
+    .pp-stage > #table > .pd-pyramid { --content: min(1400px, (100cqh - 124px) / .67 + 230px); --deck: min(134px, (100cqh - 150px) / 4.4); }
+    .pp-stage #table .pd-pyramid .pd-hill { width: calc(100cqi - 230px); --rise: calc((100cqi - 230px) * .079); height: calc((100cqi - 230px) * .67); margin: auto 0; }
+    .pp-stage #table .pd-pyramid .pc-green { position: absolute; right: max(22px, (100% - var(--content)) / 2); top: calc(50% + 30px); translate: 0 -50%; flex-direction: column; gap: 22px; margin: 0; padding: 0; border: 0; }
+    .pp-stage #table .pd-pyramid .pc-green > * { flex: none; width: var(--deck); }
+    /* Memory lays its sixteen cards two deep. */
+    .pp-stage #table .pd-memory { grid-template-columns: repeat(8, minmax(0, 1fr)); padding: 0; }
+  }
+
+  /* Pencil puzzles. */
+  .pp-stage .ppz { justify-content: center; }
+  .pp-stage .ppz .ppz-head { font-size: 17px; }
+  .pp-stage .ppz .ppz-head strong { font-size: 26px; }
+  .pp-stage .ppz .ppz-actions, .pp-stage .pdi-table .pdi-actions { width: 100%; }
+  .pp-stage .ppz .ppz-actions button { min-height: 50px; }
+  .pp-stage #table .ppz-sudoku .ppz-actions small { font-size: max(13Px, 14px); }
+  .pp-stage #table .ppz-sudoku .ppz-actions button:last-child { font-size: max(15Px, 16px); }
+  .pp-stage #table .ppz :is(.ppz-head, .ppz-actions, .ppz-aids, .ppz-mine-levels) button { min-height: max(44Px, 48px); }
+  .pp-stage #table .ppz-sudoku .ppz-aids button { font-size: max(13Px, 14px); }
+  .pp-stage .ppz-slide .ppz-grid button { font-size: 48px; }
+  @media (orientation: portrait) {
+    .pp-stage[data-game='sudoku'] { --w: 640; --h: 880; }
+    .pp-stage[data-game='mines'] { --w: 660; --h: 850; }
+  }
+  @media (orientation: landscape) {
+    .pp-stage:is([data-game='lights'], [data-game='slide'], [data-game='pegs']) { --w: 900; --h: 660; }
+    .pp-stage > #table > .ppz { --content: calc(100cqh - 96px); }
+    .pp-stage:is([data-game='sudoku'], [data-game='mines']) { --w: 1010; --h: 660; }
+    .pp-stage > #table > :is(.ppz-sudoku, .ppz-mines) {
+      --content: calc(100cqh - 36px + 340px);
+      display: grid; grid-template: 1fr auto auto auto 1fr / minmax(0, 1fr) 310px; gap: 18px 30px;
+    }
+    .pp-stage #table :is(.ppz-sudoku, .ppz-mines) > * { grid-column: 2; margin: 0; padding-inline: 0; }
+    .pp-stage #table :is(.ppz-sudoku, .ppz-mines) > .ppz-grid { grid-area: 1 / 1 / 6 / 2; align-self: center; }
+    .pp-stage #table :is(.ppz-sudoku, .ppz-mines) > .ppz-head { grid-row: 2; }
+    .pp-stage #table :is(.ppz-mine-levels, .ppz-sudoku > .ppz-actions) { grid-row: 3; }
+    .pp-stage #table :is(.ppz-mines > .ppz-actions, .ppz-aids) { grid-row: 4; }
+    .pp-stage #table .ppz-mines .ppz-mine-levels { flex-direction: column; gap: 10px; }
+    .pp-stage #table .ppz-sudoku .ppz-head { flex-wrap: wrap; }
+    .pp-stage #table .ppz-sudoku .ppz-actions { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .pp-stage #table .ppz-sudoku .ppz-actions button { min-height: 66px; }
+    .pp-stage #table .ppz-sudoku .ppz-actions button:last-child { grid-column: 1 / -1; min-height: 48px; }
+  }
+
+  /* Dice trays. */
+  .pp-stage .pdi-table { border-width: 9px; }
+  .pp-stage #table .dt .dt-field { flex: 1 1 auto; }
+  .pp-stage .dt .pdi-actions button { min-height: 58px; font-size: 19px; }
+  .pp-stage:has(> #outcome > .pp-result) .dt :is(.pdi-actions, .dt-guide) { display: none; }
+  .pp-stage .dt .dt-status { font-size: 18px; }
+  .pp-stage .dt .dt-guide { font-size: max(14Px, 15px); }
+  .pp-stage #table .dt :is(.dt-turn, .dt-note, .dt-score span) { font-size: max(13Px, 15px); }
+  .pp-stage[data-game='shut'] .pdi-table { justify-content: space-evenly; }
+  .pp-stage[data-game='shut'] .pdi-table > * { width: 100%; margin-block: 0; }
+  .pp-stage[data-game='shut'] .pdi-table .pdi-actions button { min-height: 58px; font-size: 20px; }
+  @media (orientation: portrait) {
+    .pp-stage:is([data-game='farkle'], [data-game='pig']) { --w: 680; --h: 800; }
+    .pp-stage .dt.fk { --die: 112px; }
+    .pp-stage .dt.fk .fk-dice { max-width: 440px; gap: 34px 36px; }
+    .pp-stage .dt.pig { --die: 150px; }
+    .pp-stage .dt.pig .dt-piggy { width: 240px; }
+    .pp-stage[data-game='shut'] { --w: 640; --h: 760; }
+    .pp-stage[data-game='shut'] .pdi-die { width: 130px; }
+    .pp-stage[data-game='shut'] .pdi-tiles button { min-height: 110px; font-size: 38px; }
+    .pp-stage:is([data-game='yacht'], [data-game='peaks']) { --w: 580; --h: 740; }
+    .pp-stage .py-yacht { justify-content: center; }
+  }
+  @media (orientation: landscape) {
+    .pp-stage:is([data-game='farkle'], [data-game='pig']) { --w: 900; --h: 660; }
+    .pp-stage .dt { --die: 88px; }
+    .pp-stage[data-game='shut'] { --w: 860; --h: 580; }
+    .pp-stage[data-game='shut'] .pdi-tiles button { min-height: 100px; }
+    .pp-stage:is([data-game='yacht'], [data-game='peaks']) { --w: 870; --h: 524; }
+    .pp-stage[data-game='peaks'] { --h: 560; }
+    .pp-stage > #table > .py-yacht { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-content: center; column-gap: 30px; }
+    .pp-stage #table .py-yacht > * { grid-column: 2; }
+    .pp-stage #table .py-yacht > .py-hand { grid-area: 1 / 1 / 20 / 2; align-self: center; background: none; }
+    .pp-stage #table .py-yacht > .pp-strip { grid-area: 1 / 1 / 5 / 2; align-self: start; margin: 0; }
+    .pp-stage #table .py-yacht .pp-chair { padding-inline: 3px; }
+    .pp-stage #table .py-yacht .pp-chair strong { font-size: 15px; }
+    .pp-stage #table .py-yacht > .pp-strip ~ .py-hand { grid-row: 5 / 20; }
+    .pp-stage #table .py-yacht .pdi-roll { gap: 3%; margin-inline: 0; }
+  }
+
+  .pp-stage[data-game='fleet'] { --cloth: #102c3a; --cloth-lit: #1d4a5c; }
+  .pp-stage #table .pf-chart .pf-name { white-space: nowrap; }
+  .pp-stage #table .pf-chart .pf-roster li { grid-template-columns: 76px 1fr auto; gap: 10px; }
+  /* Fleet Hunt spreads its charts over the whole chart table. */
+  .pp-stage #table .pf-chart :is(.pf-count, .pf-letters, .pf-numbers, .pf-roster li) { font-size: max(13Px, 14px); }
+  .pp-stage #table .pf-chart .pf-tag { font-size: max(12Px, 12px); }
+  .pp-stage > #table > .pf-chart { display: grid; align-content: center; }
+  @media (orientation: portrait) {
+    .pp-stage[data-game='fleet'] { --w: 760; --h: 900; }
+    .pp-stage #table .pf-chart:not(.pf-setup) {
+      --content: min(100cqw - 48px, (100cqh - 130px) / 1.03);
+      grid-template: 'target target roster' auto 'home status status' auto / 1.5fr 1fr 1.1fr; gap: 24px 22px;
+    }
+    .pp-stage #table .pf-setup { --content: 600px; grid-template: 'status' auto 'note' auto 'keys' auto 'home' auto 'order' auto 'actions' auto / minmax(0, 1fr); }
+    .pp-stage #table .pf-setup .pf-home { grid-area: home; margin-top: 18px; }
+    .pp-stage #table .pf-setup .pf-hoist { display: none; }
+  }
+  @media (orientation: landscape) {
+    .pp-stage[data-game='fleet'] { --w: 1140; --h: 740; }
+    .pp-stage #table .pf-chart:not(.pf-setup) { --content: min(1120px, (100cqh - 160px) / .61); }
+    .pp-stage #table .pf-setup { --content: min(1120px, (100cqh - 60px) * 1.62); }
+  }
+
+  /* Words. */
+  .pp-stage[data-game='dewdrop'] { --cloth: #1d5a5c; --cloth-lit: #3f8f84; --weave: radial-gradient(ellipse 60% 22% at 8% 104%, #17493f 98%, transparent), radial-gradient(ellipse 66% 26% at 96% 106%, #1a5347 98%, transparent); }
+  .pp-stage[data-game='loom'] { --cloth: #4a2f27; --cloth-lit: #7a5140; }
+  .pp-stage > #table > .wp { width: min(580px, 100cqw - 24Px); min-width: 0; margin: auto 0; font-size: 17px; }
+  .pp-stage #table .wp .wp-head { font-size: 18px; }
+  .pp-stage #table .wp .wp-head span { font-size: max(13Px, 15px); }
+  .pp-stage #table .wp-loom :is(.wl-goal, .wl-last, .wl-location) { font-size: max(13Px, 14px); }
+  .pp-stage #table .wp :is(.wp-note, .wl-last, .wd-trail) { color: #fff6df; }
+  .pp-stage #table .wp :is(.wp-soft, .wp-primary) { min-height: 52px; font-size: 17px; }
+  .pp-stage #table .wp .wp-primary { background: #ffc95c; color: #33220a; }
+  .pp-stage #table .wp .wd-trail { font-size: 30px; }
+  .pp-stage #table .wp-dew:has(> .wd-more) { font-size: 18px; color: #fff6df; }
+  .pp-stage #table .wp-dew:has(> .wd-more) h2 { font-size: 40px; }
+  .pp-stage #table .wp-dew :is(.wd-more, .wd-list span) { color: #153e35; }
+  .pp-stage #table .wp-dew .wd-more p { max-height: 40cqh; overflow: auto; padding: 14px; border-radius: 10px; background: #fff8e8; }
+  .pp-stage #table .wp .wd-tile { font-size: 58px; }
+  .pp-stage #table .wp .wl-cell { font-size: 15px; }
+  .pp-stage #table .wp .wl-cell[data-spot='112']:not(.wl-fixed, .wl-loose) { font-size: 26px; }
+  .pp-stage #table .wp .wl-cell:is(.wl-fixed, .wl-loose) { font-size: 28px; }
+  .pp-stage #table .wp .wl-letter { min-height: 60px; font-size: 32px; }
+  .pp-stage #table .wp.wl-detail .wl-cell:is(.wl-fixed, .wl-loose) { font-size: 46px; }
+  @media (orientation: portrait) {
+    .pp-stage[data-game='dewdrop'] { --w: 640; --h: 860; }
+    .pp-stage[data-game='loom'] { --w: 700; --h: 1040; }
+    .pp-stage > #table > .wp-loom { width: min(100cqw - 24Px, 100cqh - 400px); grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .pp-stage #table .wp-loom > * { grid-area: auto; }
+  }
+  @media (orientation: landscape) {
+    .pp-stage[data-game='dewdrop'] { --w: 1060; --h: 640; }
+    .pp-stage[data-game='loom'] { --w: 1090; --h: 650; }
+    .pp-stage > #table > .wp-dew:has(.wd-grid) {
+      --face: calc(100cqh - 36px);
+      width: min(100cqw - 32px, var(--face) + 380px); grid-template: 1fr repeat(9, auto) 1fr / var(--face) minmax(0, 1fr); gap: 0 34px;
+    }
+    .pp-stage #table .wp-dew:has(.wd-grid)::before { content: ''; grid-area: 1 / 2; }
+    .pp-stage #table .wp-dew:has(.wd-grid) > * { grid-column: 2; margin-block: 7px; }
+    .pp-stage #table .wp-dew > .wd-grid { grid-area: 1 / 1 / 12 / 2; width: 100%; margin: 0; align-self: center; }
+    .pp-stage > #table > .wp-loom:not(.wl-done) { --face: calc(100cqh - 36px); width: min(100cqw - 32px, var(--face) + 390px); grid-template-columns: var(--face) minmax(0, 1fr); gap: 14px 32px; }
+    .pp-stage #table .wp-loom.wl-detail .wl-grid { max-width: calc(100cqh - 124px); }
+  }
+
+  /* The finished board, without a rack under it. */
+  .pp-stage > #table > .wp-loom.wl-done { width: min(100cqw - 48Px, 100cqh - 90px); }
+
+  /* ---------- painted tables: their scenery is the background, so they only need the room ---------- */
+  .pp-stage:is([data-game='harbor'], [data-game='pebble'], [data-game='post'], [data-game='ribbon'], [data-game='years']) > #table { color: var(--ink); }
+  .pp-stage[data-game='harbor'] { --shore: #dcebe6; --tide: #b4d6d2; }
+  .pp-stage[data-game='pebble'] { --shore: #dff0e6; --tide: #aedad6; }
+  .pp-stage[data-game='post'] { --shore: #e6eff0; --tide: #bfd8df; }
+  .pp-stage[data-game='ribbon'] { --shore: #f3efd2; --tide: #cfdfb0; }
+  .pp-stage[data-game='years'] { --shore: #fbeadb; --tide: #edcfc0; }
+  .pp-stage > #table:has(> :is(.hh, .pb, .sp, .rw, .oy)) { background: radial-gradient(ellipse 80% 70% at 50% 40%, var(--shore), var(--tide)); box-shadow: 0 0 0 1Px #153e3524, inset 0 0 0 5Px #ffffff40; }
+  .pp-stage > #table:has(> :is(.hh-table, .sp-table, .rw-table, .oy-table)) { padding: 10Px; }
+  .pp-stage > #table > :is(.hh-table, .pb-table, .sp-table, .rw-table, .oy-table) { --least: 1; width: 100%; max-width: none; min-height: 0; height: 100cqh; max-height: none; margin: 0; }
+  .pp-stage > #table > :is(.hh-setup, .pb-setup, .sp-setup, .rw-setup, .oy-setup) { width: min(var(--w) * 1px - 40px, 100cqw - 32Px); max-width: none; margin: auto 0; padding: 0; }
+  .pp-stage #table :is(.hh-setup, .pb-setup, .sp-setup, .rw-setup, .oy-setup) button { min-height: 44Px; }
+  .pp-stage #table :is(.hh-btn, .oy-close) { min-height: 44Px; }
+  .pp-stage #table :is(.rw-head, .rw-skip, .rw-pick button) { min-height: 44Px; min-width: 44Px; }
+  .pp-stage #table .oy-tag { font-size: max(12Px, 12px); }
+  .pp-stage #table .oy-track li { font-size: max(12Px, 12px); }
+  /* Inside these, a pixel already belongs to the drawing: it is measured or scaled by the game. */
+  .pp-stage #table :is(.sp-scene, .rw-world) { --px: 1Px; }
+  .pp-stage #table .sp-bays:not(.sp-tight) .sp-bay { padding: min(12px, var(--deck) * .17) 6px min(7px, var(--deck) * .1); }
+  .pp-stage #table .sp-bays:not(.sp-tight) .sp-name { font-size: min(17px, var(--deck) * .28); }
+  .pp-stage #table .sp-bays:not(.sp-tight) .sp-mail svg { width: min(21px, var(--deck) * .34); }
+  .pp-stage #table .hh-rack { gap: 3px; }
+  .pp-stage #table .hh-rack i { width: 6px; }
+  .pp-stage #table .hh-rackset { gap: 1.5px; }
+  .pp-stage #table .pb-table { --tall: 100cqh; }
+  .pp-stage #table .sp-table { --tall: 100cqh; }
+  @media (orientation: portrait) {
+    .pp-stage:is([data-game='harbor'], [data-game='pebble'], [data-game='post'], [data-game='ribbon'], [data-game='years']) { --w: 690; --h: 900; }
+    .pp-stage:is([data-game='post'], [data-game='years']):has(> #table > :is(.sp-setup, .oy-setup)) { --h: 950; }
+    .pp-stage #table :is(.hh-grid, .sp-animals, .rw-grid, .oy-grid) { grid-template-columns: repeat(3, 1fr); }
+    /* The board keeps its shape, the turn sits under it and the log takes what is left. */
+    .pp-stage #table .hh-wrap { width: min(100%, 100cqh - 296px); align-self: center; flex: none; }
+    .pp-stage #table .hh-log, .pp-stage #table .pb-log { flex: 1 1 0; min-height: 0; contain: size; }
+    .pp-stage #table :is(.hh-log, .pb-log, .sp-log, .oy-log) ul { overflow: auto; }
+    .pp-stage #table .hh-log { position: relative; }
+    .pp-stage #table .hh-log footer { position: absolute; right: 14px; bottom: 2px; }
+    .pp-stage #table .pb-stage { flex: none; }
+    .pp-stage #table .pb-board { width: min(100%, (100cqh - 210px) / 1.11); }
+    .pp-stage #table .pb-side { flex: 1 1 0; min-height: 0; }
+    .pp-stage #table .sp-scene { flex: 1 1 0; aspect-ratio: auto; max-height: none; min-height: 0; }
+    .pp-stage #table .sp-side { flex: none; }
+    .pp-stage #table .sp-log { flex: none; height: 110px; }
+    .pp-stage #table .oy-main { flex: 1 1 0; min-height: 0; }
+    .pp-stage #table .oy-log { display: flex; flex-direction: column; flex: none; height: 90px; }
+    .pp-stage #table .oy-log ul { flex: 1 1 0; min-height: 0; }
+  }
+  @media (orientation: landscape) {
+    .pp-stage:is([data-game='harbor'], [data-game='pebble'], [data-game='post'], [data-game='ribbon'], [data-game='years']) { --w: 1140; --h: 720; }
+    .pp-stage:is([data-game='post'], [data-game='years']):has(> #table > :is(.sp-setup, .oy-setup)) { --w: 1060; --h: 800; }
+    .pp-stage #table .oy-hero { height: clamp(120px, 100cqh - 512px, 290px); }
+    .pp-stage #table .sp-hill { height: clamp(110px, 100cqh - 560px, 224px); }
+    .pp-stage #table .rw-scene { max-width: min(640px, (100cqh - 364px) * 2.133); }
+    .pp-stage #table .hh-table { --board: min(100cqh, 100cqw - 330px); }
+    .pp-stage #table .rw-table { --card: 116Px; grid-template-columns: min(100cqh * 1.207, 100% - 316Px) minmax(0, 1fr); }
+  }
+
+  /* ---------- passing the tablet ---------- */
+  .pp-stage > #table > .pp-pass {
+    --w: 660; --h: 640;
+    width: 100%; min-height: 100%; margin: 0; padding: 24px; display: grid; align-content: center; justify-items: center;
+  }
+  .pp-stage .pp-pass :is(h2, p, .pp-kicker) { color: #fff6df; }
+  .pp-stage .pp-pass h2 { font-size: 44px; }
+  .pp-stage .pp-pass p { font-size: 18px; }
+  .pp-stage .pp-pass .pp-button { min-height: 58px; padding-inline: 32px; font-size: 19px; background: #ffc95c; color: #33220a; border-color: #8d5b14; box-shadow: 0 3px 0 #8d5b14, 0 8px 18px #0005; }
+}
+}

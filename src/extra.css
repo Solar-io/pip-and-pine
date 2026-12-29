@@ -1,0 +1,91 @@
+.fk-dice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3%;
+  min-height: 105px;
+  margin-top: 38px;
+}
+.fk-dice button {
+  width: 14%;
+  padding: 0;
+  box-shadow: none;
+  background: none;
+}
+.fk-dice .pdi-die {
+  width: 100%;
+  padding: 11%;
+  transform: rotate(-5deg);
+}
+.fk-dice button:nth-child(even) .pdi-die {
+  transform: rotate(6deg);
+}
+.fk-dice [aria-pressed='true'] .pdi-die {
+  transform: translateY(-10px);
+  background: #ffd367;
+  outline: 3px solid #ffaa34;
+}
+.fk-guide {
+  font-size: 13px;
+  color: #f3e2b5;
+  margin: 24px auto 0;
+}
+.fk button:disabled {
+  cursor: default;
+}
+.fk p[role='status'] {
+  font-weight: 600;
+  margin: 25px 0 12px;
+}
+@media (max-width: 650px) {
+  .fk-dice {
+    display: grid;
+    grid-template-columns: repeat(3, 22%);
+    gap: 19px 7%;
+    margin-top: 32px;
+  }
+  .fk-dice button {
+    width: 100%;
+  }
+  .pcat-categories button {
+    padding-inline: 6px;
+  }
+  .pcat .pcat-categories button,
+  .pcat nav [data-category$=' games']::after {
+    font-size: 13px;
+  }
+  .pcat nav button[data-category$=' games'] {
+    font-size: 0;
+  }
+  .pcat-categories {
+    justify-content: center;
+  }
+}
+@media (min-width: 1100px) {
+  .pcat .pcat-row .ps-games {
+    row-gap: 34px;
+  }
+  .pcat-categories button {
+    padding-inline: 14px;
+  }
+}
+
+@media (max-width: 720px) {
+  .pcat .pcat-categories {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 3px 5px;
+  }
+  .pcat .pcat-categories button {
+    font-size: 14px;
+    padding-inline: 11px;
+    min-height: 38px;
+  }
+  .pcat nav button[data-category$=' games'] {
+    font-size: 0;
+  }
+  .pcat nav [data-category$=' games']::after {
+    font-size: 14px;
+  }
+}

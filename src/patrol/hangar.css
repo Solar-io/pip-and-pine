@@ -1,0 +1,103 @@
+/* Lantern Run: use the two outside edges for thumbs, never for text over a shot. */
+.arc.patrol {
+  background: #101e36;
+  box-shadow: 0 5px #071124, 0 14px 25px -10px #10122570;
+  font-variant-numeric: tabular-nums;
+}
+.patrol .arc-actions { justify-content: space-between; gap: 10px; }
+.arc.patrol .arc-actions button {
+  max-width: none;
+  font-size: 13px;
+  color: #fff8df;
+  background: #293a57;
+  box-shadow: inset 0 0 0 1px #8398a9, 0 3px #091026;
+}
+.arc.patrol .arc-actions button.ready {
+  color: #161d39;
+  background: #ffd578;
+  box-shadow: inset 0 2px #ffeeac, 0 3px #b2693b;
+}
+.arc.patrol .arc-actions button.ready:last-child {
+  background: #82ebcf;
+  box-shadow: inset 0 2px #c1fff0, 0 3px #398387;
+}
+.arc.patrol .arc-actions button:active { transform: translateY(2px); }
+.patrol .arc-cover { background: #05102c26; }
+.patrol .arc-cover span { transform: translateY(-80%); }
+.star-card {
+  position: absolute;
+  inset: auto 4% 5%;
+  padding: 16px;
+  display: grid;
+  gap: 9px;
+  text-align: center;
+  border: 1px solid #8bcada80;
+  border-radius: 17px;
+  color: #fff9e8;
+  background: #0a1931f2;
+  box-shadow: 0 6px 24px #01091f66;
+  line-height: 1.3;
+  font-size: 14px;
+  max-height: 90%;
+  overflow: auto;
+  touch-action: pan-y;
+}
+.star-card small { display: block; font-size: 12px; color: #ace6da; }
+.star-card strong { font-size: 17px; }
+.star-card p { margin: 0; text-wrap: balance; }
+.star-card div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.arc .star-card button {
+  min-height: 50px;
+  padding: 6px;
+  line-height: 1.25;
+  background: #213755;
+  border: 1px solid #8199ab;
+  border-radius: 11px;
+  font-size: 14px;
+  color: #fff6de;
+}
+.arc .star-card button[aria-pressed='true'],
+.arc .star-orders > button:first-of-type { background: #ffce69; color: #112641; border-color: #ffeca4; }
+.star-card button small { font-weight: 500; color: inherit; }
+.arc .star-card button:disabled { opacity: .54; }
+.arc .star-card button:enabled:hover, .arc.patrol button:focus-visible { outline: 2px solid #9bffe5; outline-offset: 1px; }
+.star-orders { bottom: 50%; transform: translateY(50%); }
+.star-orders div { grid-template-columns: 1fr 1fr; }
+.star-orders div button { min-height: 68px; }
+.star-orders button b { display: block; margin-bottom: 3px; color: #ffdc8f; }
+.star-orders > button:first-of-type b { color: inherit; }
+.arc.patrol[data-running='false']:not(.arc-live) .arc-pad { display: none; }
+.arc.patrol.arc-live[data-running='false'] { --veil: #05102c26; }
+.arc.star-docked .arc-hint { display: none; }
+@media (orientation: portrait) and (max-height: 680px) {
+  .arc.patrol:not(.arc-live) .arc-hud { display: none; }
+  .arc.patrol:not(.arc-live) .star-brief { padding: 8px; gap: 5px; bottom: 3%; }
+  .arc.patrol:not(.arc-live) .star-brief strong { font-size: 14px; }
+}
+@media (orientation: portrait), (min-height: 531px) {
+  .pp-room .arc.patrol.arc-live[data-running] {
+    --free: 121px;
+    grid-template-rows: auto minmax(0, auto) auto;
+  }
+  .arc.patrol.arc-live .arc-hint, .arc.patrol .arc-directions { display: none; }
+  .arc.patrol .arc-actions { width: 100%; }
+  .arc.patrol .arc-pad { justify-content: center; }
+  .arc.patrol.arc-live .arc-pad { padding: 5px 10px 10px; }
+  .arc.patrol .arc-actions button { min-height: 49px; }
+  .pp-room .arc.patrol:not(.arc-live) { width: min(100%, max(302px, (var(--room-height) - 221px) * var(--ratio))); }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .arc.patrol .arc-directions:not(:empty) { display: none; }
+  .arc.patrol .arc-hud { grid-row: 1 / 3; }
+  .arc.patrol .arc-stage:has(.star-card:not([hidden])) { overflow: visible; }
+  .arc.patrol .star-card { inset: auto auto 0 50%; transform: translateX(-50%); width: min(92vw, 390px); gap: 4px; padding: 7px; }
+  .arc.patrol .star-orders { bottom: 50%; transform: translate(-50%,50%); }
+  .arc.patrol .star-brief strong { display: none; }
+  .arc.patrol .star-card button { min-height: 44px; padding: 4px; }
+  .arc.patrol .star-card p { font-size: 12px; }
+  .arc.patrol .arc-cover span { transform: translateY(-96%); font-size: 15px; padding: 11px 19px; }
+}
+/* The smallest phones have room for the flight card or the coach, and the hint says the same. */
+@media (orientation: landscape) and (max-height: 350px), (orientation: portrait) and (max-height: 600px) {
+  .arc.patrol.arc-live .arc-coach { visibility: hidden; } /* its row still lifts Start clear of the card */
+}

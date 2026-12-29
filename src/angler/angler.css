@@ -1,0 +1,36 @@
+/* The whole lake, boat to bed, in whatever shape the screen is. */
+.pp-room .arc[data-game='angler']:not(.arc-live) {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 1400px);
+  max-width: none;
+  height: max(430px, 100dvh - 112px);
+}
+.pp-room .arc[data-game='angler'] .arc-stage {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+}
+.pp-room .arc[data-game='angler'] canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pp-room .arc[data-game='angler'] .arc-hint:not(:empty) { margin: 0; padding: 4px; }
+.pp-room .arc.arc-live[data-game='angler'][data-running] { display: block; }
+.pp-room .arc.arc-live[data-game='angler'] .arc-hud {
+  position: absolute;
+  inset: var(--safe-top) var(--safe-side) auto;
+  z-index: 2;
+}
+.pp-room .arc.arc-live[data-game='angler'] .arc-stage { position: absolute; inset: 0; height: 100%; }
+.pp-room .arc.arc-live[data-game='angler'] .arc-pad { position: absolute; inset: auto var(--safe-side) var(--safe-bottom); }
+.pp-room .arc.arc-live[data-game='angler'] .arc-hint { display: none; }
+@media (max-height: 530px) {
+  .pp-room .arc[data-game='angler']:not(.arc-live) { height: max(280px, var(--room-height)); }
+}
+/* A finished voyage leaves room above for the result and Play again. */
+.pp-room .arc.arc-over[data-game='angler']:not(.arc-live) { height: max(250px, 100dvh - 320px); }
+.pp-room .arc.arc-over[data-game='angler'] .arc-pad { display: none; }

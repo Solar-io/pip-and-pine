@@ -1,0 +1,230 @@
+/* Reef Break at rest. A card above Start says where you are, and Reef map sits under it. The
+   gap between them is Start's own, so nothing lies over the button. */
+.arc[data-game='reef'] .arc-setup:not(:empty) {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 110px minmax(0, 1fr);
+  justify-items: center;
+  padding: 5px 9px;
+  pointer-events: none;
+}
+.arc:not(.arc-touch, .arc-over)[data-game='reef'] .arc-setup:not(:empty) { grid-template-rows: minmax(0, 1fr) 76px minmax(0, 1fr); }
+.arc[data-game='reef'] .arc-setup > * { grid-column: 1; pointer-events: auto; }
+.reef-card {
+  grid-row: 1;
+  align-self: end;
+  width: min(100%, 372px);
+  padding: 7px 14px 8px;
+  border-radius: 18px;
+  background: #fff8e7;
+  border: 2px solid #d9b46a;
+  box-shadow: 0 5px 0 #0b2a2c59;
+  color: var(--ink);
+  text-align: center;
+  pointer-events: none !important;
+}
+.reef-card small { display: block; font: 700 13px/1.25 var(--sans); color: #8a4a1c; }
+.reef-card h2 { margin: 1px 0 0; font: 700 25px/1.1 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
+.reef-card p { margin: 3px 0 0; font: 550 15px/1.25 var(--sans); text-wrap: balance; }
+.reef-face { display: block; flex: none; width: 64px; height: 44px; }
+.pp-room .arc[data-game='reef'] .reef-face { width: 64px; height: 44px; pointer-events: none; }
+.reef-lesson { display: flex; align-items: center; gap: 10px; text-align: left; }
+.reef-card .reef-lesson { font-size: 14px; text-wrap: pretty; }
+.reef-crowd { display: flex; justify-content: center; gap: 6px 16px; margin-top: 4px; }
+.reef-card .reef-lesson span, .reef-card .reef-crowd span { grid-column: auto; }
+.reef-crowd span { display: grid; justify-items: center; font: 650 12px/1.2 var(--sans); }
+.arc .reef-open {
+  grid-row: 3;
+  align-self: start;
+  min-height: 50px;
+  padding: 10px 24px;
+  border-radius: 30px;
+  background: #fff8e7;
+  color: var(--ink);
+  border: 2px solid #d9b46a;
+  box-shadow: 0 4px 0 #0b2a2c59;
+  font: 700 17px/1.2 var(--sans);
+  white-space: nowrap;
+}
+.reef-open small { margin-left: 5px; font: 600 14px/1.2 var(--sans); color: #40604f; }
+/* The end has no Start: the card and the map stand together in the middle. */
+.arc-over[data-game='reef'] .arc-setup:not(:empty) { grid-template-rows: 1fr 14px 1fr; }
+/* A phone on its side has two wings and little height, so the card and the map take one each. */
+@media (orientation: landscape) and (max-height: 530px) {
+  .arc-live[data-game='reef'] .reef-card {
+    position: fixed;
+    top: calc(var(--safe-top) + 58px);
+    left: calc(var(--safe-side) + 12px);
+    width: calc((100vw - 2 * var(--safe-side) - .858 * var(--room-height)) / 2 - 24px);
+    max-width: 330px;
+    max-height: calc(var(--room-height) - 68px);
+  }
+  .arc-live[data-game='reef'] .reef-card h2 { font-size: 22px; }
+  .arc-live[data-game='reef'] .reef-card { padding: 10px 14px 12px; }
+  .arc-live[data-game='reef'] .reef-crowd { flex-wrap: wrap; }
+  .arc-live[data-game='reef'] .reef-open {
+    position: fixed;
+    top: calc(var(--safe-top) + 74px);
+    right: calc(var(--safe-side) + 12px);
+    width: calc((100vw - 2 * var(--safe-side) - .858 * var(--room-height)) / 2 - 24px);
+    max-width: 200px;
+  }
+  .arc-live[data-game='reef'] .reef-open small { display: block; margin: 2px 0 0; }
+}
+/* A tablet, or a tall window, has room to say it larger. */
+@media (min-width: 700px) and (min-height: 700px) {
+  .arc-live[data-game='reef'] .arc-setup:not(:empty) { grid-template-rows: minmax(0, 1fr) 172px minmax(0, 1fr); }
+  .arc-live.arc-over[data-game='reef'] .arc-setup:not(:empty) { grid-template-rows: 1fr 22px 1fr; }
+  .arc-live .reef-card { width: min(100%, 520px); padding: 18px 26px 20px; border-radius: 24px; }
+  .arc-live .reef-card small { font-size: 16px; }
+  .arc-live .reef-card h2 { font-size: 38px; }
+  .arc-live .reef-card p { font-size: 19px; }
+  .pp-room .arc-live[data-game='reef'] .reef-card .reef-face { width: 105px; height: 72px; }
+  .arc-live .reef-crowd { gap: 6px 26px; margin-top: 8px; }
+  .arc-live .reef-crowd span { font-size: 15px; }
+  .arc-live .reef-open { min-height: 62px; padding: 12px 34px; border-radius: 34px; font-size: 21px; }
+  .arc-live .reef-open small { font-size: 17px; }
+}
+/* A low desktop window: the name is enough. */
+@media (max-height: 740px) { .arc:not(.arc-live) .reef-card :is(.reef-crowd, .reef-lesson) { display: none; } }
+
+/* The map fills a phone or tablet. Six pages of a picture book, each its own place. */
+dialog.reef-map {
+  width: min(1180px, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  overscroll-behavior: contain;
+}
+dialog.reef-map[open] { display: flex; flex-direction: column; }
+.reef-map header {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: max(10px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid #153e3526;
+}
+.reef-map h2 { margin: 0; font: 700 26px/1.05 var(--serif); letter-spacing: -.03em; }
+.reef-map header p { margin: 3px 0 0; font-size: 15px; line-height: 1.2; color: #40604f; }
+dialog.reef-map .reef-close {
+  flex: none;
+  min-width: 96px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 24px;
+  border: 0;
+  background: var(--ink);
+  color: #fff8e7;
+  font-size: 17px;
+  font-weight: 700;
+}
+.reef-groups {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 16px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding: 16px max(12px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+}
+.reef-group, .reef-powers { overflow: hidden; border-radius: 18px; background: #fffdf6; box-shadow: inset 0 0 0 1.5px #e3d5b3; }
+.reef-banner { position: relative; height: 92px; overflow: hidden; background: #0b2a2c; }
+dialog.reef-map .reef-view { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; pointer-events: none; }
+.reef-map .reef-banner h3 {
+  position: absolute;
+  left: 14px;
+  bottom: 9px;
+  margin: 0;
+  color: #fff9e6;
+  font: 700 25px/1 var(--serif);
+  letter-spacing: -.02em;
+  text-shadow: 2px 0 #0b2a2c, -2px 0 #0b2a2c, 0 2px #0b2a2c, 0 -2px #0b2a2c, 1.4px 1.4px #0b2a2c, -1.4px 1.4px #0b2a2c, 1.4px -1.4px #0b2a2c, -1.4px -1.4px #0b2a2c, 0 3.5px #0b2a2c;
+}
+.reef-tag {
+  position: absolute;
+  right: 12px;
+  bottom: 11px;
+  padding: 4px 11px;
+  border-radius: 20px;
+  background: #fff8e7;
+  color: var(--ink);
+  font: 700 13px/1.2 var(--sans);
+}
+[data-state='done'] > .reef-banner .reef-tag { background: #ffce69; }
+[data-state='locked'] > .reef-banner .reef-view { filter: saturate(.3) brightness(.72); }
+.reef-map .reef-group > p { margin: 9px 14px 0; font-size: 15px; line-height: 1.3; color: #35544a; }
+.reef-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 10px 12px 13px; }
+dialog.reef-map .reef-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  text-align: center;
+  opacity: 1;
+}
+.reef-frame { position: relative; display: block; border-radius: 13px; }
+dialog.reef-map .reef-thumb { display: block; width: 100%; height: auto; aspect-ratio: 100 / 84; border-radius: 12px; pointer-events: none; }
+/* The number, or a tick once the reef is clear. */
+.reef-frame i {
+  position: absolute;
+  left: -4px;
+  top: -5px;
+  min-width: 25px;
+  height: 25px;
+  padding: 0 6px;
+  border-radius: 13px;
+  border: 2px solid #fffdf6;
+  background: var(--ink);
+  color: #fff8e7;
+  font: 800 13px/21px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+[data-state='done'] > .reef-frame i { background: #ffce69; }
+[data-state='done'] > .reef-frame i { color: #4a2a08; }
+/* A long single word stays whole and hangs evenly over both sides. */
+.reef-name { justify-self: center; width: min-content; min-width: 100%; font: 650 12.5px/1.15 var(--sans); letter-spacing: -.02em; }
+[data-state='locked'] > .reef-frame .reef-thumb { filter: saturate(.25) brightness(.8); opacity: .5; }
+[data-state='locked'] > .reef-name { color: #5f7169; }
+[data-state='locked'] > .reef-frame i { background: #7f8d84; }
+/* The reef in hand. */
+.reef-pick[aria-current] .reef-frame { box-shadow: 0 0 0 3px #fffdf6, 0 0 0 7px var(--accent); }
+.reef-pick:focus-visible { outline-offset: 5px; border-radius: 14px; }
+.reef-powers { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px 20px; padding: 14px 16px 16px; }
+.reef-map .reef-powers h3 { grid-column: 1 / -1; margin: 0; font: 700 22px/1.1 var(--serif); }
+.reef-map .reef-powers p { margin: 0; font-size: 15px; line-height: 1.35; color: var(--ink); }
+.reef-powers .reef-face { width: 76px; height: 52px; }
+@media (min-width: 700px) and (min-height: 700px) {
+  .reef-map h2 { font-size: 34px; }
+  .reef-map header p { font-size: 17px; }
+  .reef-groups { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; padding-inline: 20px; }
+  .reef-banner { height: 128px; }
+  .reef-map .reef-banner h3 { font-size: 32px; }
+  .reef-tag { font-size: 15px; }
+  .reef-map .reef-group > p { font-size: 17px; }
+  .reef-grid { gap: 12px; padding: 14px 16px 18px; }
+  .reef-name { font-size: 13.5px; }
+  .reef-map .reef-powers p { font-size: 17px; }
+  .reef-powers { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 1200px) and (min-height: 700px) { .reef-powers { grid-template-columns: repeat(3, 1fr); } }
+@media (pointer: coarse) { dialog.reef-map { width: 100vw; } }

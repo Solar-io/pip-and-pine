@@ -1,0 +1,914 @@
+/* Overcrest: the dashboard, the thumb marks and the cards laid over the race.
+   Everything is placed from the edges and flows with the room there is; no layout waits for a width. */
+.side[data-game='overcrest'] {
+  --teal: #2fb8a4;
+  --deep: #0b2a2c;
+  --rust: #9a4a12;
+  --sign: #12523f;
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M12 2.8l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9Z'/%3E%3C/svg%3E");
+  --star-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M12 2.8l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.4l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9Z'/%3E%3C/svg%3E");
+  background: var(--paper);
+}
+.side[data-game='overcrest'] i {
+  font-style: normal;
+}
+
+/* ---- Goals. Wherever one is named it is on a green road sign, so the one on the card and the
+   one beside the road are seen to be the same thing. A star is open until it is won. ---- */
+[data-game='overcrest'] .oc-star {
+  flex: none;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  -webkit-mask: var(--star-open) center / contain no-repeat;
+  mask: var(--star-open) center / contain no-repeat;
+}
+[data-game='overcrest'] .oc-star[data-met='true'] {
+  background: var(--gold);
+  -webkit-mask-image: var(--star);
+  mask-image: var(--star);
+}
+[data-game='overcrest'] .oc-sign {
+  margin-top: 16px;
+  padding: 15px clamp(14px, 4vw, 18px) 9px;
+  border: 2px solid var(--key);
+  border-radius: 18px;
+  background: var(--sign);
+  box-shadow:
+    inset 0 0 0 3px var(--sign),
+    inset 0 0 0 4.5px #fff3d666;
+  color: var(--cream);
+  text-align: left;
+}
+[data-game='overcrest'] .oc-sign small {
+  margin: 0;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+[data-game='overcrest'] .oc-sign ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-game='overcrest'] .oc-sign li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 42px;
+  padding: 4px 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+[data-game='overcrest'] .oc-sign li + li {
+  border-top: 1.5px solid #fff3d62e;
+}
+[data-game='overcrest'] .oc-sign .oc-star {
+  width: 24px;
+  height: 24px;
+}
+[data-game='overcrest'] .oc-sign span {
+  flex: 1;
+  text-wrap: pretty;
+}
+[data-game='overcrest'] .oc-sign em {
+  flex: none;
+  padding: 3px 8px;
+  border: 1.5px solid;
+  border-radius: 7px;
+  color: var(--gold);
+  font: 750 13px/1.2 var(--sans);
+}
+[data-game='overcrest'] [data-kind='result'] .oc-sign li {
+  min-height: 38px;
+  gap: 9px;
+  font-size: 16px;
+}
+[data-game='overcrest'] [data-kind='result'] .oc-sign li[data-met='false'] em {
+  color: #dfe3cd;
+}
+/* The first goal is what the event is about: before the race it is the headline. */
+[data-game='overcrest'] [data-kind='grid'] .oc-sign li:first-child {
+  padding: 7px 0 11px;
+  font: 700 clamp(22px, 6.4vmin, 29px)/1.1 var(--serif);
+  letter-spacing: -0.025em;
+}
+[data-game='overcrest'] [data-kind='grid'] .oc-sign li:first-child .oc-star {
+  width: 34px;
+  height: 34px;
+  margin-left: -5px;
+}
+
+/* ---- The dashboard: place, clock and the road left along the top, speed and nitro at the wheel ---- */
+[data-game='overcrest'] .side-hud {
+  inset: 0;
+  display: grid;
+  grid-template: auto auto 1fr / auto auto minmax(40px, 1fr) auto;
+  align-items: center;
+  align-content: start;
+  gap: 8px;
+  padding: calc(var(--top) + 10px) calc(var(--right) + 12px) calc(var(--bottom) + 12px) calc(var(--left) + 12px);
+}
+[data-game='overcrest'][data-view='menu'] .side-hud {
+  display: none;
+}
+[data-game='overcrest'] .side-hud > .oc-pos {
+  height: 50px;
+  padding: 0 16px;
+  border: 2px solid var(--key);
+  border-radius: 14px;
+  background: var(--gold);
+  box-shadow: 0 3px 0 var(--key);
+  color: var(--key);
+  font: 700 28px/46px var(--serif);
+  letter-spacing: -0.03em;
+}
+[data-game='overcrest'] .side-hud > .oc-time {
+  height: 38px;
+  border-radius: 12px;
+  font-size: 18px;
+  line-height: 38px;
+}
+/* The road from gantry to gantry, and where you are on it. */
+[data-game='overcrest'] .side-hud > .oc-progress {
+  position: relative;
+  display: block;
+  justify-self: center;
+  width: calc(100% - 26px);
+  max-width: 460px;
+  height: 14px;
+  padding: 0;
+  border-radius: 7px;
+  background:
+    repeating-linear-gradient(90deg, #fff3d6 0 8px, #0000 8px 18px) center / calc(100% - 18px) 2px no-repeat,
+    #0f3a34eb;
+}
+[data-game='overcrest'] .oc-progress::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(14px + (100% - 14px) * var(--p, 0));
+  border-radius: 7px;
+  background: var(--accent);
+}
+[data-game='overcrest'] .oc-progress::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(7px + (100% - 14px) * var(--p, 0));
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--key);
+  border-radius: 50%;
+  background: var(--gold);
+  transform: translate(-50%, -50%);
+}
+[data-game='overcrest'] .side-pause {
+  grid-area: 1 / 4;
+  width: 52px;
+  height: 52px;
+  margin: 0;
+}
+/* The goal sign: what to do next, how far along, and the stars so far. */
+[data-game='overcrest'] .oc-goal {
+  --fs: clamp(14px, min(4vw, 2.1vmin + 8px), 22px);
+  grid-area: 2 / 1 / auto / -1;
+  justify-self: start;
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template: 'head stars count' auto 'line line count' auto / auto 1fr auto;
+  align-items: center;
+  gap: 0.2em 0.5em;
+  max-width: 100%;
+  padding: 0.5em 0.75em 0.55em;
+  border: 2px solid var(--key);
+  border-radius: 14px;
+  background: var(--sign);
+  box-shadow: 0 3px 0 var(--key);
+  color: var(--cream);
+  font-size: var(--fs);
+  white-space: nowrap;
+  transform-origin: 0 0;
+  animation: oc-sign 0.45s 0.15s ease-out backwards;
+}
+[data-game='overcrest'] .oc-goal > small {
+  color: var(--gold);
+  font-size: max(12px, 0.82em);
+  font-weight: 750;
+}
+[data-game='overcrest'] .oc-pips {
+  display: flex;
+  gap: 0.1em;
+  font-size: 0.95em;
+}
+[data-game='overcrest'] .oc-goal > strong {
+  grid-area: line;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
+  line-height: 1.2;
+}
+[data-game='overcrest'] .oc-count {
+  grid-area: count;
+  display: grid;
+  justify-items: center;
+  gap: 0.1em;
+  min-width: 3.5em;
+  margin-left: 0.35em;
+  padding-left: 0.75em;
+  border-left: 1.5px solid #fff3d640;
+}
+[data-game='overcrest'] .oc-count b {
+  font-size: 1.5em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+[data-game='overcrest'] .oc-count small {
+  font-size: max(12px, 0.76em);
+  font-weight: 650;
+}
+/* An amount to reach fills a bar along the foot. */
+[data-game='overcrest'] .oc-goal[data-share='true'] {
+  padding-bottom: calc(0.55em + 11px);
+}
+[data-game='overcrest'] .oc-goal[data-share='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0.75em 8px;
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(var(--gold), var(--gold)) 0 0 / calc(100% * var(--share, 0)) 100% no-repeat, #0b2a2c99;
+}
+/* A goal reached: the sign turns gold for a moment, then shows the next. */
+[data-game='overcrest'] .oc-goal[data-won='true'] {
+  background: var(--gold);
+  color: var(--key);
+  animation: oc-won 0.5s ease-out;
+}
+[data-game='overcrest'] .oc-goal[data-won='true'] :is(small, .oc-star) {
+  color: inherit;
+}
+[data-game='overcrest'] .oc-goal[data-won='true'] .oc-star[data-met='true'] {
+  background: var(--rust);
+}
+[data-game='overcrest'] .oc-goal[data-won='true'] .oc-count {
+  border-color: #38152059;
+}
+[data-game='overcrest'] .oc-goal[data-won='true']::after {
+  background: var(--rust);
+}
+@keyframes oc-sign {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+@keyframes oc-won {
+  35% {
+    transform: scale(1.09);
+  }
+}
+[data-game='overcrest'] .side-hud > :is(.oc-speed, .oc-nitro) {
+  position: absolute;
+  left: 50%;
+  box-sizing: border-box;
+  width: min(200px, 100% - 280px);
+  min-width: 116px;
+  transform: translateX(-50%);
+  background: #0f3a34eb;
+  box-shadow: none;
+}
+[data-game='overcrest'] .side-hud > .oc-speed {
+  bottom: calc(var(--bottom) + 36px);
+  height: 44px;
+  padding: 0;
+  border-radius: 16px 16px 0 0;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 46px;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+[data-game='overcrest'] .side-hud > .oc-nitro {
+  bottom: calc(var(--bottom) + 12px);
+  display: block;
+  height: 24px;
+  padding: 0;
+  border-radius: 0 0 16px 16px;
+}
+[data-game='overcrest'] .oc-nitro::before {
+  content: '';
+  position: absolute;
+  inset: 0 10px 10px;
+  border-radius: 7px;
+  /* A full bottle in three gulps. */
+  background:
+    linear-gradient(90deg, #0000 33%, #0f3a34 33% 34.4%, #0000 34.4% 66%, #0f3a34 66% 67.4%, #0000 67.4%),
+    linear-gradient(var(--teal), var(--teal)) 0 0 / calc(100% * var(--n, 0)) 100% no-repeat,
+    #fff3d633;
+}
+[data-game='overcrest'] .oc-nitro[data-full='true']::before {
+  background:
+    linear-gradient(90deg, #0000 33%, #0f3a34 33% 34.4%, #0000 34.4% 66%, #0f3a34 66% 67.4%, #0000 67.4%),
+    var(--gold);
+}
+/* What just happened, in poster letters. */
+[data-game='overcrest'] .side-hud > .oc-shout {
+  position: absolute;
+  inset: 21% 12px auto;
+  height: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--gold);
+  font: 700 clamp(54px, 14vmin, 118px) / 1.05 var(--serif);
+  letter-spacing: -0.035em;
+  text-align: center;
+  text-wrap: balance;
+  white-space: normal;
+  -webkit-text-stroke: 0.17em var(--key);
+  paint-order: stroke fill;
+  text-shadow: 0 0.075em 0 var(--key);
+  opacity: 0;
+}
+[data-game='overcrest'] .side-hud > .oc-shout[data-on='true'] {
+  opacity: 1;
+  animation: oc-shout 0.28s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+@keyframes oc-shout {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-3deg);
+  }
+}
+
+/* ---- Thumbs. Left: a wheel that turns with the drag. Right: nitro over drift. ---- */
+[data-game='overcrest'] :is(.oc-wheel, .oc-drift, .oc-boost) {
+  position: absolute;
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  transition: opacity 0.18s;
+}
+[data-game='overcrest'] .oc-wheel {
+  --size: min(128px, 27vw);
+  left: calc(var(--left) + 14px + var(--size) * 0.6);
+  top: calc(100% - var(--bottom) - 36px - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  opacity: 0.62;
+}
+[data-game='overcrest'] .oc-wheel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%230b2a2c' stroke-width='17'%3E%3Ccircle cx='64' cy='64' r='51'/%3E%3Cpath d='M16 58q48-14 96 0M64 66v46'/%3E%3C/g%3E%3Cg stroke='%23fff3d6' stroke-width='11'%3E%3Ccircle cx='64' cy='64' r='51'/%3E%3Cpath d='M16 58q48-14 96 0M64 66v46'/%3E%3C/g%3E%3Ccircle cx='64' cy='62' r='14' fill='%23fff3d6' stroke='%230b2a2c' stroke-width='3'/%3E%3Cpath d='M64 8v10' stroke='%23f36533' stroke-width='11'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(calc(var(--steer, 0) * 75deg));
+}
+[data-game='overcrest'] .oc-wheel[data-on='true'] {
+  opacity: 0.95;
+}
+[data-game='overcrest'] :is(.oc-drift, .oc-boost) {
+  left: calc(100% - var(--right) - 76px);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1px;
+  width: 100px;
+  height: 100px;
+  border: 3px solid var(--cream);
+  background: #0f3a34b8;
+  box-shadow: 0 0 0 2.5px var(--deep);
+  color: var(--cream);
+  opacity: 0.86;
+}
+[data-game='overcrest'] .oc-drift {
+  top: calc(100% - var(--bottom) - 80px);
+}
+[data-game='overcrest'] .oc-boost {
+  top: calc(100% - var(--bottom) - 200px);
+}
+[data-game='overcrest'] :is(.oc-drift, .oc-boost)::before {
+  content: '';
+  width: 44px;
+  height: 40px;
+  background: currentColor;
+  -webkit-mask: var(--mark) center / contain no-repeat;
+  mask: var(--mark) center / contain no-repeat;
+}
+[data-game='overcrest'] :is(.oc-drift, .oc-boost)::after {
+  font: 750 15px/1 var(--sans);
+  letter-spacing: 0.01em;
+}
+/* A car from above, sideways, with the marks it leaves. */
+[data-game='overcrest'] .oc-drift {
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 40'%3E%3Cpath fill-rule='evenodd' d='M24.5 5.6q4-4.4 8.500-1.900l4 2.500q4.300 3 1.700 8L29.300 29.700q-2.700 4.400-7.200 1.900l-5.400-3.300q-4.300-2.900-1.600-7.500Zm2.300 4.200-2.700 4.300 8 4.900 2.700-4.300q-3.600-4.100-8-4.900ZM20 21.400l-1.900 3.200 7.100 4.300 1.900-3.200Z'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' d='M10.500 25Q5 29.500 3.500 37M20 34q-3 1.500-4 4.500'/%3E%3C/svg%3E");
+}
+[data-game='overcrest'] .oc-drift::after {
+  content: 'Drift';
+}
+[data-game='overcrest'] .oc-boost {
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 40'%3E%3Cpath fill-rule='evenodd' d='M23 1q1.500 7 7.500 11.500 5.500 4.500 5.500 12Q36 39 22 39T8 24.500q0-7.500 5.500-12 .5 5 3.500 7Q16 8.500 23 1Zm-.5 20.500Q16 27 16 31q0 5 6 5t6-5q0-4-5.500-9.500Z'/%3E%3C/svg%3E");
+}
+[data-game='overcrest'] .oc-boost::after {
+  content: 'Nitro';
+}
+[data-game='overcrest'] .oc-boost {
+  /* The rim fills as the bottle does. */
+  border-color: #0000;
+  background:
+    linear-gradient(#0f3a34, #0f3a34) padding-box,
+    conic-gradient(var(--gold) calc(var(--n, 0) * 1turn), #fff3d64d 0) border-box;
+  border-width: 7px;
+}
+[data-game='overcrest'] :is(.oc-drift, .oc-boost)[data-on='true'] {
+  opacity: 1;
+  color: var(--key);
+}
+[data-game='overcrest'] .oc-drift[data-on='true'] {
+  background: var(--gold);
+}
+[data-game='overcrest'] .oc-boost[data-on='true'] {
+  background:
+    linear-gradient(var(--teal), var(--teal)) padding-box,
+    conic-gradient(var(--gold) calc(var(--n, 0) * 1turn), #fff3d64d 0) border-box;
+}
+/* A keyboard and mouse need none of it. */
+@media (hover: hover) and (pointer: fine) {
+  [data-game='overcrest'] :is(.oc-wheel, .oc-drift, .oc-boost) {
+    display: none;
+  }
+}
+
+/* ---- Cards. They sit low or to one side, so the place behind them stays in sight. ---- */
+[data-game='overcrest'] .side-layer {
+  place-items: end center;
+}
+[data-game='overcrest'] .side-layer:has(.side-cover) {
+  background: linear-gradient(#0b2a2c14 20%, #0b2a2c80);
+}
+[data-game='overcrest'] .side-cover {
+  width: min(100%, 460px);
+  max-width: none;
+  box-sizing: border-box;
+  padding: 26px clamp(18px, 5%, 26px) 22px;
+}
+[data-game='overcrest'] .side-cover:is([data-kind='career'], [data-kind='garage']) {
+  width: min(100%, 660px);
+}
+[data-game='overcrest'] .side-cover p {
+  max-width: 44ch;
+  margin-top: 10px;
+}
+[data-game='overcrest'] [data-kind='career'] .side-title {
+  font-size: clamp(36px, 9vmin, 54px);
+}
+[data-game='overcrest'] .oc-credits {
+  color: #40594f;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+[data-game='overcrest'] .oc-stars {
+  color: var(--rust);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+[data-game='overcrest'] .side-menu {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+[data-game='overcrest'] .side-menu button {
+  flex: 1 1 var(--basis, 118px);
+}
+[data-game='overcrest'] .side-menu .side-primary {
+  flex-basis: 100%;
+}
+/* The goals need the height: the three ways out share a row, even on a phone. */
+[data-game='overcrest'] :is([data-kind='grid'], [data-kind='result']) .side-menu {
+  --basis: 84px;
+}
+[data-game='overcrest'] .side-cover button:disabled {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px #153e3530;
+  color: #52695f;
+  opacity: 1;
+}
+
+[data-game='overcrest'] .side-cover .oc-help {
+  max-width: 50ch;
+  margin-top: 14px;
+  color: #40594f;
+  font-size: 14px;
+}
+[data-game='overcrest'] .oc-help span {
+  display: inline-block;
+}
+
+/* The five places, then what is on at the one you picked. */
+[data-game='overcrest'] .oc-places {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+[data-game='overcrest'] .oc-places button {
+  flex: 1 1 136px;
+  padding-inline: 8px;
+  border-radius: 24px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+[data-game='overcrest'] .oc-places button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--cream);
+}
+/* A place still shut: dashed, dimmed and padlocked, on the tab and on its events. */
+[data-game='overcrest'] .oc-places button[data-locked] {
+  border: 2px dashed #153e3559;
+  background: none;
+  box-shadow: none;
+  color: #52695f;
+}
+[data-game='overcrest'] .oc-places button[data-locked][aria-pressed='true'] {
+  border-style: solid;
+  background: #153e3526;
+}
+[data-game='overcrest'] :is(.oc-places button[data-locked], .oc-event:disabled span)::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 13px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 13'%3E%3Cpath d='M2 6V4a3.5 3.5 0 0 1 7 0v2h1v7H1V6zm2 0h3V4a1.5 1.5 0 0 0-3 0z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+[data-game='overcrest'] .oc-events {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+[data-game='overcrest'] .side-cover .oc-event {
+  display: grid;
+  grid-template: 'name stars' auto 'goal goal' auto / 1fr auto;
+  align-items: center;
+  gap: 5px 12px;
+  min-height: 68px;
+  padding: 11px 16px;
+  border: 2px solid var(--key);
+  background: #fffaf0;
+  box-shadow: 0 3px 0 var(--key);
+  text-align: left;
+}
+[data-game='overcrest'] .oc-event strong {
+  grid-area: name;
+  font: 700 19px/1.12 var(--serif);
+  letter-spacing: -0.02em;
+}
+[data-game='overcrest'] .oc-event span {
+  grid-area: goal;
+  color: #40594f;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.3;
+}
+[data-game='overcrest'] .oc-event .oc-aim {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+[data-game='overcrest'] .oc-aim em {
+  display: inline-block;
+  margin-right: 3px;
+  padding: 1.5px 7px;
+  border-radius: 7px;
+  background: var(--sign);
+  color: var(--cream);
+  font: 750 13px/1.2 var(--sans);
+}
+[data-game='overcrest'] .oc-event .oc-stars {
+  grid-area: stars;
+}
+[data-game='overcrest'] .side-cover .oc-event:active {
+  translate: 0 2px;
+  background: #ffe9b8;
+  box-shadow: 0 1px 0 var(--key);
+}
+[data-game='overcrest'] .side-cover .oc-event:disabled {
+  border: 2px dashed #153e3559;
+  background: none;
+  box-shadow: none;
+  translate: none;
+}
+[data-game='overcrest'] .oc-event:disabled .oc-stars {
+  color: #153e3566;
+}
+
+/* The garage. */
+[data-game='overcrest'] .oc-cars {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+[data-game='overcrest'] .side-cover .oc-car {
+  flex: 1 1 96px;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  max-width: 148px;
+  padding: 6px 4px 10px;
+  border: 2px solid #153e3526;
+  background: #fffaf0;
+  box-shadow: none;
+}
+[data-game='overcrest'] .side-cover .oc-car[aria-pressed='true'] {
+  border-color: var(--key);
+  background: #ffe2a3;
+  box-shadow: 0 3px 0 var(--key);
+}
+[data-game='overcrest'] .oc-portrait {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 12 / 7;
+}
+[data-game='overcrest'] .oc-car strong {
+  font: 700 17px/1.15 var(--serif);
+  letter-spacing: -0.02em;
+}
+[data-game='overcrest'] .oc-car span {
+  color: #40594f;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+[data-game='overcrest'] .oc-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px 20px;
+  margin-top: 14px;
+}
+[data-game='overcrest'] .oc-stats:has(.oc-upgrade) {
+  grid-template-columns: minmax(104px, 1fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: 8px 14px;
+}
+[data-game='overcrest'] .oc-stat {
+  position: relative;
+  padding-bottom: 15px;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+[data-game='overcrest'] .oc-stat::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 10px;
+  border-radius: 5px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / calc(100% * var(--v, 0)) 100% no-repeat,
+    #153e3526;
+}
+[data-game='overcrest'] .oc-upgrade {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The result: who came where, and what it paid. */
+[data-game='overcrest'] .oc-results {
+  display: grid;
+  gap: 4px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: place;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+[data-game='overcrest'] .oc-results li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 30px;
+  padding: 0 14px 0 6px;
+  border-radius: 10px;
+  background: #153e350d;
+  font-size: 16px;
+  font-weight: 550;
+  counter-increment: place;
+}
+[data-game='overcrest'] .oc-results li::before {
+  content: counter(place);
+  flex: none;
+  width: 30px;
+  font: 700 19px/1 var(--serif);
+  text-align: center;
+}
+[data-game='overcrest'] .oc-results li[data-you] {
+  background: var(--gold);
+  color: var(--key);
+  font-weight: 750;
+}
+[data-game='overcrest'] .oc-earned {
+  margin-top: 14px;
+  color: var(--rust);
+  font: 700 22px/1.2 var(--serif);
+}
+
+/* Upright, the gantry fills the top third: call out below it. */
+@media (max-aspect-ratio: 1/1) {
+  [data-game='overcrest'] .side-hud > .oc-shout {
+    top: 33%;
+  }
+}
+/* Wide and tall: the card stands on the left and the road runs on beside it. */
+@media (min-aspect-ratio: 6/5) and (min-height: 600px) {
+  [data-game='overcrest'] .side-layer {
+    place-items: center start;
+    padding-left: calc(var(--left) + clamp(14px, 4vw, 72px));
+  }
+  [data-game='overcrest'] .side-layer:has(.side-cover) {
+    background: linear-gradient(90deg, #0b2a2c80, #0b2a2c0f 70%);
+  }
+  [data-game='overcrest'] .side-cover:is([data-kind='career'], [data-kind='garage']) {
+    width: min(100%, 600px);
+  }
+}
+/* A phone with the browser's bars showing: the order in two columns, so the way on stays in sight. */
+@media (max-height: 700px) {
+  [data-game='overcrest'] .side-cover[data-kind='result'] {
+    padding-top: 18px;
+  }
+  [data-game='overcrest'] [data-kind='result'] :is(.oc-sign, .oc-results, .oc-earned, .side-menu) {
+    margin-top: 10px;
+  }
+  [data-game='overcrest'] .side-cover .oc-sign li {
+    min-height: 34px;
+  }
+  [data-game='overcrest'] [data-kind='result'] .oc-sign li {
+    font-size: 15px;
+  }
+  [data-game='overcrest'] .oc-results {
+    grid-template-columns: repeat(auto-fit, minmax(141px, 1fr));
+  }
+  [data-game='overcrest'] .oc-results li {
+    gap: 4px;
+    padding: 0 2px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  [data-game='overcrest'] .oc-results li::before {
+    width: 20px;
+    font-size: 17px;
+  }
+}
+/* A phone on its side: everything a little closer, and the card as wide as it needs. */
+@media (max-height: 460px) {
+  [data-game='overcrest'] .side-hud {
+    padding-top: calc(var(--top) + 8px);
+  }
+  /* The goal sign joins the top row, clear of the words below it. */
+  [data-game='overcrest'] .side-hud {
+    grid-template: auto 1fr / auto auto auto minmax(40px, 1fr) auto;
+  }
+  [data-game='overcrest'] .oc-goal {
+    --fs: clamp(13.5px, 2.1vw, 16px);
+    grid-area: 1 / 3;
+    margin-block: -2px;
+  }
+  [data-game='overcrest'] .side-hud > .oc-progress {
+    grid-area: 1 / 4;
+  }
+  [data-game='overcrest'] .side-pause {
+    grid-area: 1 / 5;
+  }
+  [data-game='overcrest'] .side-hud > .oc-shout {
+    top: max(19%, 80px);
+    font-size: 54px;
+  }
+  [data-game='overcrest'] .side-hud > .oc-speed {
+    bottom: calc(var(--bottom) + 28px);
+    height: 38px;
+    font-size: 21px;
+    line-height: 40px;
+  }
+  [data-game='overcrest'] .side-hud > .oc-nitro {
+    bottom: calc(var(--bottom) + 8px);
+    height: 20px;
+  }
+  [data-game='overcrest'] .oc-nitro::before {
+    inset-block: 0 8px;
+  }
+  [data-game='overcrest'] .oc-wheel {
+    --size: 112px;
+  }
+  [data-game='overcrest'] .side-layer {
+    place-items: center;
+  }
+  [data-game='overcrest'] .side-cover,
+  [data-game='overcrest'] .side-cover[data-kind='result'] {
+    width: min(100%, 560px);
+    padding: 16px 20px 14px;
+  }
+  [data-game='overcrest'] .side-cover:is([data-kind='career'], [data-kind='garage']) {
+    width: 100%;
+  }
+  [data-game='overcrest'] .oc-places button {
+    flex-basis: 128px;
+    padding-inline: 5px;
+    font-size: 13.5px;
+  }
+  /* Three abreast, the stars under the words. */
+  [data-game='overcrest'] .oc-events {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  [data-game='overcrest'] .side-cover .oc-event {
+    grid-template: 'name' auto 'goal' 1fr 'stars' auto / 1fr;
+    gap: 3px;
+    padding: 9px 14px;
+  }
+  [data-game='overcrest'] [data-kind='career'] .side-title {
+    font-size: 30px;
+  }
+  [data-game='overcrest'] .side-title::after {
+    margin-top: 7px;
+  }
+  [data-game='overcrest'] :is(.oc-places, .oc-events, .oc-cars, .oc-stats, .side-menu) {
+    margin-top: 10px;
+  }
+  [data-game='overcrest'] .side-cover p {
+    max-width: 70ch;
+    margin-top: 7px;
+    font-size: 15px;
+  }
+  [data-game='overcrest'] .oc-results {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  [data-game='overcrest'] .oc-results li {
+    gap: 10px;
+    padding-left: 6px;
+    font-size: 15px;
+  }
+  /* The goals stand beside the name, not under it. */
+  [data-game='overcrest'] .side-cover:has(.oc-sign) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    align-content: start;
+    column-gap: 18px;
+    width: min(100%, 740px);
+  }
+  [data-game='overcrest'] .side-cover:has(.oc-sign) > * {
+    grid-column: 1;
+  }
+  [data-game='overcrest'] .side-cover:has(.oc-sign) > :is(.oc-results, .side-menu) {
+    grid-column: 1 / -1;
+  }
+  [data-game='overcrest'] .side-cover > .oc-sign {
+    grid-area: 1 / 2 / span 4;
+    margin-top: 0;
+    padding: 12px 16px 6px;
+  }
+  [data-game='overcrest'] .oc-sign li {
+    font-size: 16px;
+  }
+  [data-game='overcrest'] .oc-sign .oc-star {
+    width: 21px;
+    height: 21px;
+  }
+  [data-game='overcrest'] .side-cover > .oc-earned {
+    grid-row: 3;
+    margin-top: 10px;
+  }
+  /* The main button leads its row instead of taking one. */
+  [data-game='overcrest'] .side-cover:not([data-kind='garage']) .side-menu {
+    --basis: 90px;
+  }
+  [data-game='overcrest'] .side-cover:not([data-kind='garage']) .side-menu button {
+    padding-inline: 6px;
+  }
+  [data-game='overcrest'] .side-cover:not([data-kind='garage']) .side-primary {
+    flex: 2 1 160px;
+    margin-bottom: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-game='overcrest'] :is(.side-hud > .oc-shout[data-on='true'], .oc-goal, .oc-goal[data-won='true']) {
+    animation: none;
+  }
+}

@@ -1,0 +1,273 @@
+/* The board owns the room. Only the selected site gets an action menu. */
+.field-wave,
+.field-exit,
+.field-auto,
+.field-wheel {
+  display: none;
+}
+.pp-room .arc.arc-live.arc-defense[data-running] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.pp-room .arc.arc-live.arc-defense .arc-stage {
+  width: 100%;
+  max-width: none;
+  align-self: center;
+  flex: none;
+}
+.arc.arc-live.arc-defense .arc-hud {
+  position: absolute;
+  inset: var(--safe-top) var(--safe-side) auto;
+  width: auto;
+  z-index: 2;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  padding: 3px 6px;
+  gap: 4px;
+  pointer-events: none;
+}
+.arc.arc-live.arc-defense .arc-hud strong {
+  width: auto;
+  margin-right: auto;
+  font: 700 12px/1.3 var(--sans);
+  color: #ffedb9;
+  background: #142c2be8;
+  padding: 5px 9px;
+  border-radius: 12px;
+  text-align: left;
+  text-wrap: balance;
+}
+.arc.arc-live.arc-defense .arc-hud button {
+  pointer-events: auto;
+  margin: 0;
+  padding: 3px 7px;
+  min-width: 44px;
+  border: 1px solid #ffedb967;
+  border-radius: 14px;
+  background: #142c2bed;
+  color: #fff4d8;
+  font: 750 13px/1 var(--sans);
+  box-shadow: 0 2px 3px #22140a42;
+}
+.arc.arc-live.arc-defense .arc-hud .arc-pace[aria-pressed='true'],
+.arc.arc-live.arc-defense .arc-hud .field-wave {
+  display: block;
+  color: #282822;
+  background: #ffcb59;
+  border-color: #ffeaad;
+}
+.arc.arc-live.arc-defense .arc-hud .field-wave:disabled {
+  color: #f5e8c6;
+  background: #42382ce6;
+}
+/* A paused board keeps its score and pace. Waves start only in play. */
+.arc-live[data-running='false'] :is(.field-wave, .field-auto, .field-exit) {
+  visibility: hidden;
+}
+.arc-live .field-wheel {
+  --w: 76px;
+  --h: 65px;
+  --r: 85px;
+  position: absolute;
+  z-index: 3;
+  display: block;
+  pointer-events: none;
+  width: calc(var(--r) * 2 + var(--w));
+  height: calc(var(--r) * 2 + var(--h) + 28px);
+  filter: drop-shadow(0 2px 2px #2b17064d);
+}
+.field-wheel::before {
+  content: '';
+  position: absolute;
+  left: var(--tip-x);
+  top: var(--tip-y);
+  width: 34px;
+  height: 34px;
+  border: 3px dashed #fff7d9;
+  outline: 2px solid #443223;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.field-caption {
+  display: block;
+  position: absolute;
+  width: max-content;
+  max-width: 100%;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  border-radius: 12px;
+  color: #fff5d1;
+  background: #142c2bef;
+  font: 700 12px/1.15 var(--sans);
+  text-align: center;
+  text-wrap: balance;
+}
+.field-wheel button {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: manipulation;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  left: calc(50% + var(--x, 0) * var(--r));
+  top: calc(50% - 14px + var(--y, 0) * var(--r));
+  transform: translate(-50%, -50%);
+  border: 2px solid #f5d59b;
+  background: linear-gradient(#274740, #102c2a);
+  color: #fff8de;
+  box-shadow:
+    0 3px 0 #36291e,
+    0 0 0 1px #553326;
+  padding: 0;
+}
+.field-wheel .field-close {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  font: 600 25px var(--sans);
+  background: #302b25c9;
+}
+.field-wheel .field-item {
+  flex-direction: column;
+  width: var(--w);
+  height: var(--h);
+  font: 700 12px/1.06 var(--sans);
+  text-wrap: balance;
+}
+.field-item svg {
+  width: 29px;
+  height: 29px;
+}
+.field-item b {
+  color: #ffcf65;
+  font-size: 14px;
+}
+.field-item[aria-pressed='true'] {
+  background: #28654e;
+  border-color: #ffcb58;
+}
+.field-item:disabled {
+  background: #433831;
+  color: #e4dacf;
+  border-color: #978d7a;
+}
+.field-item:disabled b {
+  color: #ffa38a;
+}
+.field-wheel .field-item:nth-of-type(2) {
+  --x: -0.55;
+  --y: -0.8;
+}
+.field-wheel .field-item:nth-of-type(3) {
+  --x: 0.55;
+  --y: -0.8;
+}
+.field-wheel .field-item:nth-of-type(4) {
+  --x: -1;
+  --y: 0.12;
+}
+.field-wheel .field-item:nth-of-type(5) {
+  --x: 1;
+  --y: 0.12;
+}
+.field-wheel .field-item:nth-of-type(6) {
+  --y: 0.85;
+}
+.field-wheel[data-count='1'] .field-item:nth-of-type(2) {
+  --x: 0;
+}
+.field-wheel[data-count='3'] .field-item:nth-of-type(4) {
+  --x: 0;
+  --y: 0.85;
+}
+@media (orientation: landscape) {
+  .arc.arc-live.arc-defense .arc-stage {
+    height: 100%;
+  }
+  .arc.arc-live.arc-defense canvas {
+    width: 100%;
+    height: 100%;
+  }
+  .arc.arc-live.arc-defense .arc-hud strong {
+    max-width: 23vw;
+    font-size: 12px;
+  }
+  .arc.arc-live.arc-defense .arc-hud {
+    align-items: flex-start;
+  }
+  .arc.arc-live.arc-defense .arc-hud .field-wave {
+    max-width: 86px;
+  }
+}
+@media (orientation: portrait) {
+  .arc.arc-live.arc-defense .arc-stage {
+    max-width: 100%;
+  }
+  .arc.arc-live.arc-defense .arc-hud {
+    align-items: center;
+  }
+  .arc.arc-live.arc-defense .arc-hud .field-wave {
+    max-width: 80px;
+  }
+}
+@media (max-height: 360px) {
+  .arc-live .field-wheel {
+    --r: 75px;
+    --w: 68px;
+    --h: 59px;
+  }
+  .field-item svg {
+    width: 24px;
+    height: 24px;
+  }
+  .arc.arc-live.arc-defense .arc-hud button {
+    font-size: 12px;
+    padding: 2px 4px;
+  }
+}
+
+.arc-live.arc-defense canvas {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.arc-live.arc-defense .arc-hud button {
+  -webkit-tap-highlight-color: transparent;
+}
+.field-wheel button {
+  -webkit-tap-highlight-color: transparent;
+}
+.field-wheel .field-item:active:enabled {
+  filter: brightness(1.35);
+}
+.field-wheel .field-close {
+  background: #172d2ba1;
+}
+.field-wheel .field-item span {
+  overflow-wrap: anywhere;
+}
+@media (orientation: landscape) and (max-width: 800px) {
+  .arc.arc-live.arc-defense .arc-hud strong {
+    max-width: 19vw;
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  .arc.arc-live.arc-defense .arc-hud button {
+    padding: 0 3px;
+    font-size: 11px;
+  }
+  .arc.arc-live.arc-defense .arc-hud .field-wave {
+    max-width: 54px;
+  }
+}
+
+@media (orientation:portrait) {
+  .arc.arc-live.arc-defense .arc-hint:not(:empty) { display:block; position:absolute; top:calc((100% + var(--safe-top) - var(--safe-bottom)) / 2 + 41vw + 8px); margin:0; padding:4px 15px; text-align:center; text-wrap:balance; }
+  .arc.arc-live.arc-defense[data-running='true'] .arc-hint::after { content:' · Rotate for a wider view'; }
+  .arc.arc-live.arc-defense:has(.field-wheel:not([hidden])) .arc-hint:not(:empty) { display:none; }
+}

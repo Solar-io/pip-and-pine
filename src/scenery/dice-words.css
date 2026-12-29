@@ -1,0 +1,411 @@
+/* Fitting the dice and word games to their places. One block per game: see SCENERY.md. */
+
+/* ---------- Yacht: a brass-bound tray for the dice, and the score pad ---------- */
+.pp-scenic .py-yacht .py-hand { background: radial-gradient(ellipse at 50% 30%, #1d4b70, #0f2f4a); padding: 10px 12px 12px; border-radius: 18px; box-shadow: inset 0 0 0 2px #d9a64e, inset 0 4px 14px #0007, 0 5px 0 #4a2712, 0 10px 18px #0006; }
+.pp-scenic .py-yacht :is(.py-note, .py-recap) { background: #0a2238; }
+.pp-scenic .py-yacht[data-beat] .py-note:is([data-beat='choice'] *, [data-beat='result'] *) { background: #ffda83; }
+.pp-scenic .py-yacht .py-row { color: #14304a; border-bottom-color: #14304a24; }
+.pp-scenic .py-yacht div.py-row { background: #0f2f4a; color: #ffd27d; }
+.pp-scenic .py-yacht .py-hint { color: #fff6df; }
+/* The numbers are sums and must line up. */
+.pp-scenic .py-yacht .py-row { font-variant-numeric: tabular-nums; }
+.pp-scenic .py-yacht .py-hand { margin-bottom: 12px; }
+.pp-scenic > #table > .py-yacht { width: min(100%, 520px); padding: 0 4px 8px; border: 0; }
+@media (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic > #table > .py-yacht { width: 100%; padding: 14px max(30px, (100% - var(--content)) / 2); }
+  .pp-scenic #table .py-yacht > .py-hand { padding: 16px 16px 18px; }
+}
+/* Three and four players bring a row of chairs. */
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='yacht']:has(.pp-strip) { --h: 792; }
+  .pp-stage.pp-scenic > #table > .py-yacht:has(> .pp-strip) { padding-top: 10px; }
+  .pp-scenic #table .py-yacht > .pp-strip ~ .py-hand { padding-block: 9px 11px; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='yacht'] { --h: 500; --high: calc(var(--tall) * .27); --mark-x: 28%; --mark-y: calc(var(--tall) * .62); --mark-size: calc(var(--fit) * 120); }
+  .pp-stage.pp-scenic #table .py-yacht > .py-hand { margin: 0; background: radial-gradient(ellipse at 50% 30%, #1d4b70, #0f2f4a); }
+  .pp-stage.pp-scenic #table .py-yacht .pdi-roll { margin-inline: auto; max-width: 100%; }
+}
+/* A phone turned over: the tray left, the pad beside it in two halves, and nothing to scroll. */
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-room.pp-scenic[data-game='yacht'] { --tuck: 22Px; }
+  .pp-scenic > #table > .py-yacht {
+    width: min(100%, 940px); padding: 2px 4px; display: grid; grid-auto-flow: column; column-gap: 0;
+    grid-template: auto repeat(6, minmax(34px, 1fr)) / minmax(216px, 1fr) minmax(0, 1.1fr) minmax(0, 1.1fr);
+    min-height: min(var(--room-height) - var(--bar) - 14px, 380px);
+  }
+  .pp-scenic .py-yacht > .py-hand { grid-area: 1 / 1 / -1 / 2; align-self: center; position: static; margin: 0 14px 0 0; padding: 8px 10px 10px; }
+  .pp-scenic .py-yacht .pdi-roll:not([hidden]) { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px 10px; max-width: 200px; margin: 10px auto; }
+  .pp-scenic .py-yacht .pdi-roll > button { grid-column: span 2; }
+  .pp-scenic .py-yacht .pdi-roll > button:nth-child(4) { grid-column: 2 / span 2; }
+  .pp-scenic .py-yacht .py-hint { padding-top: 5px; font-size: 12.5px; text-wrap: balance; }
+  /* With three or four at the table the pad already names everyone's last row. */
+  .pp-scenic .py-yacht > .pp-strip { grid-area: 1 / 1 / 2 / 2; margin: 0 14px 6px 0; gap: 4px; }
+  .pp-scenic .py-yacht .pp-chair { padding: 3px 2px; }
+  .pp-scenic .py-yacht .pp-chair strong { font-size: 12.5px; letter-spacing: -.02em; }
+  .pp-scenic .py-yacht .pp-chair em { display: none; }
+  .pp-scenic .py-yacht > .pp-strip ~ .py-hand .pdi-roll { max-width: 164px; }
+  .pp-scenic .py-yacht > .pp-strip ~ .py-hand { grid-row: 2 / -1; }
+  .pp-scenic .py-yacht > div.py-row { grid-area: 1 / 2 / 2 / 4; }
+  .pp-scenic .py-yacht > .py-row { min-height: 0; padding: 3px 8px; align-items: center; border-radius: 0; }
+  /* The names stand over the left half; the right half keeps the same order. */
+  .pp-scenic .py-yacht > div.py-row { padding-right: calc(50% + 8px); font-size: 13px; line-height: 1.2; }
+  .pp-scenic .py-yacht[data-chairs='4'] > div.py-row { font-size: 11.5px; letter-spacing: -.02em; }
+  .pp-scenic .py-yacht > button.py-row:nth-of-type(n + 7) { grid-column: 3; border-left: 2px solid #14304a40; }
+  /* Peak Dice has one more row below the upper six. */
+  .pp-scenic[data-game='peaks'] > #table > .py-yacht { grid-template-rows: auto repeat(7, minmax(28px, 1fr)); }
+}
+
+/* These lands stand on their bottom edge, and even a strip of one should show what stands there. */
+.pp-room.pp-scenic:is([data-game='pig'], [data-game='shut'], [data-game='farkle'], [data-game='peaks'], [data-game='dewdrop'], [data-game='loom']) { --sink: 0Px; }
+
+/* The dice games' result also asks how many rivals come next, which is one more row than the
+   shared sheet allows for; and with the keys put away the scene can have their room. */
+@media (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic:is([data-game='pig'], [data-game='shut'], [data-game='farkle'], [data-game='peaks']):has(> #outcome > .pp-result > .pp-seats) { --tall: calc(var(--room-height) - 292Px); }
+}
+@media (min-width: 801px) and (min-height: 600px) {
+  .pp-room.pp-scenic:is([data-game='pig'], [data-game='shut'], [data-game='farkle'], [data-game='peaks']):has(> #outcome > .pp-result > .pp-seats) { --tall: calc(var(--room-height) - 254Px); }
+}
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic:is([data-game='pig'], [data-game='farkle']):has(> #outcome > .pp-result) { --h: 660; }
+  .pp-room.pp-scenic:is([data-game='pig'], [data-game='farkle']):has(> #outcome > .pp-result):has(.pp-strip) { --h: 740; }
+  .pp-room.pp-scenic[data-game='shut']:has(> #outcome > .pp-result) { --h: 620; }
+  .pp-room.pp-scenic[data-game='shut']:has(> #outcome > .pp-result):has(.pp-strip) { --h: 700; }
+  .pp-room.pp-scenic[data-game='peaks']:has(> #outcome > .pp-result) { --h: 530; }
+  .pp-room.pp-scenic[data-game='peaks']:has(> #outcome > .pp-result):has(.pp-strip) { --h: 640; }
+}
+
+/* A phone turned over: the result takes a row, and the table gives it up rather than scroll. */
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-scenic:is([data-game='pig'], [data-game='shut'], [data-game='farkle'], [data-game='peaks']):has(> #outcome > .pp-result) > #table { --room-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 54Px); }
+  .pp-scenic:has(> #outcome > .pp-result) #table .dt :is(.pdi-actions, .dt-guide) { display: none; }
+}
+
+/* ---------- Peak Dice: the tray is a lodge table by the window ---------- */
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='peaks'] { --h: 540; --high: calc(var(--tall) * .27); --tuck: calc(var(--fit) * 64); --mark-size: 0Px; --still: calc(var(--fit) * 132); --still-up: calc(var(--fit) * 8); --still-x: calc(var(--frame) * .16 + var(--fit) * 56); }
+  .pp-stage.pp-scenic[data-game='peaks'] #table .py-yacht:not(:has(.pp-strip)) > .py-hand { translate: 0 -18px; }
+}
+
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='peaks']:has(.pp-strip) { --h: 868; }
+}
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) and (max-width: 779.98px) {
+  .pp-scenic[data-game='peaks'] > #table > .py-yacht { grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1fr); }
+  .pp-scenic[data-game='peaks'] .py-yacht > .py-hand { margin-right: 10px; }
+  .pp-scenic[data-game='peaks'] .py-yacht > .py-row { font-size: 12.5px; line-height: 1.1; letter-spacing: -.01em; }
+  .pp-scenic[data-game='peaks'] .py-yacht[data-chairs='4'] > .py-row { grid-template-columns: 1.3fr repeat(4, minmax(0, 1fr)); font-size: 11px; letter-spacing: -.03em; }
+  .pp-scenic[data-game='peaks'] .py-yacht[data-chairs='4'] > button.py-row { padding-inline: 5px; }
+  .pp-scenic[data-game='peaks'] .py-yacht[data-chairs='4'] > div.py-row { padding: 3px calc(50% + 5px) 3px 5px; }
+  .pp-scenic[data-game='peaks'] .py-yacht > .pp-strip { margin-right: 10px; }
+}
+
+/* ---------- Pig and Farkle: everyone sits along one side, the dice have the rest ---------- */
+.pp-scenic .dt { --inlay: #ffd98a; }
+.pp-scenic[data-game='pig'] .dt { --slots: #0b1d3b; --slot: #061226; --baize: radial-gradient(ellipse at 50% 36%, #2c5fa8, #143468); }
+.pp-scenic[data-game='farkle'] .dt { --slots: #2c0f0b; --slot: #190705; --baize: radial-gradient(ellipse at 50% 36%, #a94e26, #64230f); }
+.pp-scenic .dt-seat:not(.pdi-on, .dt-won) { background: var(--plate); border-color: #fff6df3d; box-shadow: inset 0 1px #fff6df1f, 0 4px 10px #0005; }
+.pp-scenic .dt-seat:is(.pdi-on, .dt-won) { box-shadow: inset 0 2px #fff, 0 3px #b4773a, 0 7px 12px #0006; }
+.pp-scenic .dt-slots { background: var(--slots); }
+.pp-scenic .dt-slot { background: var(--slot); box-shadow: 0 1px #fff6df30, inset 0 1px 3px #0006; }
+.pp-scenic .dt .pdi-actions button:disabled { background: var(--plate); color: #fff6dfb8; box-shadow: inset 0 0 0 1px #fff6df2e; }
+.pp-scenic .dt .pdi-die svg { color: var(--plate); }
+@media (max-width: 639.98px) and (min-height: 780px) {
+  .pp-room.pp-scenic[data-game='pig'] { --high: 21dvh; }
+  .pp-scenic .dt.pig { --die: 92px; }
+  .pp-scenic .dt.pig .dt-field { min-height: 190px; }
+  .pp-scenic .dt-piggy { width: 142px; }
+}
+/* The dice get a tray of their own on the left; the seats, the score and the keys are beside it. */
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px), (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-scenic > #table > .dt { display: grid; grid-template: minmax(0, 1fr) repeat(6, auto) minmax(0, 1fr) / minmax(0, 1.5fr) minmax(0, 1fr); }
+  .pp-scenic > #table > .dt::before { content: ''; grid-area: 1 / 2; }
+  .pp-scenic #table .dt > * { grid-column: 2; margin: 0; width: auto; max-width: none; }
+  .pp-scenic #table .dt > .dt-goal { grid-area: 1 / 1; align-self: start; z-index: 1; margin: 16px 12% 0; }
+  .pp-scenic #table .dt > .dt-field { grid-area: 1 / 1 / -1 / 2; min-height: 0; padding: 44px 12px 14px; border-radius: 26px; background: var(--baize); box-shadow: inset 0 0 0 3px var(--rim), inset 0 6px 18px #0007, 0 6px 0 var(--plate), 0 14px 24px #0006; }
+  .pp-scenic #table .dt > .dt-field::before { inset: 11px; border: 2px dashed #ffdf9a4d; border-radius: 18px; }
+  .pp-scenic #table .dt > .dt-field:has(.fk-loss) { padding-top: 84px; }
+  .pp-scenic #table .dt .fk-loss { top: 52px; }
+  .pp-scenic #table .dt .dt-seat { grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px 9px; padding: 8px 14px 9px; border-radius: 16px; }
+  .pp-scenic #table .dt .dt-tray { grid-area: 2 / 1 / 3 / 4; display: flex; align-items: center; gap: 8px; width: 100%; }
+  .pp-scenic #table .dt .dt-slots { flex: none; width: 66%; padding: 5px 6px 7px; gap: 5px; border-radius: 10px; }
+  .pp-scenic #table .dt .dt-note { flex: 1; text-align: right; margin: 0; }
+  .pp-scenic #table .dt .pp-strip { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  .pp-scenic #table .dt .pp-chair em { min-height: 0; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic:is([data-game='pig'], [data-game='farkle']) { --w: 1120; --h: 530; --high: calc(var(--tall) * .27); --tuck: calc(var(--fit) * 56); --mark-x: 6%; --mark-y: calc(var(--fit) * 420); --mark-size: calc(var(--fit) * 220); }
+  .pp-stage.pp-scenic > #table > .dt { height: 100cqh; --content: min(1060px, (100cqh - 28px) * 2.3); gap: 12px 30px; padding-block: 8px 18px; }
+  .pp-scenic #table .dt.pig { --die: 176px; }
+  .pp-scenic #table .dt.pig .dt-field { gap: 56px; }
+  .pp-scenic #table .dt.pig .dt-piggy { width: 290px; }
+  .pp-scenic #table .dt.pig .dt-piggy strong { font-size: 40px; }
+  .pp-scenic #table .dt.pig .dt-piggy span { font-size: 17px; }
+  .pp-scenic #table .dt.fk { --die: 118px; }
+  .pp-scenic #table .dt.fk .fk-dice { max-width: 460px; gap: 38px 42px; }
+  .pp-scenic #table .dt .dt-goal { font-size: 27px; }
+  .pp-scenic #table .dt .dt-crest { width: 46px; }
+  .pp-scenic #table .dt .dt-player { font-size: 24px; }
+  .pp-scenic #table .dt .dt-score strong { font-size: 38px; }
+  .pp-scenic #table .dt .dt-status { font-size: 20px; }
+}
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-room.pp-scenic:is([data-game='pig'], [data-game='farkle']) { --tuck: 40Px; --mark-size: 0Px; }
+  .pp-scenic > #table > .dt { width: min(100%, 900px); height: calc(var(--room-height) - var(--bar) - 14px); max-height: 430px; min-height: 250px; margin: 0 auto; padding: 0 4px 8px; border: 0; gap: 7px 16px; }
+  .pp-scenic #table .dt .dt-crest { width: 28px; }
+  .pp-scenic #table .dt .dt-seat { padding: 4px 10px 6px; border-radius: 12px; }
+  .pp-scenic #table .dt .dt-player { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  .pp-scenic #table .dt :is(.dt-turn, .dt-score span) { margin: 0; }
+  .pp-scenic #table .dt .dt-score { display: flex; align-items: baseline; gap: 6px; }
+  .pp-scenic #table .dt .dt-score strong { font-size: 22px; }
+  .pp-scenic #table .dt .dt-slots { width: min(62%, 190px); padding: 3px 5px 5px; }
+  .pp-scenic #table .dt .dt-status { min-height: 0; font-size: 14px; }
+  .pp-scenic #table .dt :is(.dt-guide, .fk-last) { font-size: 12px; }
+  .pp-scenic #table .dt .dt-goal { margin-top: 11px; font-size: 17px; }
+  .pp-scenic #table .dt .dt-field { padding: 34px 10px 10px; }
+  .pp-scenic #table .dt.pig { --die: min(140px, 26dvh); }
+  .pp-scenic #table .dt.pig .dt-field { gap: 26px; }
+  .pp-scenic #table .dt.pig .dt-piggy { width: min(236px, 21vw, 42dvh); }
+  .pp-scenic #table .dt.fk { --die: min(100px, 18.5dvh); }
+  .pp-scenic #table .dt.fk .fk-dice { max-width: calc(var(--die) * 4); gap: 22px 24px; }
+  .pp-scenic #table .dt .pp-chair { flex-flow: row wrap; justify-content: space-between; align-items: baseline; padding: 2px 9px; }
+  .pp-scenic #table .dt .pp-chair em { display: none; }
+}
+
+/* ---------- Shut the Box: a real box, with nine doors ---------- */
+.pp-scenic[data-game='shut'] .pdi-tiles { padding: 9px 8px 12px; border-radius: 14px; background: linear-gradient(#2a150a, #3d2212); box-shadow: inset 0 0 0 2px #5f3517, inset 0 7px 14px #000a, 0 0 0 5px #b9783f, 0 0 0 7px #6d3f1e, 0 9px 18px 4px #02201f8c; }
+.pp-scenic[data-game='shut'] .pdi-tiles button { background: linear-gradient(#f7ddae, #e2ae68); color: #43210b; box-shadow: 0 4px #96592a, inset 0 2px #fff3d6; }
+.pp-scenic[data-game='shut'] .pdi-tiles .pdi-closed { background: #1a0c05; color: #d9a45e; box-shadow: inset 0 4px 8px #000; }
+.pp-scenic[data-game='shut'] .pdi-tiles [aria-pressed='true'] { background: #ffd05e; box-shadow: 0 0 0 3px #fff6df; }
+.pp-scenic[data-game='shut'] .pdi-actions button:disabled { opacity: 1; background: var(--plate); color: #fff6dfb8; box-shadow: inset 0 0 0 1px #fff6df2e; }
+@media (max-width: 639.98px) and (min-height: 640px) {
+  .pp-scenic[data-game='shut'] .pdi-table { padding-inline: 6px; }
+  .pp-scenic[data-game='shut'] .pdi-tiles button { min-height: 12dvh; font-size: 27px; }
+}
+@media (max-width: 639.98px) and (min-height: 760px) {
+  .pp-room.pp-scenic[data-game='shut'] { --high: 22dvh; }
+  .pp-scenic[data-game='shut'] .pdi-die { width: 122px; }
+  .pp-scenic[data-game='shut'] .pdi-roll { min-height: 160px; }
+  .pp-scenic[data-game='shut'] [role='status'] { font-size: 18px; }
+  .pp-scenic[data-game='shut'] .pdi-actions button { min-height: 56px; font-size: 18px; }
+}
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-scenic[data-game='shut'] #table .pdi-tiles button { min-height: 130px; font-size: 42px; }
+}
+/* Sideways, the box lies across the table with the dice under its left half and the words under its right. */
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px), (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-scenic[data-game='shut'] > #table > .pdi-table { display: grid; grid-template: auto 1fr repeat(4, auto) 1fr / minmax(0, 1fr) minmax(0, 1fr); gap: 10px 36px; text-align: left; }
+  .pp-scenic[data-game='shut'] #table .pdi-table > * { grid-column: 2; margin: 0; }
+  .pp-scenic[data-game='shut'] #table .pdi-table > .pdi-tiles { grid-area: 1 / 1 / 2 / 3; }
+  .pp-scenic[data-game='shut'] #table .pdi-table > .pdi-roll { grid-area: 2 / 1 / -1 / 2; min-height: 0; }
+  .pp-scenic[data-game='shut'] #table .pdi-title { grid-row: 3; }
+  .pp-scenic[data-game='shut'] #table .pp-strip { grid-row: 4; }
+  .pp-scenic[data-game='shut'] #table [role='status'] { grid-row: 5; }
+  .pp-scenic[data-game='shut'] #table .pdi-actions { grid-row: 6; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='shut'] { --w: 1000; --h: 430; --high: calc(var(--tall) * .27); --mark-x: 7%; --mark-y: calc(var(--fit) * 330); --mark-size: calc(var(--fit) * 220); --still: calc(var(--fit) * 156); --still-in: calc(var(--fit) * 40); }
+  .pp-room.pp-scenic[data-game='shut']:has(.pp-strip) { --h: 530; --still: 0Px; }
+  .pp-stage.pp-scenic[data-game='shut'] > #table > .pdi-table { --content: min(900px, (100cqh - 20px) * 2.3); padding-block: 26px 14px; }
+  .pp-scenic[data-game='shut'] #table .pdi-tiles { gap: 8px; padding: 14px 14px 18px; border-radius: 20px; box-shadow: inset 0 0 0 2px #5f3517, inset 0 9px 18px #000a, 0 0 0 9px #b9783f, 0 0 0 12px #6d3f1e, 0 14px 26px 6px #02201f8c; }
+  .pp-scenic[data-game='shut'] #table .pdi-tiles button { min-height: 140px; font-size: 58px; border-radius: 12px; }
+  .pp-scenic[data-game='shut'] #table .pdi-die { width: 136px; }
+  .pp-scenic[data-game='shut'] #table .pdi-title { font-size: 46px; line-height: 1; }
+  .pp-scenic[data-game='shut'] #table [role='status'] { font-size: 20px; }
+  .pp-scenic[data-game='shut'] #table .pdi-actions { margin-top: 10px; }
+  .pp-scenic[data-game='shut'] #table .pdi-table:not(:has(.pp-strip)) > .pdi-actions { width: calc(100% - 172px); }
+}
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-room.pp-scenic[data-game='shut'] { --tuck: 40Px; --mark-size: 0Px; }
+  .pp-scenic[data-game='shut'] > #table > .pdi-table { width: min(100%, 760px); height: calc(var(--room-height) - var(--bar) - 12px); max-height: 420px; min-height: 260px; margin: 0 auto; padding: 7px 10px 8px; border: 0; }
+  .pp-scenic[data-game='shut'] #table .pdi-tiles button { min-height: min(27dvh, 112px); font-size: 36px; }
+  .pp-scenic[data-game='shut'] #table .pdi-die { width: min(25dvh, 108px); }
+  .pp-scenic[data-game='shut'] #table .pdi-title { font-size: 28px; }
+  .pp-scenic[data-game='shut'] #table .pp-chair em { display: none; }
+  .pp-scenic[data-game='shut'] #table .pp-strip ~ .pdi-tiles button { min-height: min(21dvh, 90px); }
+}
+
+/* ---------- Dewdrop Words: the leaf is the board ---------- */
+.pp-scenic .wp :is(.wp-soft, .wp-primary) { background: #f1f5d8; color: #133a22; box-shadow: 0 3px #0a2c1c80; }
+.pp-scenic .wp .wp-primary { background: #ffc95c; color: #33220a; box-shadow: 0 3px #8d5b14; }
+.pp-scenic .wp button:disabled:not(.wl-cell, .wl-letter) { opacity: 1; background: var(--plate); color: #fff6dfad; box-shadow: inset 0 0 0 1px #fff6df2e; }
+.pp-scenic .wp .wp-head { background: var(--plate); box-shadow: inset 0 0 0 1px #fff6df33, 0 3px 8px #0004; }
+.pp-scenic .wp-dew .wd-grid { background: radial-gradient(ellipse at 30% 20%, #1d7048, #0b3b29); border-radius: 15% 5%; box-shadow: inset 0 0 0 3px #b4dd72, inset 0 5px 14px #0007, 0 5px 0 #0a2f1c, 0 14px 24px #04190e99; }
+.pp-scenic .wp-dew .wd-tile { box-shadow: inset 0 -4px 0 #dfc491, 0 3px 0 #062417; }
+.pp-scenic .wp-dew .wd-drop { background: radial-gradient(circle at 32% 26%, #fff 0 9%, #d9f6ff 11%, #9fdcf4); box-shadow: inset 0 -4px #5fb0d0, 0 3px #062417; }
+.pp-scenic .wp-dew .wd-tile[aria-pressed='true'] { background: #ffd073; box-shadow: inset 0 -4px #de8b43, 0 3px 0 #062417; }
+.pp-scenic .wp-dew .wd-tile.wd-tip { background: #ff9361; }
+.pp-scenic .wp-dew .wd-trail { color: #ffda8c; }
+.pp-scenic .wp-dew .wd-list span { background: #e3f0bd; color: #133a22; box-shadow: 0 2px #0a2c1c80; }
+.pp-scenic .wp-dew h2 { color: #ffda8c; }
+/* Words straight on the leaf: cream, with a dark edge where they cross its pale vein. */
+.pp-scenic .wp-dew .wd-list { color: var(--words); font-size: 17px; }
+.pp-scenic .wp-dew :is(h2, .wd-trail, .wp-note, .wd-cover p, .wd-list) { text-shadow: 0 1px 1px #0b3b1c, 0 0 5px #0b3b1c; }
+.pp-scenic .wp-dew .wd-list span { text-shadow: none; }
+/* Before the clock starts: a drop on the leaf, and the words around it. */
+.pp-scenic .wp-dew { --drop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none'%3E%3Cellipse cx='110' cy='166' rx='78' ry='22' fill='%23062b14' fill-opacity='.45'/%3E%3Cpath fill='%231b7fa6' d='M100 6Q172 84 172 122 168 178 100 182 32 178 28 122 28 84 100 6Z'/%3E%3Cpath fill='%2354b9d8' d='M100 6Q72 84 74 126 80 170 118 180 40 184 28 122 28 84 100 6Z'/%3E%3Cpath fill='%23ffd76a' d='M52 128a48 40 0 0 1 96 0Z'/%3E%3Cpath fill='%23fff0b0' d='M70 128a30 26 0 0 1 60 0Z'/%3E%3Cpath fill='%232f7d3c' d='M34 134Q60 116 92 130T166 128Q160 172 100 174 42 172 34 134Z'/%3E%3Cpath fill='%2374b84a' d='M34 134Q60 116 92 130 74 146 78 172 44 164 34 134Z'/%3E%3Cpath fill='%23d9f6ff' d='M88 34Q48 88 46 112 54 116 60 108 66 80 96 46 98 34 88 34Z'/%3E%3Ccircle cx='56' cy='134' r='7' fill='%23fff'/%3E%3C/svg%3E"); }
+.pp-scenic .wp-dew .wd-cover { min-height: 0; gap: 12px; padding: 14px 14px 18px; border: 0; border-radius: 0; background: none; color: var(--words); font-size: 17px; }
+.pp-scenic .wp-dew .wd-cover::before {
+  width: 168px; height: 168px; border-radius: 0; transform: none; box-shadow: none;
+  background: var(--drop) center / contain no-repeat;
+}
+.pp-scenic .wp-dew .wd-cover h2 { margin: 0; font-size: 42px; }
+.pp-scenic .wp-dew .wd-cover p { font-size: 18px; line-height: 1.4; }
+.pp-scenic .wp-dew .wd-cover button { min-width: 232px; min-height: 52px; font-size: 17px; }
+/* The harvest at the end, gathered in the same drop. */
+.pp-scenic .wp-dew:has(> .wd-more) { gap: 14px; }
+.pp-scenic .wp-dew:has(> .wd-more) > .wp-head { order: -1; }
+.pp-scenic .wp-dew:has(> .wd-more) h2 { margin: 0; font-size: 34px; }
+.pp-scenic .wp-dew:has(> .wd-more) .wd-list { gap: 8px 7px; max-height: 30dvh; padding: 2px 2px 5px; }
+.pp-scenic .wp-dew:has(> .wd-more) .wd-list span { font-size: 15px; padding: 7px 13px; }
+.pp-scenic .wp-dew .wd-more summary { background: var(--plate); color: var(--words); }
+.pp-scenic .wp-dew .wd-more p { padding: 12px; border-radius: 10px; background: #f4f7dc; color: #133a22; }
+@media (max-width: 639.98px) and (max-height: 640px) {
+  .pp-scenic .wp-dew .wd-cover { gap: 7px; padding: 6px 8px 8px; }
+  .pp-scenic .wp-dew .wd-cover::before { width: 92px; height: 92px; }
+  .pp-scenic .wp-dew .wd-cover h2 { font-size: 32px; }
+  .pp-scenic .wp-dew .wd-cover p { margin: 0; font-size: 16px; }
+  .pp-scenic .wp-dew .wd-cover button { min-height: 48px; }
+}
+@media (max-width: 639.98px) and (min-height: 700px) {
+  .pp-room.pp-scenic[data-game='dewdrop']:has(.wd-cover, .wd-more) { --high: 27dvh; }
+  .pp-scenic .wp-dew:has(> .wd-more)::before { content: ''; justify-self: center; width: 136px; height: 136px; margin-top: 8px; background: var(--drop) center / contain no-repeat; }
+}
+@media (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic #table .wp :is(.wp-soft, .wp-primary) { background: #f1f5d8; color: #133a22; }
+  .pp-stage.pp-scenic #table .wp .wp-primary { background: #ffc95c; color: #33220a; }
+  .pp-stage.pp-scenic #table .wp button:disabled:not(.wl-cell, .wl-letter) { background: var(--plate); color: #fff6dfad; }
+  .pp-stage.pp-scenic #table .wp-dew .wd-trail { color: #ffda8c; }
+  .pp-room.pp-scenic[data-game='dewdrop']:has(.wd-cover) { --h: 640; --high: calc(var(--tall) * .42); --still: calc(var(--fit) * 170); }
+  .pp-scenic #table .wd-cover::before { width: 230px; height: 230px; }
+  .pp-room.pp-scenic[data-game='dewdrop']:has(.wd-more:not([open])) { --h: 620; --high: calc(var(--tall) * .34); --mark-size: 0Px; }
+  .pp-scenic #table .wp-dew:has(> .wd-more)::before { content: ''; justify-self: center; width: 190px; height: 190px; background: var(--drop) center / contain no-repeat; }
+  .pp-scenic #table .wp-dew:has(> .wd-more) h2 { font-size: 52px; }
+  .pp-scenic #table .wp-dew:has(> .wd-more) .wd-list { max-height: 24cqh; }
+  .pp-scenic #table .wp-dew:has(> .wd-more) .wd-list span { font-size: 20px; padding: 8px 16px; }
+  .pp-scenic #table .wp-dew .wd-cover h2 { font-size: 58px; }
+  .pp-scenic #table .wp-dew .wd-cover p { font-size: 21px; }
+  .pp-scenic #table .wp-dew .wd-cover button { min-width: 280px; min-height: 60px; font-size: 19px; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='dewdrop']:has(.wd-grid) { --tuck: calc(var(--fit) * 100); --mark-x: 6%; --mark-y: calc(var(--fit) * 420); --mark-size: calc(var(--fit) * 190); --still: calc(var(--fit) * 150); --still-in: calc(var(--fit) * 6); }
+  .pp-stage.pp-scenic #table .wp-dew:has(.wd-grid) .wd-trail { font-size: 40px; }
+}
+/* An upright tablet: the keys share one row, so the grass still shows above the largest board that fits. */
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='dewdrop']:has(.wd-grid) { --h: 790; --tuck: calc(var(--fit) * 46); }
+  .pp-stage.pp-scenic > #table > .wp-dew:has(.wd-grid) { grid-template-columns: 3fr 2fr; gap: 6.5px 10px; }
+  .pp-scenic #table .wp-dew:has(.wd-grid) > :is(.wp-head, .wd-grid, .wd-list) { grid-column: 1 / -1; }
+  .pp-scenic #table .wp-dew:has(.wd-grid) > .wd-trail { margin: 2px 0 0; }
+  .pp-scenic #table .wp-dew:has(.wd-grid) > .wp-note { align-self: center; }
+  .pp-scenic #table .wp-dew:has(.wd-grid) > .wd-list { max-height: 62px; }
+}
+
+/* Sideways the drop lies beside its words, which leaves the height to the grass. */
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px), (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-scenic #table .wp-dew .wd-cover { grid-template: repeat(4, auto) / auto minmax(0, max-content); justify-items: start; column-gap: 36px; text-align: left; }
+  .pp-scenic #table .wp-dew .wd-cover::before { grid-area: 1 / 1 / 5 / 2; align-self: center; }
+  .pp-scenic #table .wp-dew .wd-cover > * { grid-column: 2; }
+  .pp-scenic #table .wp-dew .wd-cover p { max-width: 26ch; }
+  .pp-scenic #table .wp-dew:has(> .wd-more) { grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: 36px; text-align: left; }
+  .pp-scenic #table .wp-dew:has(> .wd-more)::before { content: ''; grid-area: 1 / 1 / 6 / 2; align-self: center; background: var(--drop) center / contain no-repeat; }
+  .pp-scenic #table .wp-dew:has(> .wd-more) > * { grid-column: 2; }
+  .pp-scenic #table .wp-dew:has(> .wd-more) .wd-list { justify-content: start; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='dewdrop']:has(.wd-cover) { --w: 1010; --h: 440; --mark-size: 0Px; }
+  .pp-stage.pp-scenic > #table > .wp-dew:has(.wd-cover) { width: min(720px, 100cqw - 24Px); }
+  .pp-scenic #table .wp-dew .wd-cover::before { width: 270px; height: 270px; }
+  .pp-scenic #table .wp-dew .wd-cover h2 { white-space: nowrap; }
+  .pp-room.pp-scenic[data-game='dewdrop']:has(.wd-more:not([open])) { --w: 1010; --h: 420; --high: calc(var(--tall) * .29); --still: calc(var(--fit) * 108); --still-in: calc(var(--fit) * 12); }
+  .pp-scenic #table .wp-dew:has(> .wd-more) .wd-list { max-height: 34cqh; }
+  .pp-stage.pp-scenic > #table > .wp-dew:has(> .wd-more) { width: min(780px, 100cqw - 24Px); }
+  .pp-scenic #table .wp-dew:has(> .wd-more)::before { width: 250px; height: 250px; }
+}
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-room.pp-scenic[data-game='dewdrop'] { --mark-size: 0Px; }
+  .pp-scenic #table .wp-dew:has(.wd-cover) { width: min(100%, 560px); }
+  .pp-scenic #table .wp-dew .wd-cover { gap: 8px 28px; padding: 6px 10px; }
+  .pp-scenic #table .wp-dew .wd-cover::before { width: 46dvh; height: 46dvh; }
+  .pp-scenic #table .wp-dew .wd-cover h2 { font-size: 36px; }
+  .pp-scenic #table .wp-dew .wd-cover p { margin: 0 0 4px; font-size: 16px; }
+  .pp-scenic #table .wp-dew .wd-cover button { min-height: 46px; }
+  .pp-scenic #table .wp-dew:has(> .wd-more) { width: min(100%, 720px); gap: 8px 26px; }
+  .pp-scenic #table .wp-dew:has(> .wd-more)::before { width: 40dvh; height: 40dvh; }
+  .pp-scenic #table .wp-dew:has(> .wd-more) .wd-list { max-height: 25dvh; gap: 6px; }
+  .pp-room.pp-scenic[data-game='dewdrop']:has(.wd-grid) { --tuck: 40Px; }
+  .pp-scenic #table .wp-dew:has(.wd-grid) { width: min(100%, 960px); grid-template-columns: min(var(--room-height) - var(--bar) - 20px, 50%) minmax(0, 1fr); align-items: center; column-gap: 18px; }
+  .pp-scenic #table .wp-dew:has(.wd-grid) > * { grid-column: 2; }
+  .pp-scenic #table .wp-dew > .wd-grid { grid-area: 1 / 1 / 10 / 2; width: 100%; }
+  .pp-scenic #table .wp-dew .wd-list { max-height: calc(var(--room-height) - var(--bar) - 274px); min-height: 28px; }
+}
+
+/* ---------- Letter Loom: the cloth stands in front of the yard ---------- */
+.pp-scenic .wp-loom .wp-head { background: var(--plate); }
+.pp-scenic .wl-grid { box-shadow: inset 0 2px #c27e4b, 0 3px #522f24, 0 12px 22px #0d020c99; }
+.pp-scenic .wl-motif { padding: 4px 3px; box-shadow: 0 3px 8px #0004; }
+.pp-scenic .wp-loom .wp-actions button { padding-inline: 4px; white-space: nowrap; }
+.pp-scenic .wp-loom .wl-dir { background: #cfe6e2; color: #17443d; }
+.pp-scenic .wp-loom .wp-actions .wl-zoom { background: #f3e2bb; color: #4a2c14; }
+.pp-scenic .wp-loom :is(.wp-note, .wl-location) { color: var(--words); }
+.pp-scenic .wp-loom .wl-last { color: var(--words); border-top-color: #fff6df66; }
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='loom']:not(:has(.wl-done)) { --tuck: calc(var(--fit) * 100); --mark-x: 6%; --mark-y: calc(var(--fit) * 420); --mark-size: calc(var(--fit) * 190); }
+}
+@media (hover: none) and (orientation: landscape) and (min-width: 640px) and (min-height: 600px), (min-aspect-ratio: 5/4) and (max-aspect-ratio: 3/2) and (min-width: 640px) and (min-height: 600px) {
+  .pp-stage.pp-scenic > #table > :is(.wp-loom:not(.wl-done), .wp-dew:has(.wd-grid)) { --face: calc(100cqh - 8px); margin-top: 0; }
+  .pp-room.pp-scenic.pp-stage[data-game='loom'] > .pp-bar { margin-bottom: 3Px; }
+}
+/* The shape of an iPad on its side: the board takes nearly the whole height, and the land shows beside its top. */
+@media (min-aspect-ratio: 5/4) and (max-aspect-ratio: 3/2) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic:is([data-game='loom']:not(:has(.wl-done)), [data-game='dewdrop']:has(.wd-grid)) { --low: calc(var(--tall) * .037); --spare: 400Px; }
+  .pp-scenic #table .wp-loom .wp-head { font-size: 15px; padding-inline: 10px; gap: 6px; letter-spacing: -.01em; white-space: nowrap; }
+}
+/* An upright tablet: score beside goals, and the keys in one row, so the yard shows above a cloth just as large. */
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='loom']:not(:has(.wl-done)) { --w: 790; --h: 930; --tuck: calc(var(--fit) * 56); }
+  .pp-stage.pp-scenic > #table > .wp-loom:not(.wl-done) { width: min(100cqw - 24Px, 100cqh - 284px); grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 10px; }
+  .pp-scenic #table .wp-loom:not(.wl-done) > :is(.wl-cloth, .wl-rail) { grid-column: 1 / -1; }
+  .pp-scenic #table .wp-loom:not(.wl-done) > .wp-head { font-size: 15.5px; padding: 8px 11px; gap: 6px; letter-spacing: -.01em; white-space: nowrap; }
+  .pp-scenic #table .wp-loom:not(.wl-done) .wl-rail { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px 11px; }
+  .pp-scenic #table .wp-loom:not(.wl-done) .wl-rail > :not(.wp-actions) { grid-column: 1 / -1; }
+}
+/* Its goals stand on the land and its squares are small already, so the land asks for less. */
+@media (orientation: portrait) and (pointer: coarse) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='loom'] { --part: .66; }
+}
+/* The finished cloth has the table to itself. */
+@media (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='loom']:has(.wl-done) { --h: 730; --tuck: calc(var(--fit) * 40); --mark-size: 0Px; }
+  .pp-stage.pp-scenic > #table > .wp-loom.wl-done { width: min(100cqw - 48Px, 100cqh - 74px); }
+  .pp-scenic #table .wl-done .wl-last { font-size: 17px; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='loom']:has(.wl-done) { --h: 650; --tuck: calc(var(--fit) * 84); --still: calc(var(--fit) * 230); --mark-x: 11%; --mark-y: calc(var(--fit) * 420); --mark-size: calc(var(--fit) * 210); }
+}
+/* Looking closer, or choosing what a blank stands for, needs the height the land was given. */
+@media (min-aspect-ratio: 5/4) and (max-aspect-ratio: 3/2) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='loom']:has(.wl-detail) { --low: 0Px; }
+}
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='loom']:has(.wl-detail, .wl-abc:not([hidden])) { --high: 0Px; }
+  .pp-room.pp-stage.pp-scenic > #table > .wp-loom:has(.wl-abc:not([hidden])) { width: min(100cqw - 24Px, 100cqh - 410px); }
+  .pp-stage.pp-scenic #table .wp-loom.wl-detail .wl-grid { max-width: calc(100cqh - 390px); }
+  .pp-scenic #table .wl-abc { grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 5px; }
+  .pp-scenic #table .wl-abc .wl-pick { padding-inline: 0; }
+}
+/* Too narrow for both on one line. */
+@media (orientation: portrait) and (min-width: 640px) and (max-width: 779.98px) and (min-height: 600px) {
+  .pp-room.pp-stage.pp-scenic > #table > .wp-loom:has(.wl-abc:not([hidden])) { width: min(100cqw - 24Px, 100cqh - 432px); }
+  .pp-stage.pp-scenic #table .wp-loom.wl-detail .wl-grid { max-width: max(100cqh - 442px, 530px); }
+  .pp-room.pp-scenic[data-game='loom']:not(:has(.wl-done)) { --w: 740; --h: 960; }
+  .pp-stage.pp-scenic > #table > .wp-loom:not(.wl-done) { width: min(100cqw - 24Px, 100cqh - 338px); }
+  .pp-scenic #table .wp-loom:not(.wl-done) > :is(.wp-head, .wl-goal) { grid-column: 1 / -1; }
+  .pp-scenic #table .wp-loom:not(.wl-done) .wp-actions button { padding-inline: 1px; font-size: 13.5px; letter-spacing: -.03em; }
+}
+
+/* Keyboard rings that show on these surfaces. */
+.pp-scenic .wp-dew .wd-tile:focus-visible { outline: 4px solid #8fe6ff; outline-offset: 1px; }
+.pp-scenic .wl-grid .wl-fixed:focus-visible { outline-color: #ffd073; }
+.pp-scenic[data-game='peaks'] #table .pdi-roll > button:focus-visible { outline-offset: 5px; border-radius: 16px; }

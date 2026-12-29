@@ -1,0 +1,204 @@
+{
+ "saves": {
+  "fresh": {
+   "kind": "rush-1",
+   "records": {},
+   "run": null
+  },
+  "midLagoon": {
+   "kind": "rush-1",
+   "records": {},
+   "run": {
+    "act": "lagoon",
+    "post": 2,
+    "time": 1500,
+    "big": 3,
+    "helped": false
+   }
+  },
+  "helped": {
+   "kind": "rush-1",
+   "records": {
+    "lagoon": {
+     "time": 0,
+     "pearls": 0,
+     "big": 3
+    }
+   },
+   "run": null
+  },
+  "twoCleared": {
+   "kind": "rush-1",
+   "records": {
+    "lagoon": {
+     "time": 3600,
+     "pearls": 40,
+     "big": 5
+    },
+    "reeds": {
+     "time": 3700,
+     "pearls": 41,
+     "big": 5
+    }
+   },
+   "run": {
+    "act": "cliffs",
+    "post": 1,
+    "time": 1500,
+    "big": 3,
+    "helped": false
+   }
+  },
+  "atWinch": {
+   "kind": "rush-1",
+   "records": {
+    "lagoon": {
+     "time": 3600,
+     "pearls": 40,
+     "big": 5
+    },
+    "reeds": {
+     "time": 3700,
+     "pearls": 41,
+     "big": 5
+    }
+   },
+   "run": {
+    "act": "cliffs",
+    "post": 3,
+    "time": 1500,
+    "big": 3,
+    "helped": false
+   }
+  },
+  "atPike": {
+   "kind": "rush-1",
+   "records": {
+    "lagoon": {
+     "time": 3600,
+     "pearls": 40,
+     "big": 5
+    },
+    "reeds": {
+     "time": 3700,
+     "pearls": 41,
+     "big": 5
+    },
+    "cliffs": {
+     "time": 3800,
+     "pearls": 42,
+     "big": 5
+    },
+    "millworks": {
+     "time": 3900,
+     "pearls": 43,
+     "big": 5
+    }
+   },
+   "run": {
+    "act": "moonfalls",
+    "post": 4,
+    "time": 1500,
+    "big": 3,
+    "helped": false
+   }
+  },
+  "threeCleared": {
+   "kind": "rush-1",
+   "records": {
+    "lagoon": {
+     "time": 3600,
+     "pearls": 40,
+     "big": 31
+    },
+    "reeds": {
+     "time": 3700,
+     "pearls": 41,
+     "big": 31
+    },
+    "cliffs": {
+     "time": 3800,
+     "pearls": 42,
+     "big": 31
+    }
+   },
+   "run": null
+  },
+  "allCleared": {
+   "kind": "rush-1",
+   "records": {
+    "lagoon": {
+     "time": 3600,
+     "pearls": 40,
+     "big": 31
+    },
+    "reeds": {
+     "time": 3700,
+     "pearls": 41,
+     "big": 31
+    },
+    "cliffs": {
+     "time": 3800,
+     "pearls": 42,
+     "big": 31
+    },
+    "millworks": {
+     "time": 3900,
+     "pearls": 43,
+     "big": 31
+    },
+    "moonfalls": {
+     "time": 4000,
+     "pearls": 44,
+     "big": 31
+    }
+   },
+   "run": null
+  }
+ },
+ "backup": {
+  "format": "pip-and-pine/1",
+  "mode": "solo",
+  "slots": {
+   "solo:rush": {
+    "state": {
+     "kind": "rush-1",
+     "records": {
+      "lagoon": {
+       "time": 3600,
+       "pearls": 40,
+       "big": 31
+      },
+      "reeds": {
+       "time": 3700,
+       "pearls": 41,
+       "big": 31
+      },
+      "cliffs": {
+       "time": 3800,
+       "pearls": 42,
+       "big": 31
+      },
+      "millworks": {
+       "time": 3900,
+       "pearls": 43,
+       "big": 31
+      },
+      "moonfalls": {
+       "time": 4000,
+       "pearls": 44,
+       "big": 31
+      }
+     },
+     "run": null
+    },
+    "past": [],
+    "at": 1798458532991,
+    "record": {
+     "best": 5,
+     "gold": true
+    }
+   }
+  }
+ }
+}

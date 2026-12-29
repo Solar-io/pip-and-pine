@@ -1,0 +1,129 @@
+/* Summit Stack's ways to play sit at the foot of the resting pass, below Start. */
+.arc[data-game='blocks'] .arc-setup:not(:empty) {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  padding: 6px;
+}
+.stack-ways {
+  display: grid;
+  gap: 6px;
+  width: min(380px, 100%);
+  padding: 8px;
+  border-radius: 16px;
+  border: 2px solid #eaba72;
+  background: #102c33f2;
+  color: #fff7df;
+}
+.stack-ways [role='group'] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.arc .stack-ways button {
+  min-height: 40px;
+  padding: 4px;
+  border: 2px solid #0a1c21;
+  border-radius: 11px;
+  background: #285750;
+  color: #fff7df;
+  touch-action: manipulation;
+}
+.arc .stack-ways button[aria-pressed='true'] {
+  background: #ffce69;
+  color: #103d33;
+}
+.stack-ways p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+  color: #ffe3a0;
+}
+.stack-folded {
+  width: auto;
+  padding: 4px;
+}
+.arc .stack-folded button { padding: 4px 14px; }
+/* A short upright phone has a small field: the choice takes the width of the screen, below Start. */
+@media (orientation: portrait) and (max-height: 740px) and (max-width: 500px) {
+  .arc.arc-live[data-game='blocks'] .arc-setup:not(:empty) {
+    position: fixed;
+    inset: auto 0 calc(var(--safe-bottom, 0px) + 52px);
+  }
+  .arc.arc-live .stack-ways button { min-height: 36px; }
+  .arc.arc-live .stack-ways p { font-size: 12px; }
+}
+/* A phone on its side has a short, narrow field: the choice stands beside it. */
+@media (orientation: landscape) and (max-height: 530px) {
+  .arc.arc-live[data-game='blocks'] .arc-setup:not(:empty) {
+    position: fixed;
+    inset: auto auto var(--safe-bottom, 0px) var(--safe-side, 0px);
+    width: min(230px, 32vw);
+  }
+  .arc.arc-live .stack-ways { padding: 6px; }
+  .arc.arc-live .stack-ways [role='group'] { gap: 3px; }
+  .arc.arc-live .stack-ways button { padding: 2px 0; font-size: 12px; letter-spacing: -0.02em; border-width: 1px; }
+  .arc.arc-live .stack-ways button { min-height: 36px; }
+  .arc.arc-live .stack-ways p { font-size: 12px; }
+}
+/* A short landscape window that keeps the page layout: the table takes exactly what the notice and
+   toolbar leave, and the pass shrinks to fit it, so the board and every button stay on the screen. */
+@media (orientation: landscape) and (max-height: 530px) {
+  body:has(.arc[data-game='blocks']:not(.arc-live)) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+  }
+  body:has(.arc[data-game='blocks']:not(.arc-live)) :is(#app, .pp-room, #table) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .pp-room .arc.arc[data-game='blocks']:not(.arc-live) {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .arc.arc[data-game='blocks']:not(.arc-live) .arc-stage {
+    align-self: stretch;
+    display: flex;
+    justify-content: center;
+    min-height: 0;
+  }
+  .arc.arc[data-game='blocks']:not(.arc-live) canvas {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+  }
+  /* The narrow pass has no room for the choice: it takes the hint's place, above Turn and Drop. */
+  .arc.arc[data-game='blocks']:not(.arc-live) .arc-setup:not(:empty) {
+    position: fixed;
+    inset: 92px 8px auto auto;
+    width: min(270px, 30vw);
+  }
+  .arc.arc:not(.arc-live) .stack-ways { padding: 6px; }
+  .arc.arc:not(.arc-live) .stack-ways [role='group'] { gap: 3px; }
+  .arc.arc:not(.arc-live) .stack-ways button { min-height: 34px; padding: 2px 0; font-size: 12px; border-width: 1px; }
+  .arc.arc:not(.arc-live) .stack-ways p { font-size: 12px; }
+  .arc.arc[data-game='blocks']:not(.arc-live):has(.arc-setup:not(:empty)) .arc-hint { visibility: hidden; }
+}
+/* A tablet paints the pass's goal at the foot of the screen: the choice stands clear above it,
+   under Start and its instructions. On its side there is room beside the pass instead. */
+@media (min-width: 600px) and (min-height: 600px) {
+  .arc.arc-touch.arc-live[data-game='blocks'] .arc-setup:not(:empty) {
+    inset: auto 0 12%;
+  }
+}
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 600px) {
+  .arc.arc-touch.arc-live[data-game='blocks'] .arc-setup:not(:empty) {
+    position: fixed;
+    inset: auto auto 40px 8px;
+    width: min(300px, 30vw);
+  }
+}

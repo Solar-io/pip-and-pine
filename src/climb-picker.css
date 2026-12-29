@@ -1,0 +1,167 @@
+/* Timber Climb's peak cards stand over the top of the resting field, above Start. */
+.arc[data-game='climb'] .arc-setup:not(:empty) {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  padding: 6px 8px;
+}
+.climb-peaks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  flex: none;
+  width: min(500px, calc(100vw - 16px));
+  padding: 10px;
+  border-radius: 18px;
+  border: 2px solid #eaba72;
+  background: #102c33f2;
+  color: #fff7df;
+}
+.climb-peaks p {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: center;
+  color: #ffe3a0;
+}
+.climb-peaks p strong {
+  font-size: 18px;
+  color: #fff7df;
+}
+.climb-peaks button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 60px;
+  padding: 0;
+  border: 2px solid #0a1c21;
+  border-radius: 12px;
+  color: #fffbef;
+  line-height: 1;
+  touch-action: manipulation;
+  transition: transform 0.12s ease-out;
+}
+.climb-peaks button:not(:disabled):active { transform: scale(0.96); }
+.arc .climb-peaks canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.climb-peaks button strong {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: #0d252be0;
+  font-size: 16px;
+}
+.climb-peaks small {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 4px 2px 5px;
+  background: #0d252be0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.climb-peaks svg {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  border-radius: 8px;
+  background: #0d252be0;
+  fill: #ffcf63;
+}
+/* The one you are about to climb wears the frame and the gold plate. */
+.climb-peaks button[aria-pressed='true'] {
+  border-color: #ffcf63;
+  box-shadow: 0 0 0 2px #ffcf63;
+}
+.climb-peaks button[aria-pressed='true'] :is(strong, small) {
+  background: #ffcf63;
+  color: #14372e;
+}
+.climb-peaks button:focus-visible {
+  outline: 3px solid #fff7df;
+  outline-offset: 3px;
+}
+.climb-peaks button:disabled { opacity: 1; }
+.climb-peaks button:disabled canvas { filter: grayscale(0.85) brightness(0.42); }
+.climb-peaks button:disabled :is(strong, small) { background: none; color: #a9bfbd; }
+.climb-peaks svg.lock { background: none; fill: #a9bfbd; }
+/* Start keeps the lower part of the field, clear of the cards, under one even shade. */
+.arc[data-game='climb'] .arc-stage:has(.arc-setup:not(:empty)) .arc-cover {
+  top: auto;
+  height: 42%;
+  background: none;
+}
+.arc-live[data-game='climb'] .arc-stage:has(.arc-setup:not(:empty))::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--veil);
+  pointer-events: none;
+}
+.arc[data-game='climb'] .arc-stage:has(.arc-setup:not(:empty)) .arc-cover { z-index: 2; }
+/* After the end the last picture is lit from edge to edge. */
+.arc-live.arc-over[data-game='climb'] { --veil: transparent; }
+@media (min-width: 700px) and (min-height: 700px) {
+  .arc[data-game='climb'] .arc-setup:not(:empty) { top: 6%; }
+  .arc[data-game='climb'] .arc-stage:has(.arc-setup:not(:empty)) .arc-cover { height: 36%; }
+  .climb-peaks { gap: 10px; padding: 14px; }
+  .climb-peaks button { min-height: 78px; }
+  .climb-peaks p { font-size: 16px; }
+  .climb-peaks p strong { font-size: 22px; }
+  .climb-peaks small { font-size: 15px; }
+}
+@media (min-width: 900px) and (min-height: 1100px) {
+  .climb-peaks { width: 620px; }
+  .climb-peaks button { min-height: 98px; }
+}
+/* A short upright phone: two rows of five. */
+@media (orientation: portrait) and (max-height: 740px) {
+  .climb-peaks { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 8px; }
+  .climb-peaks button { min-height: 54px; }
+  .climb-peaks small { font-size: 12px; }
+  .climb-peaks svg { display: none; }
+}
+/* A phone on its side: the whole climb in one row, as wide as the screen. */
+@media (orientation: landscape) and (max-height: 530px) {
+  .climb-peaks {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 7px;
+    width: calc(100vw - 2 * max(var(--safe-side, 0px), 10px));
+    max-width: 860px;
+    padding: 7px 9px 9px;
+  }
+  .climb-peaks p { display: flex; justify-content: center; align-items: baseline; gap: 10px; }
+  .climb-peaks p strong { font-size: 16px; }
+  .climb-peaks button { min-height: 66px; }
+  .climb-peaks small { font-size: 12px; }
+  .arc.arc-live[data-game='climb']:has(.arc-setup:not(:empty)) :is(.arc-hud strong, .arc-hint) {
+    visibility: hidden;
+  }
+  /* The field is a narrow column here, and clips what hangs over it. */
+  .arc.arc-live[data-game='climb'] .arc-setup:not(:empty) {
+    position: fixed;
+    top: var(--safe-top, 0px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .climb-peaks button { transition: none; }
+}

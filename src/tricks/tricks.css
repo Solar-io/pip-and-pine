@@ -1,0 +1,266 @@
+/* Spades and Hearts. Everything is measured from the table itself (cqw, cqh), so a phone,
+   a phone on its side and a desktop share one layout. */
+.tb-spades { --shade: #1f4461a8; }
+.tb-hearts { --shade: #6b2239a3; }
+:is(.tk-board, .tb-public) .pc-red { color: #bf2f24; }
+:is(.tk-board, .tb-public) .pc-black { color: #10292f; }
+:is(.tk-board, .tb-public) .pc-card { --radius: clamp(5px, 8cqi, 11px); border-radius: var(--radius); }
+.tk-grid {
+  --hand: min(20.4cqw, 13.6cqh); --play: clamp(52px, (100cqh - 402px) * .36, min(23cqw, 104px)); --rows: 2;
+  display: grid; height: 100%; gap: 6px; padding: 0 8px 10px;
+  grid-template: 'score' auto 'felt' minmax(0, 1fr) 'dock' auto 'hand' auto / minmax(0, 1fr);
+}
+.tk-felt { grid-area: felt; position: relative; min-height: 0; }
+
+/* ---------- the two teams ---------- */
+.tk-score { grid-area: score; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; z-index: 1; }
+.tk-team { background: var(--plate); border: 1px solid #fff6df38; border-radius: 13px; padding: 5px 10px 7px; min-width: 0; }
+.tk-ours { --side: var(--gold); }
+.tk-theirs { --side: #8fc4e8; }
+.tk-team-top, .tk-team-line { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; white-space: nowrap; }
+.tk-team-top strong { font: 700 14px/1.2 var(--sans); overflow: hidden; text-overflow: ellipsis; }
+.tk-team-top b { font: 750 21px/1.05 var(--sans); color: var(--side); font-variant-numeric: tabular-nums; }
+.tk-team-line { font-size: 12.5px; color: #d5e0e4; font-variant-numeric: tabular-nums; }
+.tk-track { display: flex; gap: 2px; height: 5px; margin-top: 4px; }
+.tk-track i { flex: 1; border-radius: 3px; background: #ffffff33; }
+.tk-track .tk-got { background: var(--side); }
+.tk-track .tk-over { background: #ff8a5e; }
+
+/* ---------- three chairs across from you ---------- */
+.tk-felt .tb-at-1 { left: -4px; top: 50%; translate: 0 -50%; }
+.tk-felt .tb-at-3 { right: -4px; top: 50%; translate: 0 -50%; }
+.tk-felt .tb-at-2 { left: 50%; top: 2px; translate: -50% 0; }
+.tk-felt .tb-at-2 .tb-words { grid-auto-flow: column; align-items: center; column-gap: 8px; }
+.tk-felt .tb-at-2 .tb-words .tb-tag { order: 3; }
+.tk-foe { --ring: #8fc4e8; }
+.tk-dock { grid-area: dock; display: flex; align-items: center; gap: 12px; min-height: 50px; z-index: 2; padding-left: 8px; }
+.tk-dock .tb-seat { position: relative; --medal: 40px; flex: none; }
+.tk-dock .tb-prompt { flex: 1; text-align: right; text-shadow: 0 1px 4px #0009; }
+
+/* ---------- the trick ---------- */
+.tk-trick, .tk-target { position: absolute; left: 50%; top: calc(50% + 25px); width: var(--play); translate: -50% -50%; aspect-ratio: 5 / 7; }
+.tk-played { position: absolute; inset: 0; }
+.tk-played > .pc-card { rotate: var(--turn); }
+/* Stacked so that every corner index stays in sight, whatever the order of play. */
+.tk-from-0 { translate: 0 52%; z-index: 4; }
+.tk-from-1 { translate: -76% 0; z-index: 2; }
+.tk-from-2 { translate: 0 -52%; z-index: 1; }
+.tk-from-3 { translate: 76% 0; z-index: 3; }
+.tk-target { translate: -50% 2%; border: 2px dashed #fff6df66; border-radius: 9px; }
+.tk-cannot > .pc-card::after, .tk-trick[data-done] .tk-played:not(.tk-best) > .pc-card::after { background: var(--shade); }
+.tk-best > .pc-card { box-shadow: 0 0 0 3px var(--gold), 0 0 24px 5px #ffc95c8c, 0 6px 12px #0007; }
+.tk-gone { pointer-events: none; }
+.tk-played .pc-face svg, .tk-slot .pc-face svg { width: 52%; }
+
+/* ---------- your hand ---------- */
+.tk-hand { grid-area: hand; position: relative; height: calc(var(--hand) * 1.4 + var(--hand) * .78 * (var(--rows) - 1) + 12px); touch-action: none; z-index: 3; }
+.tk-card {
+  --d: calc(var(--ri) - (var(--rn) - 1) / 2);
+  --pitch: min(var(--hand) * .8, (100cqw - 16px - var(--hand)) / max(1, var(--rn) - 1));
+  position: absolute; width: var(--hand); aspect-ratio: 5 / 7; padding: 0; border: 0; background: none; touch-action: none; cursor: pointer;
+  left: calc(50% + var(--d) * var(--pitch) - var(--hand) / 2); top: calc(12px + var(--row) * var(--hand) * .78);
+  transition: transform .14s ease-out; -webkit-tap-highlight-color: transparent;
+}
+.tk-hand[data-rows='1'] { --hand: min(24.6cqw, 17cqh); height: calc(min(20.4cqw, 13.6cqh) * 2.18 + 12px); }
+.tk-hand[data-rows='1'] .tk-card { top: auto; bottom: 0; }
+.tk-card .pc-index { font-size: 31cqi; left: 6%; top: 5%; }
+.tk-card .pc-suit { font-size: 31cqi; }
+.tk-card .pc-index:last-child { display: none; }
+.tk-card .pc-face svg { width: 56%; left: 62%; top: 60%; }
+.tk-card > .pc-card { transition: filter .15s; box-shadow: -1px 0 0 #0003, 0 2px 1px #0005, 0 5px 10px #0005; }
+.tk-can { transform: translateY(-9px); }
+.tk-card.tk-raised { transform: translateY(-24px); }
+.tk-card:active:not(.tk-cannot) { transform: translateY(-16px); }
+.tk-raised > .pc-card { box-shadow: 0 0 0 2.5px var(--gold), 0 10px 18px #0007; }
+.tk-carried { z-index: 9; transition: none; }
+.tk-carried > .pc-card { box-shadow: 0 0 0 2.5px var(--gold), 0 18px 26px #0009; filter: none; }
+.tk-marked { transform: translateY(-14px); }
+.tk-marked > .pc-card { box-shadow: 0 0 0 3px #ff7a45, 0 8px 14px #0007; }
+.tk-marked > .pc-card::after { background: #ff7a4526; }
+.tk-fresh > .pc-card { box-shadow: 0 0 0 3px var(--gold), 0 5px 12px #0007; background: linear-gradient(160deg, #ffe6a3, #fff9e9 55%); }
+.tk-board .tk-card:focus-visible { z-index: 4; outline-offset: 0; border-radius: 9px; transform: translateY(-20px); }
+.tk-shake { animation: tk-shake .3s; }
+@keyframes tk-shake { 25% { translate: -5px 0; } 60% { translate: 4px 0; } }
+
+/* ---------- bidding ---------- */
+.tk-bid { position: absolute; z-index: 4; inset: auto 0 0; margin: auto; width: min(100%, 430px); padding: 13px 13px 12px; display: grid; gap: 10px; }
+.tk-board[data-phase='bid'] .tk-felt :is(.tb-at-1, .tb-at-3) { top: calc((100% - 210px) / 2 + 26px); }
+.tk-bids { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.tk-pick { min-height: 44px; padding: 0; border: 1.5px solid #1c2f3338; border-radius: 11px; background: #fff; color: var(--ink); font: 750 18px/1 var(--sans); touch-action: manipulation; }
+.tk-pick[data-bid='0'] { font-size: 16px; }
+.tk-pick[aria-checked='true'] { background: #16536b; border-color: #16536b; color: #fff; }
+.tb-paper .tk-pick:focus-visible { outline: 3px solid #2379cd; box-shadow: none; }
+.tk-bid-foot { display: flex; align-items: center; gap: 12px; }
+.tk-bid-foot p { flex: 1; min-height: 2.8em; display: grid; align-content: center; font-size: 14px; line-height: 1.35; }
+.tk-bid-foot .tb-button { min-width: 104px; }
+
+/* ---------- passing ---------- */
+.tk-pass { position: absolute; left: 50%; top: calc(50% + 28px); translate: -50% -50%; display: grid; justify-items: center; gap: 14px; z-index: 3; }
+.tk-slots { display: flex; gap: 8px; }
+.tk-slot { width: var(--play); aspect-ratio: 5 / 7; border: 2px dashed #fff6df80; border-radius: 9px; background: #0002; padding: 0; }
+.tk-filled { border: 0; background: none; touch-action: manipulation; }
+.tk-pass .tb-button { white-space: nowrap; }
+.tk-board[data-phase='pass'] .tk-felt :is(.tb-at-1, .tb-at-3) { top: 22%; }
+.tk-hurt { display: inline-flex; align-items: center; gap: 4px; background: #fff0e6; color: #a51f22; border-radius: 11px; font: 800 14px/1 var(--sans); padding: 4px 8px; box-shadow: 0 2px 5px #0005; }
+.tk-heart { width: 13px; height: 13px; }
+.tk-hurt b { color: #132f32; }
+.tk-heart + b { border-left: 1px solid #0003; padding-left: 5px; }
+
+/* ---------- the end of a hand ---------- */
+.tk-ended :is(.tk-hand, .tk-dock) { visibility: hidden; }
+.tk-summary { grid-area: 1 / 1 / -1 / -1; place-self: center; z-index: 5; width: min(100%, 440px); max-height: 100%; overflow: auto; overscroll-behavior: contain; padding: 18px; display: grid; gap: 12px; text-align: center; }
+.tk-sheet { border-collapse: collapse; width: 100%; font: 600 16px/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+.tk-sheet :is(th, td) { padding: 7px 6px; border-top: 1px solid #1c2f331f; text-align: right; }
+.tk-sheet tr:first-child > * { border: 0; font-size: 14px; font-weight: 700; }
+.tk-sheet th[scope='row'] { text-align: left; font-weight: 550; color: #46585a; }
+.tk-sheet .tk-ours { color: #8b5300; }
+.tk-total > * { font-size: 21px; font-weight: 750; }
+.tk-total th[scope='row'] { font-size: 16px; }
+.tk-ranks { list-style: none; margin: 0; padding: 0; display: grid; }
+.tk-ranks li { display: grid; grid-template-columns: 34px minmax(66px, auto) 1fr 44px 46px; align-items: center; gap: 9px; padding: 7px 4px; border-top: 1px solid #1c2f331f; font-variant-numeric: tabular-nums; text-align: right; }
+.tk-ranks li:first-child { border: 0; }
+.tk-ranks .tb-medal { --medal: 34px; box-shadow: none; }
+.tk-ranks strong { text-align: left; font-size: 16px; }
+.tk-ranks b { font-size: 20px; }
+.tk-gain { color: #a51f22; font-weight: 700; }
+.tk-bar { height: 8px; border-radius: 5px; background: #1c2f3318; overflow: hidden; }
+.tk-bar::before { content: ''; display: block; height: 100%; border-radius: 5px; width: calc(var(--full) * 100%); background: #c8503f; }
+.tk-me { background: #ffeec2; border-radius: 10px; }
+.tk-foot { font-size: 14px !important; }
+
+@media (prefers-reduced-motion: reduce) { .tk-ended .tk-felt > * { visibility: hidden; } }
+
+@container table (min-height: 660px) { .tk-summary { translate: 0 5cqh; } }
+
+/* ---------- shooting the moon ---------- */
+.tb-scene[data-moon] .tb-land > svg { filter: hue-rotate(205deg) brightness(.42) saturate(.75); }
+.tb-scene[data-moon] { --cloth: #2a1b45; --cloth-lit: #54407c; }
+.tk-moonrise {
+  position: absolute; left: 50%; top: calc(var(--horizon) - 132px); width: 190px; aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(circle at 34% 40%, #f0cd83 0 9%, transparent 9.6%), radial-gradient(circle at 62% 58%, #f0cd83 0 12%, transparent 12.6%), radial-gradient(circle at 58% 26%, #f0cd83 0 6%, transparent 6.6%), #ffefc4;
+  box-shadow: 0 0 0 16px #ffefc426, 0 0 70px 26px #ffefc45c;
+}
+
+/* ---------- the handoff screen ---------- */
+.tk-shown { display: flex; gap: 8px; justify-content: center; }
+.tk-shown > span { width: min(19vw, 74px); display: grid; gap: 5px; justify-items: center; }
+.tk-shown small { font: 700 13px/1 var(--sans); color: var(--cream); }
+.pp-flood .tb-public.tb-board { height: auto; background: none; box-shadow: none; overflow: visible; }
+
+/* ---------- wider than tall ---------- */
+@container table (min-aspect-ratio: 11/10) {
+  .tk-grid {
+    --hand: min(9.3cqw, 24cqh); --play: min(8.4cqw, 20cqh, 116px); --rows: 1; --side: clamp(168px, 23cqw, 268px);
+    grid-template: 'score felt dock' minmax(0, 1fr) 'hand hand hand' auto / var(--side) minmax(0, 1fr) var(--side); gap: 4px 0; padding: 0 10px 8px;
+  }
+  .tk-score { align-self: start; grid-template-columns: 1fr; padding-top: 4px; }
+  .tk-dock { flex-direction: column-reverse; align-items: flex-end; justify-content: flex-start; align-self: end; padding: 0 0 12px; }
+  .tk-dock .tb-prompt { flex: none; }
+  .tk-hand, .tk-hand[data-rows='1'] { --hand: min(9.3cqw, 24cqh); height: calc(var(--hand) * 1.4 + 20px); }
+  .tk-card, .tk-hand[data-rows='1'] .tk-card {
+    --d: calc(var(--i) - (var(--n) - 1) / 2); --pitch: min(var(--hand) * .78, (100cqw - 44px - var(--hand)) / max(1, var(--n) - 1));
+    top: auto; bottom: 0; rotate: calc(var(--d) * .9deg); transform-origin: 50% 160%; margin-bottom: calc(var(--d) * var(--d) * -.36px + 13px);
+  }
+  .tk-trick, .tk-target { top: 50%; }
+  .tk-felt .tb-at-1 { left: 0; }
+  .tk-felt .tb-at-3 { right: 0; }
+  /* Beside its own card, over the free corner on the right. */
+  .tk-felt .tb-at-2 { left: calc(50% + var(--play) * .6 + 12px); top: 4px; translate: none; --medal: 38px; }
+  .tk-felt :is(.tb-at-1, .tb-at-3) { top: 58%; }
+  .tk-slot { width: calc(var(--play) * .84); }
+  .tk-bid { width: 100%; max-width: 480px; padding: 9px 11px; gap: 7px; inset: auto 0 4px; }
+  .tk-bid h2 { font-size: 21px; }
+  .tk-pick { min-height: 40px; }
+  .tk-board[data-phase='bid'] .tk-felt .tb-seat { display: none; }
+  .tk-summary { translate: none; padding: 10px 16px 13px; gap: 5px; }
+  .tk-summary h2 { font-size: 23px; }
+  .tk-summary .tk-foot { display: none; }
+  .tk-sheet { font-size: 15px; }
+  .tk-sheet :is(th, td) { padding-block: 3.5px; }
+  .tk-ranks li { padding-block: 3px; }
+  .tk-pass { top: 52%; gap: 8px; }
+  .tk-board[data-phase='pass'] .tk-felt :is(.tb-at-1, .tb-at-3) { top: 50%; }
+}
+@container table (min-aspect-ratio: 11/10) and (max-width: 780px) {
+  .tk-grid { --side: clamp(148px, 22cqw, 168px); }
+  .tk-team { padding-inline: 8px; }
+  .tk-team-top b { font-size: 19px; }
+  .tk-felt :is(.tb-at-1, .tb-at-3) { --medal: 38px; width: 62px; }
+  .tk-felt :is(.tb-at-1, .tb-at-3) .tb-words { padding-inline: 6px; }
+  .tk-dock .tb-prompt { font-size: 14px; }
+}
+/* Side on, the partner moves along to leave the three slots clear. */
+@container table (min-aspect-ratio: 11/10) and (max-height: 479px) {
+  .tk-board[data-phase='pass'] .tk-felt .tb-at-2 { left: calc(100% + 6px); }
+}
+@container table (min-aspect-ratio: 11/10) and (max-width: 780px) and (max-height: 479px) {
+  .tk-grid:has(.tk-bid) .tk-dock { visibility: hidden; }
+  .tk-board[data-phase='pass'] .tk-felt .tb-at-2 { left: 100%; --medal: 32px; gap: 3px; }
+  .tk-board[data-phase='pass'] .tk-felt .tb-at-2 .tb-words { padding-inline: 6px; column-gap: 5px; }
+  .tk-bid { inset: auto auto 4px 6px; margin: 0; width: calc(100% + var(--side)); max-width: none; }
+  .tk-bid h2 { position: absolute; clip-path: inset(50%); }
+}
+@container table (min-aspect-ratio: 11/10) and (max-width: 620px) {
+  .tk-board[data-phase='pass'] .tk-felt :is(.tb-at-1, .tb-at-3) { top: 34%; }
+  .tk-pass { top: 55%; }
+  .tk-pass .tb-button { padding: 8px 14px; }
+}
+/* A short phone, or any phone while the browser shows its bars. */
+@container table (max-aspect-ratio: 11/10) and (max-height: 640px) {
+  .tk-bid h2 { position: absolute; clip-path: inset(50%); }
+  .tk-grid:has(.tk-bid) .tk-felt :is(.tb-at-1, .tb-at-3) { display: none; }
+}
+@container table (max-width: 365px) and (max-height: 640px) {
+  .tk-grid:has(.tk-bid) .tk-felt .tb-seat { display: none; }
+  .tk-bid { padding: 10px; gap: 8px; }
+  .tk-bid-foot p { font-size: 13px; }
+  .tk-bid-foot .tb-button { min-width: 88px; }
+}
+@container table (max-aspect-ratio: 11/10) and (max-width: 345px) {
+  .tk-felt .tb-seat { --medal: 36px; }
+  .tk-board[data-phase='play'] .tk-felt :is(.tb-at-1, .tb-at-3) { top: calc(50% + 18px); }
+}
+@container table (min-aspect-ratio: 11/10) and (min-height: 480px) {
+  .tk-felt .tb-at-2 { left: 50%; top: 14px; translate: -50% 0; }
+  .tk-felt :is(.tb-at-1, .tb-at-3) { top: 50%; }
+  .tk-slot { width: var(--play); }
+  .tk-trick, .tk-target { top: calc(50% + 26px); }
+  .tb-board .tb-seat { --medal: 60px; }
+  .tk-felt .tb-seat .tb-words strong { font-size: 17px; }
+  .tk-felt .tb-seat .tb-info { font-size: 15px; }
+  .tk-team { padding: 10px 14px 12px; }
+  .tk-team-top strong { font-size: 16px; }
+  .tk-team-top b { font-size: 28px; }
+  .tk-team-line { font-size: 14px; }
+  .tb-prompt { font-size: 19px; }
+  .tk-bid { padding: 18px; gap: 14px; max-width: 520px; }
+  .tk-bid h2 { font-size: 28px; }
+  .tk-pick { min-height: 50px; font-size: 20px; }
+  .tk-board[data-phase='bid'] .tk-felt .tb-seat { display: flex; }
+  .tk-board[data-phase='bid'] .tk-felt :is(.tb-at-1, .tb-at-3) { top: 26%; }
+  .tk-summary { width: 500px; padding: 26px; gap: 16px; }
+  .tk-summary h2 { font-size: 30px; }
+  .tk-summary .tk-foot { display: block; }
+  .tk-sheet { font-size: 17px; }
+  .tk-sheet :is(th, td) { padding-block: 8px; }
+  .tk-ranks li { padding-block: 8px; }
+}
+
+@media (hover: hover) {
+  .tk-can:hover { transform: translateY(-20px); }
+  .tk-pick:hover:not([aria-checked='true']) { background: #e6f0ef; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tk-ended .tk-felt > * { animation: tk-away .3s 1.5s forwards; }
+  .tk-deal .tk-card { animation: tk-deal .34s calc(var(--i) * 32ms) cubic-bezier(.2, .8, .3, 1) backwards; }
+  .tk-ended .tk-summary { animation: tk-late .34s 1.5s cubic-bezier(.2, .9, .3, 1) backwards; }
+  .tk-best > .pc-card { animation: tk-glow .5s .25s backwards; }
+  .tk-moonrise { animation: tk-rise 2.2s cubic-bezier(.2, .7, .3, 1) backwards; }
+  .tb-scene[data-moon] .tb-land > svg { animation: tk-dusk 2s backwards; }
+}
+@keyframes tk-deal { from { opacity: 0; transform: translate(0, 90px) rotate(8deg); } }
+@keyframes tk-away { to { opacity: 0; } }
+@keyframes tk-late { from { opacity: 0; transform: scale(.93); } }
+@keyframes tk-glow { from { box-shadow: 0 0 0 0 #ffc95c00, 0 0 0 0 #ffc95c00, 0 5px 9px #0006; } }
+@keyframes tk-rise { from { top: calc(var(--horizon) + 40px); opacity: .4; } }
+@keyframes tk-dusk { from { filter: none; } }

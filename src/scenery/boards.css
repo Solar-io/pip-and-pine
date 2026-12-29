@@ -1,0 +1,158 @@
+/* Fitting the board games to their places. One block per game: see SCENERY.md. */
+
+/* ---------- all of them ---------- */
+/* These drawings are cut for a low horizon, so nothing of them is slid behind the rail. */
+.pp-room.pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='kalah'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris'], [data-game='backgammon'], [data-game='fleet']) { --sink: 0Px; }
+/* Safari measures a full-height field against the board and its padding, and stretches the squares: see stage.css. */
+.pp-scenic:is([data-game='checkers'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris']) #table .st-field { height: auto; aspect-ratio: 1; }
+/* An upright phone has height to spare: most of it goes to the land, a little under the board. */
+@media (orientation: portrait) and (max-width: 639.98px) {
+  .pp-room.pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='kalah'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris'], [data-game='backgammon'], [data-game='fleet']) { --high: 32dvh; }
+  .pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='kalah'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris'], [data-game='backgammon'], [data-game='fleet']) > #table { flex-grow: 220; }
+}
+/* A finished game gives up the height of the result, so the last move is still in sight. */
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-room.pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='kalah'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris'], [data-game='backgammon'], [data-game='fleet']):has(> #outcome > .pp-result) { --room-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 52Px); }
+}
+@media (orientation: landscape) and (min-height: 480px) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-room.pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='kalah'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris'], [data-game='backgammon'], [data-game='fleet']):has(> #outcome > .pp-result) { --room-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 70Px); }
+}
+/* Upright, the board takes the height the words leave it. Two people have no level to pick, so it takes that row too. */
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris']):not(:has(.pp-board-level)) { --h: 788; }
+  .pp-stage.pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris']) > #table > :is(.st-game, .pp-board) { width: min(var(--face), 100cqw - 24Px, 100cqh - 146px); }
+  .pp-stage.pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris']):not(:has(.pp-board-level)) > #table > :is(.st-game, .pp-board) { width: min(var(--face), 100cqw - 24Px, 100cqh - 94px); }
+}
+/* In the hand the land keeps its share (scenery.css), so each board is drawn at just the height it needs. */
+@media (orientation: portrait) and (pointer: coarse) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic:is([data-game='checkers'], [data-game='reversi'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris']):has(.pp-board-level) { --h: 822; }
+  .pp-room.pp-scenic[data-game='chess'] { --h: 828; }
+  .pp-room.pp-scenic[data-game='fleet'] { --part: .75; }
+  .pp-room.pp-scenic[data-game='four']:has(.pp-board-level) { --h: 772; }
+  .pp-stage.pp-scenic[data-game='four'] > #table > .pp-board { width: min(var(--face), 100cqw - 24Px, (100cqh - 146px) * 1.1); }
+}
+/* Beside the board, under its words, lies something from the place (`lying` in boards.ts).
+   `--grain` is a design pixel as the game draws it, `--reach` how far the words stand from the middle. */
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris'], [data-game='backgammon']):has(> #table > :not(.pp-pass)) {
+    --reach: 354; --mark-size: 0Px; --grain: min((var(--tall) - var(--band)) / var(--h), var(--frame) / var(--w));
+    --span: calc(var(--grain) * 262) calc(var(--grain) * 180);
+    --lies: min(var(--frame) * .66 + var(--grain) * (var(--reach) - 131), var(--frame) * 1.16 - var(--grain) * 262 - 10Px) calc(var(--tall) - var(--band) - var(--tuck) - var(--grain) * 188);
+  }
+}
+/* A phone turned over has width to spare, so a player's piece stands beside the name. */
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris'], [data-game='backgammon']) #table .st-player { flex-direction: row !important; text-align: left !important; gap: 10px; padding: 7px 12px; border-radius: 13px; }
+  .pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris'], [data-game='backgammon']) #table .st-status .st-player .st-piece { flex: 0 0 26px; width: 26px; height: 26px; }
+  .pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris'], [data-game='backgammon']) #table .st-status { font-size: 15px; }
+  .pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris'], [data-game='backgammon']) #table .st-label { font-size: 13px; }
+  .pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris'], [data-game='backgammon']) #table .st-prompt { font-size: 20px; }
+  .pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris'], [data-game='backgammon']) #table .st-goal { font-size: 14px; }
+  .pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris'], [data-game='backgammon']) #table .pp-side { justify-content: flex-start; padding-inline: 12px; }
+  .pp-scenic:is([data-game='checkers'], [data-game='four'], [data-game='reversi'], [data-game='dots'], [data-game='tictactoe'], [data-game='gomoku'], [data-game='morris'], [data-game='backgammon']) #table .pp-tally { margin-left: auto; }
+}
+
+/* ---------- Mancala ---------- */
+/* Upright, the pits take the height a phone has to spare. */
+@media (orientation: portrait) and (max-width: 639.98px) and (min-height: 600px) {
+  .pp-scenic[data-game='kalah'] #table .pp-surface { aspect-ratio: 1; }
+}
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-scenic[data-game='kalah'] > #table > .pp-kalah { width: min(100cqw, 660px, 100cqh - 122px); }
+}
+/* Sideways the board runs the width of the cloth. */
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='kalah']:has(> #table > *) { --w: 1040; --h: 545; }
+  .pp-scenic[data-game='kalah'] > #table > .pp-kalah { width: min(100cqw - 48Px, (100cqh - 116px) * 2.25); }
+}
+/* On a phone turned over the prompt stands between the two scores. */
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-scenic[data-game='kalah'] > #table > .pp-kalah { position: relative; max-width: none; padding: 0; }
+  .pp-scenic[data-game='kalah'] #table .pp-status { max-width: none; min-height: 38px; column-gap: clamp(190px, 30vw, 300px); }
+  .pp-scenic[data-game='kalah'] #table .pp-message { position: absolute; top: 0; left: 50%; translate: -50% 0; width: clamp(180px, 29vw, 290px); min-height: 38px; margin: 0; display: grid; align-content: center; line-height: 1.15; text-wrap: balance; }
+  .pp-scenic[data-game='kalah'] #table .pp-surface { --trough: calc(var(--room-height) - var(--bar) - 64px); aspect-ratio: auto; height: var(--trough); margin-top: 8px; grid-template-columns: 1.14fr repeat(6, 1fr) 1.14fr; grid-template-rows: repeat(2, 1fr); gap: 8% 1.6%; padding: 3.2% 2.5%; border-radius: 6% / 18%; }
+  .pp-scenic[data-game='kalah'] #table .pp-surface::before { inset: 4% 16% auto; color: #49270f; text-shadow: 0 1px #ffe2ad96; }
+  .pp-scenic[data-game='kalah'] #table .pp-surface::after { inset: auto 16% 3%; color: #49270f; text-shadow: 0 1px #ffe2ad96; }
+  .pp-scenic[data-game='kalah'] #table .pp-pit:not(.pp-bank) { width: min(100%, (var(--trough) * .92 - 6.4vw) / 2); justify-self: center; }
+  .pp-scenic[data-game='kalah'] #table .pp-bank { grid-row: 1 / 3; border-radius: 50% / 25%; }
+  .pp-scenic[data-game='kalah'] #table .pp-left { grid-column: 1; }
+  .pp-scenic[data-game='kalah'] #table .pp-right { grid-column: 8; }
+  .pp-scenic[data-game='kalah'] #table .pp-bank .pp-pile { inset: 0; }
+  .pp-scenic[data-game='kalah'] #table .pp-bank .pp-stone { width: 27%; }
+}
+
+/* ---------- Backgammon ---------- */
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='backgammon'] { --h: 868; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='backgammon']:has(> #table > :not(.pp-pass)) { --reach: 448; }
+}
+/* Turned over, the points spread out, as they do on a wide screen. */
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-room.pp-scenic[data-game='backgammon'] { --shape: 1.2; }
+  .pp-room.pp-scenic[data-game='backgammon']:has(> #outcome > .pp-result) { --shape: 1.16; }
+  .pp-scenic[data-game='backgammon'] #table .cl-points { aspect-ratio: 1.42; }
+  .pp-scenic[data-game='backgammon'] #table .cl-north .cl-man + .cl-man { margin-top: -1.18cqw; }
+  .pp-scenic[data-game='backgammon'] #table .cl-south .cl-man + .cl-man { margin-bottom: -1.18cqw; }
+}
+
+/* ---------- Fleet Hunt: the enemy chart first, as large as the screen lets it be ---------- */
+@media (max-width: 639.98px) {
+  .pp-scenic[data-game='fleet'] > #table > .pf-chart:not(.pf-setup) { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); row-gap: 6px; padding-block: 6px 4px; }
+  .pp-scenic[data-game='fleet'] > #table > .pf-setup { padding-block: 8px; }
+}
+@media (orientation: portrait) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='fleet']:has(> #table > *) { --w: 760; --h: 930; }
+  .pp-stage.pp-scenic[data-game='fleet'] > #table > .pf-chart:not(.pf-setup) {
+    --content: min(100cqw - 48px, (100cqh - max(206px, 192Px)) / 1.42);
+    grid-template: 'status status' auto 'target target' auto 'home roster' auto / minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px 24px;
+  }
+  .pp-stage.pp-scenic[data-game='fleet'] > #table > .pf-setup { --content: min(100cqw - 48px, 100cqh - max(318px, 330Px)); }
+  .pp-scenic[data-game='fleet'] #table .pf-headline { font-size: 30px; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='fleet']:has(> #table > :not(.pp-pass)) { --w: 1090; --h: 740; --tuck: calc(var(--fit) * 60); --low: calc(var(--tall) * .06); --mark-size: 0Px; }
+  .pp-stage.pp-scenic[data-game='fleet'] > #table > .pf-chart { padding-block: 0 10px; }
+  .pp-stage.pp-scenic[data-game='fleet'] > #table > .pf-chart:not(.pf-setup) {
+    --chart: min(100cqh - 58px, 100cqw - 400px); --content: calc(var(--chart) + 340px);
+    grid-template: 'target status' auto 'target home' auto 'target roster' 1fr / var(--chart) minmax(0, 1fr); gap: 12px 40px; align-content: center;
+  }
+  .pp-scenic[data-game='fleet'] > #table > .pf-chart:not(.pf-setup) .pf-home > .pf-sheet { max-width: min(100%, 100cqh - 450px); }
+  .pp-stage.pp-scenic[data-game='fleet'] > #table > .pf-setup { --chart: min(100cqh - 26px, 100cqw - 420px); --content: calc(var(--chart) + 376px); grid-template-columns: var(--chart) minmax(0, 1fr); align-content: center; }
+  .pp-room.pp-scenic[data-game='fleet']:has(> #table > .pf-setup) {
+    --grain: min((var(--tall) - var(--band)) / var(--h), var(--frame) / var(--w)); --span: calc(var(--grain) * 218) calc(var(--grain) * 150);
+    --lies: calc(var(--frame) * .66 + var(--grain) * 260) calc(var(--tall) - var(--band) - var(--tuck) - var(--grain) * 156);
+  }
+  .pp-scenic[data-game='fleet'] > #table > .pf-chart:not(.pf-setup) > .pf-status { padding-top: 72px; text-align: left; }
+  .pp-scenic[data-game='fleet'] > #table > .pf-chart:not(.pf-setup) > .pf-target > .pf-title { padding: 5px 14px 6px; border-radius: 12px 12px 0 0; background: var(--plate); }
+  .pp-scenic[data-game='fleet'] > #table > .pf-chart:not(.pf-setup) .pf-log { display: grid; justify-content: start; min-height: 2.8em; }
+}
+/* Between turns there is no chart to show, so the harbor fills the screen. */
+@media (min-width: 640px) and (min-height: 600px) {
+  .pp-room.pp-scenic[data-game='fleet']:has(> #table > .pp-pass) { --low: calc(var(--tall) * .36); --high: calc(var(--tall) * .36); }
+}
+@media (orientation: landscape) and (max-height: 599.98px) and (min-width: 560px) {
+  .pp-room.pp-scenic[data-game='fleet'] { --tuck: 40Px; --chart: calc(var(--room-height) - var(--bar) - 9px); }
+  .pp-scenic[data-game='fleet'] > #table > .pf-chart { width: min(100%, 940px); max-width: none; padding: 0; margin: 0 auto; }
+  .pp-scenic[data-game='fleet'] #table .pf-sheet { --margin: 17px; --bar: 4px; padding: 0 6px 6px 0; }
+  .pp-scenic[data-game='fleet'] #table .pf-chart:not(.pf-setup) { position: relative; grid-template: 'target status status' auto 'target home roster' 1fr / var(--chart) minmax(0, 1fr) minmax(0, 1.1fr); gap: 6px 18px; }
+  .pp-scenic[data-game='fleet'] #table .pf-target > .pf-title { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .pp-scenic[data-game='fleet'] #table .pf-chart:not(.pf-setup) .pf-status { text-align: left; padding-top: 34px; }
+  .pp-scenic[data-game='fleet'] #table .pf-headline { font-size: 20px; }
+  .pp-scenic[data-game='fleet'] #table .pf-log { justify-content: flex-start; margin-top: 2px !important; font-size: 14px; }
+  .pp-scenic[data-game='fleet']:has(> #outcome > .pp-result) #table .pf-log { min-height: 0; }
+  .pp-scenic[data-game='fleet'] #table .pf-title { font-size: 15px; padding-bottom: 4px; white-space: nowrap; }
+  .pp-scenic[data-game='fleet'] #table .pf-chart:not(.pf-setup) .pf-home > .pf-sheet { max-width: min(100%, var(--chart) - 116px); }
+  .pp-scenic[data-game='fleet'] #table .pf-roster li { grid-template-columns: 1fr auto; padding: 3px 2px; font-size: 13px; }
+  .pp-scenic[data-game='fleet'] #table .pf-roster .pf-plan { display: none; }
+  .pp-scenic[data-game='fleet'] #table .pf-setup { grid-template: 'home status' auto 'home note' auto 'home order' auto 'home actions' 1fr / var(--chart) minmax(0, 1fr); gap: 0 22px; align-items: start; }
+  .pp-scenic[data-game='fleet'] #table .pf-setup .pf-home { grid-area: home; }
+  .pp-scenic[data-game='fleet'] #table .pf-setup :is(.pf-status, .pf-note) { text-align: left; }
+  .pp-scenic[data-game='fleet'] #table .pf-setup .pf-status { padding-top: 40px; }
+  .pp-scenic[data-game='fleet'] #table .pf-note { margin-top: 6px !important; font-size: 15px; line-height: 1.4; }
+  .pp-scenic[data-game='fleet'] #table .pf-order { margin-top: 12px !important; }
+  .pp-scenic[data-game='fleet'] #table .pf-actions { grid-template-columns: repeat(3, 1fr); }
+  .pp-scenic[data-game='fleet'] #table .pf-actions .pp-primary { grid-column: auto; }
+  .pp-scenic[data-game='fleet'] #table .pf-setup .pf-hoist { display: none; }
+}

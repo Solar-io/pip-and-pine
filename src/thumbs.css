@@ -1,0 +1,411 @@
+/* What thumbs see on a phone. The whole screen listens for drags, swipes and taps, so
+   the arrow keys and one-tap actions are not drawn at all. They stay in the page for
+   keyboards and screen readers, and appear as soon as a keyboard reaches them.
+   Only actions no plain gesture can say keep a mark, and that mark is part of the picture. */
+.arc-coach {
+  display: none;
+}
+.arc-hint bdi {
+  display: inline-block;
+}
+.arc-coach bdi {
+  display: block;
+}
+.arc-touch .arc-coach {
+  display: block;
+  max-width: min(92%, 34ch);
+  padding: 8px 14px;
+  border-radius: 14px;
+  color: #fff7df;
+  background: #0b2d2be0;
+  font: 650 14px/1.3 var(--sans);
+  text-wrap: balance;
+}
+.arc-touch .arc-cover:has(.arc-coach) {
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 14px;
+}
+.arc-touch:not(.arc-live) .arc-pad {
+  display: none;
+}
+/* Before a run and on Pause the pad keeps its row, so the field does not jump. */
+.arc-touch.arc-live[data-running='false'] :is(.arc-pad, .rally-rest, .rally-stick) {
+  visibility: hidden;
+}
+.arc-touch.arc-live .arc-pad:not(:has(:focus-visible)) button {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Status and hint sit on the scenery, so they bring their own ground. */
+.arc-live .arc-hud strong,
+.arc-touch.arc-live .arc-hint:not(:empty) {
+  color: #fff5da;
+  background: #0b2a2cc4;
+  border-radius: 12px;
+}
+.arc-live .arc-hud strong {
+  padding: 6px 10px;
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  /* Score and Pause keep the top of the left wing, the hint the top of the right. Both
+     lower corners are left to the thumbs. */
+  .arc-live:not(.arc-wide, .arc-defense, .coil-arena, [data-game='runner']) .arc-hud {
+    align-self: start;
+    justify-content: flex-start;
+    gap: 7px;
+    padding: 12px 12px 0;
+  }
+  .arc-live .arc-hud strong {
+    flex: none;
+    width: fit-content;
+    max-width: 100%;
+    padding: 5px 10px;
+    text-align: left;
+    text-wrap: balance;
+  }
+  .arc-touch.arc-live .arc-hint:not(:empty) {
+    align-self: start;
+    justify-self: end;
+    max-width: calc(100% - 24px);
+    margin: 12px 12px 0;
+    padding: 6px 12px 7px;
+    text-wrap: balance;
+  }
+}
+.arc-touch.arc-live .arc-hint:not(:empty) {
+  width: fit-content;
+  padding: 3px 11px 5px;
+  pointer-events: none;
+}
+.arc-live .arc-hud .arc-pause {
+  color: #fff5da;
+  background: #0b2a2cdb;
+  border: 1px solid #fff5da42;
+}
+.arc-live .arc-hud,
+.arc-live .arc-pad {
+  position: relative;
+  z-index: 1;
+}
+
+/* The few actions a gesture cannot say. Each is a wide patch of the scenery itself: a
+   hairline and a breath of ink, with one word on it. It warms when ready and lights when held. */
+.arc-touch.arc-live {
+  --patch: #0b2a2c38;
+  --hair: #fff7df59;
+}
+.arc-touch.arc-live[data-game='star'] .arc-actions button:not(.none),
+.arc-touch.arc-live.coil-arena .arc-actions button,
+.arc-touch.arc-live[data-game='rally'] .arc-pad button:is([data-key='a'], [data-key='b'], [data-key='down']) {
+  opacity: 1;
+  pointer-events: auto;
+  color: #fff9e6;
+  background: var(--patch);
+  border: 1.5px solid var(--hair);
+  border-radius: 24px;
+  box-shadow: none;
+  font: 750 15px/1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+  /* Cut-out lettering, like the names in the pictures: it reads on snow, sand and night. */
+  text-shadow: 1.5px 0 #0b2a2c, -1.5px 0 #0b2a2c, 0 1.5px #0b2a2c, 0 -1.5px #0b2a2c, 1px 1px #0b2a2c,
+    -1px 1px #0b2a2c, 1px -1px #0b2a2c, -1px -1px #0b2a2c, 0 3px #0b2a2c;
+  transform: none;
+  transition: background 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.arc-touch.arc-live[data-game='rally'] .arc-pad button.rally-ready,
+.arc-touch.arc-live[data-game='star'] .arc-actions button.ready {
+  color: #ffe28f;
+  background: #f2a92c57;
+  border-color: #ffdc85;
+}
+.arc-touch.arc-live[data-game='star'] .arc-actions button.ready:last-child {
+  color: #a5f8dd;
+  background: #3fc7a24d;
+  border-color: #9ff5da;
+}
+.arc-touch.arc-live[data-game='star'] .arc-actions button:active,
+.arc-touch.arc-live:is([data-game='rally'], .coil-arena) .arc-pad button.arc-down {
+  background: #fff6d657;
+  border-color: #fff9e6;
+}
+
+/* Pine Rally: the left half steers and the right half drives. Boost and Item sit over
+   Drift upright, and beyond it in landscape, where a thumb can roll between them. */
+.arc-touch.arc-live[data-game='rally'] {
+  --gap: 8px;
+  --side: max(var(--gap), var(--safe-side));
+  --foot: max(var(--gap), var(--safe-bottom));
+}
+.arc-touch.arc-live[data-game='rally'] .arc-pad {
+  position: static;
+}
+.arc-touch.arc-live[data-game='rally'] .arc-pad button:is([data-key='a'], [data-key='b'], [data-key='down']),
+.arc-touch.arc-live[data-game='rally'] .rally-rest {
+  position: absolute;
+  z-index: 1;
+  min-width: 0;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.arc-touch.arc-live[data-game='rally'] .arc-pad button[data-key='down'] {
+  font-size: 0;
+}
+.arc-touch.arc-live[data-game='rally'] .arc-pad [data-key='down']::after {
+  content: 'Drift';
+  font-size: 17px;
+}
+.arc-touch.arc-live[data-game='rally'] .rally-rest {
+  display: block;
+  pointer-events: none;
+  /* Steering starts anywhere on the left, so its mark has no edge: shade that fades into the road. */
+  background: radial-gradient(closest-side, #0b2a2c5c, #0b2a2c33 45%, transparent);
+}
+.arc-touch.arc-live[data-game='rally'] .rally-stick {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 64px;
+  translate: -50% -50%;
+  opacity: 0.72;
+  pointer-events: none;
+}
+.arc-touch.arc-live[data-game='rally'] .rally-stick.rally-held {
+  opacity: 1;
+}
+.rally-stick::before {
+  content: '\2039  \203a';
+  position: absolute;
+  color: #fff9e6;
+  font: 700 30px/1 var(--sans);
+  letter-spacing: 34px;
+  margin-right: -34px;
+  white-space: pre;
+  text-shadow: 1.5px 0 #0b2a2c, -1.5px 0 #0b2a2c, 0 1.5px #0b2a2c, 0 -1.5px #0b2a2c, 0 3px #0b2a2c;
+}
+.rally-stick::after {
+  content: '';
+  width: 44px;
+  height: 44px;
+  border: 2px solid #103d33;
+  border-radius: 50%;
+  background: #ffca59;
+  box-shadow: inset 0 -4px #e59138, 0 2px 4px #0a2b2a80;
+  transform: translateX(calc(38px * var(--steer, 0)));
+}
+@media (orientation: portrait), (min-height: 531px) {
+  .arc-touch.arc-live[data-game='rally'] {
+    --low: clamp(96px, 16dvh, 150px);
+    --high: clamp(64px, 11dvh, 100px);
+  }
+  .arc-touch.arc-live[data-game='rally'] .arc-pad [data-key='down'] {
+    right: var(--side);
+    bottom: var(--foot);
+    width: calc(50% - var(--side) - var(--gap) / 2);
+    height: var(--low);
+  }
+  .arc-touch.arc-live[data-game='rally'] .arc-pad :is([data-key='a'], [data-key='b']) {
+    bottom: calc(var(--foot) + var(--low) + var(--gap));
+    width: calc(25% - var(--side) / 2 - var(--gap) * 0.75);
+    height: var(--high);
+  }
+  .arc-touch.arc-live[data-game='rally'] .arc-pad [data-key='a'] {
+    right: calc(25% + var(--side) / 2 + var(--gap) / 4);
+  }
+  .arc-touch.arc-live[data-game='rally'] .arc-pad [data-key='b'] {
+    right: var(--side);
+  }
+  .arc-touch.arc-live[data-game='rally'] .rally-rest {
+    left: var(--side);
+    bottom: var(--foot);
+    width: calc(50% - var(--side) - var(--gap) / 2);
+    height: calc(var(--low) + var(--high) + var(--gap));
+  }
+  .arc-touch.arc-live[data-game='rally'] .rally-stick {
+    left: calc(25% + var(--side) / 2);
+    top: calc(100% - var(--foot) - var(--low) * 0.75);
+  }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .arc-touch.arc-live[data-game='rally'] {
+    --half: 26dvh;
+    --col: 20vw;
+  }
+  .arc-touch.arc-live[data-game='rally'] .arc-pad [data-key='down'] {
+    right: calc(var(--side) + var(--col) + var(--gap));
+    bottom: var(--foot);
+    width: var(--col);
+    height: calc(2 * var(--half) + var(--gap));
+  }
+  .arc-touch.arc-live[data-game='rally'] .arc-pad :is([data-key='a'], [data-key='b']) {
+    right: var(--side);
+    bottom: var(--foot);
+    width: var(--col);
+    height: var(--half);
+  }
+  .arc-touch.arc-live[data-game='rally'] .arc-pad [data-key='a'] {
+    bottom: calc(var(--foot) + var(--half) + var(--gap));
+  }
+  .arc-touch.arc-live[data-game='rally'] .rally-rest {
+    left: var(--side);
+    bottom: var(--foot);
+    width: 30vw;
+    height: calc(2 * var(--half) + var(--gap));
+  }
+  .arc-touch.arc-live[data-game='rally'] .rally-stick {
+    left: calc(var(--side) + 15vw);
+    top: calc(100% - var(--foot) - var(--half) - var(--gap) / 2);
+  }
+}
+
+/* Coil Creek: any second thumb boosts. The patch says so, and does it for one thumb alone. */
+.arc-touch.arc-live.coil-arena .arc-actions:not(:empty) {
+  position: absolute;
+  z-index: 1;
+  right: max(10px, var(--safe-side));
+  bottom: max(10px, var(--safe-bottom));
+  width: clamp(124px, 32vw, 176px);
+  height: clamp(104px, 17dvh, 150px);
+  padding: 0;
+}
+.arc-touch.arc-live.coil-arena .arc-actions button {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .arc-touch.arc-live.coil-arena .arc-actions:not(:empty) {
+    width: 21vw;
+    height: 44dvh;
+  }
+}
+
+/* Star Patrol: two powers under the ship upright, one above the other in landscape. */
+.arc-touch.arc-live.patrol .arc-actions button:not(.none) {
+  white-space: nowrap;
+}
+/* Rounds from before the campaign fire for as long as a thumb is down, so only Pulse has a mark. */
+.arc-touch.arc-live[data-game='star']:not(.patrol) .arc-pad:not(:has(:focus-visible)) button[data-key='a'] {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .arc-touch.arc-live[data-game='star'] .arc-actions {
+    display: grid;
+    align-self: end;
+    justify-self: stretch;
+    justify-content: stretch;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    width: auto;
+    padding: 0 10px 10px 14px;
+  }
+  .arc-touch.arc-live[data-game='star'] .arc-actions button:not(.none) {
+    width: 100%;
+    max-width: none;
+    height: 25dvh;
+  }
+}
+
+/* Where the picture has no margin for a hint, show it for the first few seconds of each run. */
+.arc-touch.arc-live[data-running='false']:is(.coil-arena, [data-game='runner']) .arc-hint:not(:empty) {
+  display: none;
+}
+.arc-touch.arc-live[data-running='true']:is(.coil-arena, [data-game='runner']) .arc-hint:not(:empty) {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 18px);
+  width: max-content;
+  max-width: calc(100% - 28px);
+  margin: 0;
+  padding: 7px 14px 8px;
+  translate: -50% 0;
+  text-wrap: balance;
+  font-size: 13px;
+  animation: arc-hint-leave 0.6s ease-in 6s forwards;
+}
+@keyframes arc-hint-leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (orientation: portrait) {
+  .arc-touch.arc-live[data-running='true'].coil-arena .arc-hint:not(:empty) {
+    bottom: calc(var(--safe-bottom) + clamp(104px, 17dvh, 150px) + 26px);
+  }
+}
+/* The marks on the glass already say it; keep the row so the field stays put. */
+.arc-touch.arc-live[data-game='rally'] .arc-hint {
+  visibility: hidden;
+}
+/* The starting grid leaves no room for it, and the same words sit right underneath. */
+@media (orientation: portrait) {
+  .arc-touch[data-game='rally'] .arc-stage:has(.arc-setup:not(:empty)) .arc-coach {
+    display: none;
+  }
+}
+
+/* These hints take one line where a narrow phone used to need two, or the reverse. Their
+   row keeps its old height, so the field stands exactly where it always has. */
+@media (orientation: portrait) and (max-width: 380px) {
+  .arc-touch.arc-live[data-game='brook'] .arc-hint:not(:empty) {
+    margin-block: 8.1px;
+  }
+}
+@media (orientation: portrait) and (max-width: 356px) {
+  .arc-touch.arc-live[data-game='rally'] .arc-hint:not(:empty) {
+    margin-block: 8.1px;
+  }
+}
+@media (orientation: portrait) and (max-width: 348px) {
+  .arc-touch.arc-live[data-game='blocks'] .arc-hint:not(:empty) {
+    margin-block: -16.2px 0;
+  }
+}
+@media (orientation: portrait) and (max-width: 348px) {
+  .arc-touch.arc-live[data-game='coil']:not(.coil-arena) .arc-hint:not(:empty) {
+    margin-block: 8.1px;
+  }
+}
+@media (orientation: portrait) and (max-width: 340px) {
+  .arc-touch.arc-live[data-game='glow'] .arc-hint:not(:empty) {
+    margin-block: 8.1px;
+  }
+}
+@media (orientation: portrait) and (max-width: 324px) {
+  .arc-touch.arc-live[data-game='fuse'] .arc-hint:not(:empty) {
+    margin-block: 8.1px;
+  }
+}
+
+/* Three games never drew their directions on a phone. A screen reader still finds them,
+   and they step onto the picture when a keyboard lands on one. */
+.arc.arc-touch.arc-live:is([data-game='star'], .coil-arena) .arc-directions:not(:empty),
+.arc.arc-touch.arc-live[data-game='runner'] .arc-pad {
+  display: flex;
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 10px);
+  width: max-content;
+  gap: 6px;
+  translate: -50% 0;
+}
+.arc.arc-touch.arc-live[data-game='star'] .arc-directions:not(:empty) {
+  bottom: calc(var(--safe-bottom) + 92px); /* clear of Overdrive and Pulse */
+}
+.arc.arc-touch.arc-live:is([data-game='star'], .coil-arena) .arc-directions:not(:has(:focus-visible)),
+.arc.arc-touch.arc-live[data-game='runner'] .arc-pad:not(:has(:focus-visible)) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}

@@ -1,0 +1,289 @@
+/* Rustwood. Marks for two thumbs, and the badge that says what is loaded.
+   At rest they are pencil on the dark earth; under a thumb they come up. */
+
+/* Left thumb: a round stick, since here up jumps and down ducks. Only this game's is round. */
+.side[data-game='rustwood'] .side-stick {
+  left: calc(var(--left) + 92px);
+  top: calc(100% - var(--bottom) - 150px);
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+}
+.side[data-game='rustwood'] .side-stick::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 132' fill='none' stroke='%23000' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m19 56-10 10 10 10m94-20 10 10-10 10M56 20l10-11 10 11M56 113l10 10 10-10'/%3E%3Cpath stroke-width='3.5' d='M58 28h16M56 104h20'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 132' fill='none' stroke='%23000' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m19 56-10 10 10 10m94-20 10 10-10 10M56 20l10-11 10 11M56 113l10 10 10-10'/%3E%3Cpath stroke-width='3.5' d='M58 28h16M56 104h20'/%3E%3C/svg%3E");
+}
+.side[data-game='rustwood'] .side-stick::after {
+  width: 50px;
+  height: 50px;
+  transform: translate(calc(var(--dx, 0px) * 0.6), calc(var(--dy, 0px) * 0.6));
+}
+.side[data-game='rustwood'] .side-stick[data-held]::after {
+  background: var(--gold);
+}
+
+/* The jump ring sits low in the corner, clear of the thumb that aims. */
+.side[data-game='rustwood'] .side-jump {
+  left: calc(100% - var(--right) - 64px);
+  top: calc(100% - var(--bottom) - 78px);
+  width: 84px;
+  height: 84px;
+}
+
+/* Right thumb: hold anywhere to fire, drag to aim. Eight marks for eight directions. */
+.gun-aim {
+  position: absolute;
+  left: calc(100% - var(--right) - 96px);
+  top: calc(100% - var(--bottom) - 236px);
+  width: 120px;
+  height: 120px;
+  border: 2px dashed var(--cream);
+  border-radius: 50%;
+  background: #0b2a2c3d;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0.55;
+  filter: drop-shadow(0 0 2px #0b2a2c);
+  transition: opacity 0.18s;
+}
+.gun-aim::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  background: var(--cream);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' %3E%3Cpath d='M60 3l6 10H54z' transform='rotate(0 60 60)'/%3E%3Cpath d='M60 3l6 10H54z' transform='rotate(90 60 60)'/%3E%3Cpath d='M60 3l6 10H54z' transform='rotate(180 60 60)'/%3E%3Cpath d='M60 3l6 10H54z' transform='rotate(270 60 60)'/%3E%3Ccircle cx='60' cy='9' r='2.6' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='9' r='2.6' transform='rotate(135 60 60)'/%3E%3Ccircle cx='60' cy='9' r='2.6' transform='rotate(225 60 60)'/%3E%3Ccircle cx='60' cy='9' r='2.6' transform='rotate(315 60 60)'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' %3E%3Cpath d='M60 3l6 10H54z' transform='rotate(0 60 60)'/%3E%3Cpath d='M60 3l6 10H54z' transform='rotate(90 60 60)'/%3E%3Cpath d='M60 3l6 10H54z' transform='rotate(180 60 60)'/%3E%3Cpath d='M60 3l6 10H54z' transform='rotate(270 60 60)'/%3E%3Ccircle cx='60' cy='9' r='2.6' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='9' r='2.6' transform='rotate(135 60 60)'/%3E%3Ccircle cx='60' cy='9' r='2.6' transform='rotate(225 60 60)'/%3E%3Ccircle cx='60' cy='9' r='2.6' transform='rotate(315 60 60)'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.gun-aim[data-held] {
+  border-style: solid;
+  opacity: 0.9;
+}
+.gun-fire {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--cream);
+  transform: translate(calc(-50% + var(--dx, 0px) * 0.8), calc(-50% + var(--dy, 0px) * 0.8));
+}
+.gun-fire::after {
+  content: '';
+  width: 32px;
+  height: 32px;
+  background: #b3361f;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' %3E%3Cpath d='m20 2 4.6 10.4L35 7.6l-3.4 10.3L39 22l-8.5 4 2.2 10-9.2-5L20 39l-3.5-8-9.2 5 2.2-10L1 22l7.4-4.100L5 7.6l10.4 4.800z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' %3E%3Cpath d='m20 2 4.6 10.4L35 7.6l-3.4 10.3L39 22l-8.5 4 2.2 10-9.2-5L20 39l-3.5-8-9.2 5 2.2-10L1 22l7.4-4.100L5 7.6l10.4 4.800z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.gun-aim[data-held] .gun-fire {
+  background: var(--gold);
+}
+
+/* A phone on its side: everything drops into the strip of earth, and fades a little more. */
+@media (orientation: landscape) {
+  .side[data-game='rustwood'] .side-stick {
+    left: calc(var(--left) + 84px);
+    top: calc(100% - var(--bottom) - 62px);
+    width: 106px;
+    height: 106px;
+  }
+  .side[data-game='rustwood'] .side-stick::after {
+    width: 42px;
+    height: 42px;
+  }
+  .side[data-game='rustwood'] .side-jump {
+    left: calc(100% - var(--right) - 54px);
+    top: calc(100% - var(--bottom) - 52px);
+    width: 78px;
+    height: 78px;
+  }
+  .gun-aim {
+    left: calc(100% - var(--right) - 178px);
+    top: calc(100% - var(--bottom) - 60px);
+    width: 100px;
+    height: 100px;
+    opacity: 0.46;
+  }
+  .gun-fire {
+    width: 46px;
+    height: 46px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .gun-aim {
+    display: none;
+  }
+}
+
+/* What is loaded: the same enamel badge she picked up. */
+.side-hud > .gun-weapon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px 0 5px;
+  box-shadow: inset 0 0 0 1.5px var(--enamel, #fff3d633);
+}
+.gun-weapon::before {
+  content: '';
+  flex: none;
+  width: 25px;
+  height: 25px;
+  border: 1.5px solid #ffd05c;
+  border-radius: 50%;
+  background: var(--glyph) center / 16px no-repeat var(--enamel);
+}
+.gun-weapon[data-weapon='pebble'] {
+  --enamel: #6d8088;
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fffdf2'%3E%3Ccircle cx='17' cy='12' r='4.4'/%3E%3Ccircle cx='8.5' cy='12' r='2.8'/%3E%3Ccircle cx='3' cy='12' r='1.6'/%3E%3C/svg%3E");
+}
+.gun-weapon[data-weapon='fan'] {
+  --enamel: #c9731c;
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fffdf2'%3E%3Cpath d='M3 12 20 4.5M3 12l19-3.2M3 12h20M3 12l19 3.2M3 12l17 7.5' fill='none' stroke='%23fffdf2' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.gun-weapon[data-weapon='beam'] {
+  --enamel: #12806f;
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fffdf2'%3E%3Cpath d='M2 10.4h12V6l9 6-9 6v-4.4H2z'/%3E%3C/svg%3E");
+}
+.gun-weapon[data-weapon='seeker'] {
+  --enamel: #2b7fb4;
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fffdf2'%3E%3Cpath d='M4 19c8 1.5 11.5-2 11.8-8' fill='none' stroke='%23fffdf2' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M10.5 11.5 16.5 3l5 9z'/%3E%3C/svg%3E");
+}
+.gun-weapon[data-weapon='blaze'] {
+  --enamel: #c94322;
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fffdf2'%3E%3Cpath d='M11.5 1.5c1.5 5 7.5 6.5 7.5 13 0 5-3.3 8-7.2 8s-7.3-2.8-7.3-7.2c0-4 2.7-5.3 3.4-8.3 1.5 1.3 2.2 2.3 2.3 3.5 1.2-2.5 1.7-5.2 1.3-9z'/%3E%3C/svg%3E");
+}
+@media (max-width: 480px) {
+  /* No room for its name beside the stage's, so the badge speaks for itself. */
+  .side-hud > .gun-weapon {
+    gap: 0;
+    padding: 0 4px;
+    font-size: 0;
+  }
+}
+
+/* Two rangers on one tablet: each half of the screen is one player's, stick, ring and
+   trigger together, with their name between their thumbs. */
+.gun-seat,
+.side[data-game='rustwood'] :is(.side-stick, .side-jump, .gun-aim)[data-seat='1'] {
+  display: none;
+}
+.side[data-game='rustwood'][data-players='2'] :is(.side-stick, .side-jump, .gun-aim)[data-seat='1'] {
+  display: grid;
+}
+.side[data-game='rustwood'][data-players='2'] .gun-aim[data-seat='1'] {
+  display: block;
+}
+.side[data-game='rustwood'][data-players='2'] .gun-seat {
+  display: block;
+  position: absolute;
+  bottom: calc(var(--bottom) + 8px);
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border: 2px solid var(--cream);
+  border-radius: 999px;
+  font: 800 15px/1.2 var(--sans);
+  font-style: normal;
+  pointer-events: none;
+}
+.side[data-game='rustwood'][data-players='2'] .gun-seat[data-seat='0'] {
+  left: 25%;
+  background: #1f7d66;
+}
+.side[data-game='rustwood'][data-players='2'] .gun-seat[data-seat='1'] {
+  left: 75%;
+  background: #3a6fc4;
+}
+/* The line between the two halves. */
+.side[data-game='rustwood'][data-players='2'][data-running='true'] .side-touch::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 42%;
+  border-left: 2px dashed #fff3d677;
+}
+.side[data-game='rustwood'][data-players='2'] .side-stick {
+  top: calc(100% - var(--bottom) - 130px);
+  width: 132px;
+  height: 132px;
+}
+.side[data-game='rustwood'][data-players='2'] .side-stick[data-seat='0'] {
+  left: calc(var(--left) + 92px);
+}
+.side[data-game='rustwood'][data-players='2'] .side-stick[data-seat='1'] {
+  left: calc(50% + 92px);
+}
+.side[data-game='rustwood'][data-players='2'] .side-jump {
+  top: calc(100% - var(--bottom) - 90px);
+  width: 96px;
+  height: 96px;
+}
+.side[data-game='rustwood'][data-players='2'] .side-jump[data-seat='0'] {
+  left: calc(50% - 74px);
+}
+.side[data-game='rustwood'][data-players='2'] .side-jump[data-seat='1'] {
+  left: calc(100% - var(--right) - 74px);
+}
+.side[data-game='rustwood'][data-players='2'] .gun-aim {
+  top: calc(100% - var(--bottom) - 244px);
+  width: 120px;
+  height: 120px;
+}
+.side[data-game='rustwood'][data-players='2'] .gun-aim[data-seat='0'] {
+  left: calc(50% - 92px);
+}
+.side[data-game='rustwood'][data-players='2'] .gun-aim[data-seat='1'] {
+  left: calc(100% - var(--right) - 92px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .side[data-game='rustwood'][data-players='2'] :is(.side-stick, .side-jump, .gun-aim, .gun-seat)[data-seat],
+  .side[data-game='rustwood'][data-players='2'] .side-touch::after {
+    display: none;
+  }
+}
+
+/* The second player's hits and gun, after the first's. */
+.side-hud > .side-seals.gun-mate {
+  color: #9fd0ff;
+}
+.side-hud > .gun-mate:is(:empty, [hidden]) {
+  display: none;
+}
+
+/* One or two, before setting out. */
+.gun-players {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+.side-cover .gun-players button {
+  border: 2px solid #153e3540;
+}
+.side-cover .gun-players button[aria-pressed='true'] {
+  border-color: var(--key);
+  background: #153e35;
+  color: #fff3d6;
+}
+.side-cover .gun-players button:disabled {
+  opacity: 0.45;
+}
+
+/* Two rangers: whose hearts and gun are whose. A narrow line has room for the initial only. */
+.side[data-game='rustwood'] .side-seals[data-who]:not([data-who=''])::before {
+  content: attr(data-who) ' ';
+  color: #fff3d6;
+}
+@media (max-width: 699px) {
+  .side[data-game='rustwood'] .side-seals[data-who]:not([data-who=''])::before {
+    display: inline-block;
+    max-width: 1ch;
+    margin-right: 0.35em;
+    overflow: hidden;
+    vertical-align: top;
+  }
+}

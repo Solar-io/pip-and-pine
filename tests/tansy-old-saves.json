@@ -1,0 +1,131 @@
+{
+ "saves": {
+  "fresh": {
+   "kind": "tansy-1",
+   "at": "meadow",
+   "done": [],
+   "secret": false,
+   "seals": {},
+   "lives": 5,
+   "acorns": 0,
+   "power": "small",
+   "stocked": true,
+   "run": null
+  },
+  "midRun": {
+   "kind": "tansy-1",
+   "at": "canopy",
+   "done": [
+    "meadow",
+    "hollow"
+   ],
+   "secret": true,
+   "seals": {
+    "meadow": 7,
+    "hollow": 5
+   },
+   "lives": 2,
+   "acorns": 41,
+   "power": "ember",
+   "stocked": false,
+   "run": {
+    "level": "canopy",
+    "checkpoint": true
+   }
+  },
+  "outOfLives": {
+   "kind": "tansy-1",
+   "at": "meadow",
+   "done": [
+    "meadow"
+   ],
+   "secret": false,
+   "seals": {
+    "meadow": 1
+   },
+   "lives": 0,
+   "acorns": 0,
+   "power": "small",
+   "stocked": true,
+   "run": null
+  },
+  "finished": {
+   "kind": "tansy-1",
+   "at": "keep",
+   "done": [
+    "meadow",
+    "hollow",
+    "canopy",
+    "oak",
+    "marsh",
+    "frost",
+    "gale",
+    "moon",
+    "keep"
+   ],
+   "secret": true,
+   "seals": {
+    "meadow": 7,
+    "hollow": 7,
+    "canopy": 7,
+    "oak": 7,
+    "marsh": 7,
+    "frost": 7,
+    "gale": 7,
+    "moon": 7,
+    "keep": 7
+   },
+   "lives": 9,
+   "acorns": 63,
+   "power": "glide",
+   "stocked": true,
+   "run": null
+  }
+ },
+ "backup": {
+  "format": "pip-and-pine/1",
+  "mode": "solo",
+  "slots": {
+   "solo:tansy": {
+    "state": {
+     "kind": "tansy-1",
+     "at": "keep",
+     "done": [
+      "meadow",
+      "hollow",
+      "canopy",
+      "oak",
+      "marsh",
+      "frost",
+      "gale",
+      "moon",
+      "keep"
+     ],
+     "secret": true,
+     "seals": {
+      "meadow": 7,
+      "hollow": 7,
+      "canopy": 7,
+      "oak": 7,
+      "marsh": 7,
+      "frost": 7,
+      "gale": 7,
+      "moon": 7,
+      "keep": 7
+     },
+     "lives": 9,
+     "acorns": 63,
+     "power": "glide",
+     "stocked": true,
+     "run": null
+    },
+    "past": [],
+    "at": 1798416000000,
+    "record": {
+     "best": 27,
+     "gold": true
+    }
+   }
+  }
+ }
+}

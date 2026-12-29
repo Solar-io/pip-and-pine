@@ -1,0 +1,274 @@
+/* A stitched cloth between two recessed dice racks. Only Pig and Farkle. */
+.pdi-table.dt {
+  --ivory: linear-gradient(145deg, #fff 2%, #fff9e8 48%, #efdeba);
+  --rail: #0c4036;
+  --inlay: #eab96b;
+  --die: clamp(48px, 10vw, 78px);
+  font-variant-numeric: tabular-nums;
+  width: min(100%, 784px);
+  padding: clamp(10px, 2vw, 20px);
+  border: clamp(6px, 1.2vw, 11px) solid transparent;
+  border-radius: 30px;
+  background:
+    repeating-linear-gradient(29deg, #fff1c805 0 1px, transparent 1px 3px) padding-box,
+    repeating-linear-gradient(-29deg, #071a1208 0 1px, transparent 1px 3px) padding-box,
+    radial-gradient(ellipse at 48% 44%, #206e56, #104d41 72%, #0a372f) padding-box,
+    repeating-linear-gradient(3deg, #5c260f22 0 1px, transparent 1px 4px) border-box,
+    linear-gradient(115deg, #994721, #f7b56c 23%, #ac582b 52%, #dc8e49 84%, #703218) border-box;
+  outline-color: #6c351e;
+  box-shadow: inset 0 0 0 2px #47260e, inset 0 0 0 3px #efbc72, inset 0 6px 15px #001f1ae6,
+    0 5px #70391f, 0 18px 28px -14px #331c0c8a;
+  overflow-wrap: anywhere;
+}
+.dt-seat {
+  --cup: #ed683a;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(5px, 1.5vw, 14px);
+  padding: 8px clamp(7px, 2vw, 20px) 9px;
+  color: #fff7db;
+  background: var(--rail);
+  border-radius: 17px;
+  border: 1px solid #81baa45e;
+  box-shadow: inset 0 2px 5px #001e18a8, 0 1px #ffffff1c;
+}
+.dt-seat[data-seat='1'] { --cup: #27a58a; }
+.dt-seat[data-seat='2'] { --cup: #e0a526; }
+.dt-seat[data-seat='3'] { --cup: #6d8fe0; }
+.dt .pp-strip { margin-bottom: 0; }
+.dt-seat.pdi-on {
+  color: var(--ink);
+  background: linear-gradient(115deg, #fffdf1, #ffedc3);
+  border-color: #ffda88;
+  box-shadow: inset 0 2px #fff, 0 3px #b4773a, 0 6px 8px #06231c70;
+}
+.dt-seat.dt-won { background: linear-gradient(130deg, #ffecac, var(--gold)); }
+.dt-crest {
+  width: clamp(38px, 8vw, 60px);
+  color: var(--cup);
+  transform: rotate(-10deg);
+  filter: drop-shadow(0 2px 0 #07271d47);
+}
+.dt-seat[data-seat='1'] .dt-crest { transform: rotate(10deg); }
+.dt-crest svg { display: block; width: 100%; }
+.dt-player {
+  text-align: left;
+  font-size: clamp(15px, 3vw, 22px);
+  font-weight: 800;
+  letter-spacing: -.03em;
+}
+.dt-turn, .dt-score span, .dt-note {
+  font: 700 13px/1.15 var(--sans);
+  display: block;
+  margin-top: 3px;
+  letter-spacing: normal;
+}
+.dt-turn { color: #994018; }
+.dt-score { justify-self: stretch; text-align: right; }
+.dt-score strong { font: 800 clamp(22px, 4vw, 32px)/1 var(--sans); letter-spacing: -.04em; }
+.dt-tray { min-width: 0; justify-self: center; width: min(100%, 254px); }
+.dt-slots {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: clamp(3px, .65vw, 7px);
+  padding: 6px 8px 8px;
+  background: #082e28;
+  border-radius: 11px;
+  box-shadow: inset 0 3px 6px #020f0caa, 0 1px 1px #fff7c965;
+}
+.dt-slot {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 20%;
+  background: #051e1b;
+  box-shadow: 0 1px #6a958255, inset 0 1px 3px #0006;
+}
+.dt-goal {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 14px 5% 0;
+  color: #ffe4a6;
+  font: 700 clamp(18px, 3vw, 24px)/1.15 var(--serif);
+}
+.dt-goal::before, .dt-goal::after {
+  content: '';
+  flex: 1;
+  height: 7px;
+  background: linear-gradient(to right, transparent, var(--inlay)) left center / calc(100% - 8px) 1px no-repeat,
+    conic-gradient(from 45deg, var(--inlay) 0 100%) right center / 8px 7px no-repeat;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, calc(100% - 8px) 50%, calc(100% - 4px) 0, 100% 50%, calc(100% - 4px) 100%, calc(100% - 8px) 50%, calc(100% - 8px) 100%, 0 100%);
+}
+.dt-goal::after { transform: scaleX(-1); }
+.dt-field {
+  --origin: 104px;
+  --spin: -205deg;
+  --lift: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(150px, 24dvh, 236px);
+  padding-block: 18px 24px;
+  position: relative;
+}
+.dt-field[data-from='1'] { --origin: -104px; --spin: 205deg; --lift: 8px; }
+.dt-field::before {
+  content: '';
+  position: absolute;
+  inset: 8% 1%;
+  border-inline: 2px dashed #ecc57f69;
+  border-radius: 26px;
+  pointer-events: none;
+}
+.dt .fk-dice {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  min-height: 0;
+  gap: 22px clamp(13px, 2.5vw, 32px);
+}
+.dt .fk-dice button, .dt-lane {
+  --tilt: -9deg;
+  width: var(--die);
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 19%;
+  box-shadow: none;
+  background: none;
+  padding: 0;
+}
+.dt .fk-dice button:nth-child(2n) { --tilt: 7deg; --spin: 150deg; }
+.dt .fk-dice button:nth-child(3n) { --tilt: -4deg; }
+.dt .fk-dice button:nth-child(4) { --tilt: 12deg; }
+.dt .dt-field .pdi-die, .dt .dt-slot .pdi-die {
+  width: 100%;
+  height: 100%;
+  padding: 11%;
+  border-radius: 19%;
+  background: var(--ivory);
+  transform: rotate(var(--tilt, 0deg));
+  box-shadow: inset 1px 2px 2px #fff, inset -2px -2px 3px #ba875328,
+    0 4px #d1b281, 0 6px #91704d, 1px 10px 4px #051f1a66, 2px 15px 15px #001c186b;
+}
+.dt .dt-slot .pdi-die { box-shadow: inset 0 1px #fff, 0 2px #b3935d; }
+.dt .pdi-die svg { width: 85%; grid-area: 1 / 1 / 4 / 4; color: #24705b; }
+.dt .pdi-die .pip { width: 77%; background: #223a31; box-shadow: inset 1px 2px 2px #0b1611, 0 1px #fff; }
+.dt [aria-label='1'] .pip, .dt [aria-label='5'] .pip { background: #c63b1d; box-shadow: inset 1px 2px 2px #852214, 0 1px #fff; }
+.dt [aria-label='1'] .pip { width: 105%; }
+.dt .dt-miss .pdi-die {
+  background: linear-gradient(145deg, #f87546, #bd3821);
+  box-shadow: inset 1px 2px #ffb484, 0 5px #792220, 0 10px 10px #061d19a1;
+}
+.dt .dt-miss .pdi-die .pip { background: #fff7da; box-shadow: inset 1px 2px #eac296; }
+.dt .dt-rest .pdi-die { filter: sepia(.3) brightness(.83); }
+.dt .dt-field .fk-dice [aria-pressed='true'] .pdi-die {
+  transform: translateY(var(--lift));
+  outline: 3px solid #ffb834;
+  background: linear-gradient(150deg, #ffe99d, #ffc14f);
+}
+.dt .fk-dice button:enabled:hover { outline: none; }
+.dt .fk-dice button:focus-visible, .dt .pdi-actions button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 6px;
+}
+.dt.pig { --die: clamp(72px, 18vw, 116px); }
+.dt.pig .dt-field { gap: clamp(22px, 7vw, 74px); }
+.dt-piggy { width: clamp(126px, 27vw, 198px); position: relative; margin-bottom: 22px; }
+.dt-piggy svg { display: block; width: 100%; filter: drop-shadow(1px 5px 1px #051f1a57); }
+.dt-piggy strong {
+  position: absolute;
+  top: 54%; left: 55.6%;
+  transform: translate(-50%, -50%);
+  color: #552b21;
+  font: 800 clamp(17px, 3.6vw, 27px) var(--sans);
+  letter-spacing: -.04em;
+}
+.dt-piggy span { position: absolute; inset: 100% 0 auto; margin-top: 5px; font-size: 14px; }
+.dt-status { margin-top: 15px; font-size: clamp(14px, 2.8vw, 17px); }
+.dt .pdi-actions:not(:empty) { gap: 12px; max-width: 520px; margin: 10px auto 7px; }
+.dt .pdi-actions button {
+  min-height: 46px;
+  border-radius: 13px;
+  background: var(--ivory);
+  box-shadow: inset 0 2px #fff9, 0 4px #b99561, 0 6px 5px #05161060;
+}
+.dt .pdi-actions button:first-child:enabled {
+  background: linear-gradient(#ffd678, #ffba4c);
+  box-shadow: inset 0 2px #fff5, 0 4px #b96627, 0 6px 5px #05161060;
+}
+.dt .pdi-actions button:disabled { background: #103f35; color: #bcd6c8; box-shadow: inset 0 1px 3px #041d16a6; opacity: 1; }
+.dt-guide { color: #f9e9c4; font-size: 13px; margin-top: 14px; text-wrap: balance; }
+@media (max-width: 570px) {
+  .pdi-table.dt { margin-block: 10px; border-radius: 22px; }
+  .dt.fk { --die: clamp(48px, 15vw, 66px); }
+  .dt-seat { grid-template-columns: auto 1fr auto; gap: 5px 7px; padding: 6px 10px 7px; border-radius: 13px; }
+  .dt-player { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; }
+  .dt-turn, .dt-score span, .dt-note { font-size: 12px; margin-top: 0; }
+  .dt-crest { width: 34px; }
+  .dt-tray { grid-row: 2; grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; width: 100%; }
+  .dt-slots { width: min(62%, 198px); padding: 4px 5px 6px; gap: 4px; border-radius: 8px; }
+  .dt-note { flex: 1; text-align: right; }
+  .dt .fk-dice { max-width: calc(var(--die) * 4.2); gap: 20px 7%; }
+  .dt-field { min-height: calc(var(--die) * 2 + 66px); padding-block: 18px 24px; }
+  .dt-goal { margin-top: 10px; }
+  .dt .dt-status { margin-top: 11px; }
+  .dt-guide { font-size: 12px; margin-top: 12px; }
+  .dt.pig .dt-field { min-height: 160px; padding-block: 10px; }
+}
+@media (max-height: 690px) {
+  .pdi-table.dt { padding-block: 9px; margin-block: 6px; }
+  .dt-goal { margin-top: 8px; }
+  .dt .dt-status { margin-top: 9px; }
+  .dt .pdi-actions:not(:empty) { margin-top: 7px; }
+  .dt-field { min-height: 140px; padding-block: 12px 18px; }
+  .dt-guide { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dt .dt-throw .dt-lane, .dt .dt-throw .fk-dice button { animation: dt-cast 365ms ease-out backwards; }
+  .dt .dt-throw button:nth-child(2n) { animation-delay: 48ms; }
+  .dt .dt-throw button:nth-child(3n) { animation-delay: 105ms; }
+  .dt-arrive { animation: dt-pocket 240ms ease-out backwards; }
+  .dt-seat[data-seat='1'] { --slide: 23px; }
+  .dt-seat:not([data-seat='1']) { --slide: -23px; }
+  .dt .fk-dice button:enabled .pdi-die { transition: transform 140ms ease-out; }
+}
+@keyframes dt-cast {
+  from { opacity: 0; transform: translateY(var(--origin)) rotate(var(--spin)) scale(.55); }
+  24% { opacity: 1; }
+  74% { transform: translateY(calc(var(--origin) * -.06)) rotate(-9deg) scale(1.03); }
+  to { transform: none; }
+}
+@keyframes dt-pocket {
+  from { transform: translateY(var(--slide)) scale(1.35); opacity: .2; }
+}
+
+/* Keep every pip readable while the losing player still owns the table. */
+.dt .dt-field:has(.fk-loss) { padding-top: 48px; }
+.dt .fk-loss {
+  position: absolute;
+  top: 1px;
+  padding: 5px 16px;
+  border-radius: 20px;
+  background: #ffce75;
+  color: #652411;
+  font: 850 clamp(16px, 3.8vw, 22px)/1.2 var(--sans);
+  text-align: center;
+  box-shadow: 0 3px #aa582d;
+}
+
+/* Pause both the throw and any dice still sliding into the rack. */
+.fk[data-paused='true'] * { animation-play-state: paused !important; }
+.fk .dt-status { min-height: 2.5em; text-wrap: balance; }
+.fk .fk-last {
+  color: #ffdf99;
+  font-size: clamp(13px, 2.7vw, 16px);
+  margin-top: 12px;
+  text-wrap: balance;
+}
+.fk .dt-field:has(.fk-loss) .fk-dice { pointer-events: none; }
+@media (max-width: 570px) {
+  .dt.fk .fk-dice { max-width: calc(var(--die) * 3.7); }
+  .fk .dt-field { padding-inline: 0; }
+}
