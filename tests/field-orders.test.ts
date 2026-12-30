@@ -75,13 +75,13 @@ test('Pinewatch signals check range, legacy stock, selected site and spent charg
   expect(button(4)).toMatchObject({ label: 'Signals spent', disabled: true });
 });
 
-test('Lantern Lines prices wick, shield and refund for the focused lane and respects caps', () => {
+test('Lantern Lines prices light, shield and refund for the focused lane and respects caps', () => {
   const { s, orders, button, press } = panel(lanes);
   expect(orders().title).toContain('Lane 2');
   expect(button(3).disabled).toBe(true);
   press(0);
   expect(s.lamps[1].power).toBe(2);
-  expect(button(0).label).toBe('Wick 40 oil');
+  expect(button(0).label).toBe('Brighter 40 oil');
   expect(button(3).label).toBe('Refund +20 oil');
   press(1);
   expect(s.lamps[1].guard).toBe(1);
@@ -95,12 +95,12 @@ test('Lantern Lines prices wick, shield and refund for the focused lane and resp
   expect(orders().title).toContain('Lane 1');
   s.oil = 120;
   for (let i = 0; i < 3; i++) press(0);
-  expect(button(0)).toMatchObject({ label: 'Wick Max', disabled: true });
+  expect(button(0)).toMatchObject({ label: 'Brighter Max', disabled: true });
 });
 
-test('Night becomes Bloom, then Bend once past the star in another lane, then recharges', () => {
+test('Start becomes Bloom, then Bend once past the star in another lane, then recharges', () => {
   const { s, orders, button, press, tick } = panel(lanes);
-  expect(button(2).label).toBe('Start Night 1');
+  expect(button(2).label).toBe('Start night 1');
   press(2);
   delete s.petals;
   expect(button(2).label).toBe('Bloom 3/3');
@@ -109,7 +109,7 @@ test('Night becomes Bloom, then Bend once past the star in another lane, then re
   expect(orders().title).toContain('Pass the star');
   expect(button(2).disabled).toBe(true);
   for (let i = 0; i < 120 && s.sweep && s.sweep.x < 245; i++) tick();
-  expect(orders().title).toContain('Focus to bend');
+  expect(orders().title).toContain('Pick a lane to bend');
   lanes.tap!(s, 200, 310);
   expect(button(2).label).toBe('Bend here');
   press(2);
@@ -141,11 +141,11 @@ test('Quarry maps construction, max tier, sale, gates and free seam toggling', (
   expect(button(0)).toMatchObject({ label: 'Locked', disabled: true });
   quarry.tap!(s, 205, 137);
   s.ore = 0;
-  expect(button(0).label).toBe('Arm seam');
+  expect(button(0).label).toBe('Set trap');
   expect(button(1).disabled).toBe(true);
   press(0);
   expect(s.trap).toBe(14);
-  expect(button(0).label).toBe('Disarm');
+  expect(button(0).label).toBe('Remove trap');
   press(0);
   expect(s.trap).toBeUndefined();
   quarry.tap!(s, 205, 251);
@@ -162,7 +162,7 @@ test('Quarry preserves tap feedback when a wall would seal the last route', () =
   expect(s.grid[34]).toBe(0);
 });
 
-test('Quarry blast and cannon timers are independent; middle sends the warden, right tracks the lead', () => {
+test('Quarry blast and cannon timers are independent; middle sends the warden, right finds the leader', () => {
   const { s, press, button, tick, orders } = panel(quarry);
   press(0);
   press(0);
@@ -170,7 +170,7 @@ test('Quarry blast and cannon timers are independent; middle sends the warden, r
   tick();
   delete s.charges;
   expect(button(1)).toMatchObject({ label: 'Send warden', shortcut: 'KeyH' });
-  expect(button(2).label).toBe('Track lead');
+  expect(button(2).label).toBe('Find leader');
   press(2);
   expect(s.selected).toBe(s.mobs[0].to);
   expect(button(0).label).toBe('Blast here');

@@ -32,17 +32,30 @@ import {
 import { icon } from './prints';
 import { coarse } from '../handheld';
 import { shelfFoot } from '../room';
+import { reportButton } from '../bug';
 import { tint } from '../tint';
 import { passes } from '../yonder';
 
 const aims: Aim[] = ['Hero', 'Block', ...powers];
 const shortcuts = ['H', 'B', '1', '2', '3'];
 const tips = {
-  Hero: 'Ranger fights on its own; tap to move its post',
+  Hero: 'Tap it, then tap where the ranger should go',
   Block: 'Block the road',
   ...Object.fromEntries(powers.map((p) => [p, spells[p].effect])),
 } as Record<Aim, string>;
-const clamp = (v: number, limit: number) => Math.min(limit, Math.max(0, v));
+// What to do next, once the ranger, the block or a power is in hand.
+const asks: Record<Aim, string> = {
+  Hero: 'Tap where the ranger should go',
+  Block: 'Tap the road to block it',
+  Flare: 'Tap the raiders to burn their armor',
+  Squall: 'Tap the raiders to blow them back',
+  Briar: 'Tap the raiders to hold them still',
+};
+// The fox stands on its map point. This is the middle of the figure a finger aims for.
+const figure = ([x, y]: Point): Point => [clamp(x, WIDTH - 25, 25), clamp(y, HEIGHT - 18, 49) - 18];
+// How far a press on the ranger must travel to be a drag and not a tap, in screen pixels.
+const DRAG = 14;
+const clamp = (v: number, limit: number, least = 0) => Math.min(limit, Math.max(least, v));
 function text(node: Element, value: string) {
   if (node.textContent !== value) node.textContent = value;
 }
@@ -104,10 +117,17 @@ export function orders(
     lastSave = 0,
     dirty = false,
     speed = 1;
-  let followBlock = false,
+  // The sight rides with the leading raider until the player points somewhere else.
+  let following = false,
+    offRoad = false,
+    byKeys = false,
     overlay: Overlay = {},
     cursor: Point = [WIDTH / 2, HEIGHT / 2],
     selected = 0;
+  // A finger or button held on the map, and the click its release is about to make.
+  let press: { id: number; from: Point; ranger: boolean } | undefined,
+    pointer: Point = [-1, -1],
+    spent = 0;
   let notice = '',
     noticeUntil = 0,
     explainUntil = 0,
@@ -121,11 +141,11 @@ export function orders(
       <button data-order="forecast" title="Wave forecast and enemy armor" aria-label="Wave forecast and enemy armor">${icon('flag')}<span></span></button>
       <div class="pw-time"><button data-order="speed" title="Change speed (X)">1×</button><button data-order="pause" aria-label="Pause (P)" title="Pause (P)">${icon('pause')}</button><button data-order="exit" aria-label="Exit full screen" title="Exit full screen">${icon('exit')}</button></div>
     </header>
-    <div class="pw-stage"><canvas width="${WIDTH * 2}" height="${HEIGHT * 2}" aria-label="Battlefield"></canvas><div class="pw-sites" role="group" aria-label="Tower sites"></div><div class="pw-wheel" role="group" hidden></div></div>
-    <div class="pw-equipped" role="group" aria-label="Hero, road block and powers"></div>
+    <div class="pw-stage" tabindex="-1"><canvas width="${WIDTH * 2}" height="${HEIGHT * 2}" aria-label="Battlefield"></canvas><div class="pw-sites" role="group" aria-label="Tower sites"></div><div class="pw-wheel" role="group" hidden></div></div>
+    <div class="pw-equipped" role="group" aria-label="Ranger, road block and powers"></div>
     <div class="pw-message" role="status"></div>
-    <div class="pw-send"><button data-order="auto" title="Start waves automatically after five seconds (A)" aria-label="Auto waves" aria-pressed="false">Auto</button><button data-order="wave" class="pw-go" title="Send wave (W)"></button></div>
-    <div class="pw-aim" hidden><button data-order="cancel">Cancel</button><button data-order="confirm" class="pw-go"></button></div>
+    <div class="pw-send"><button data-order="auto" title="Auto: the next wave follows by itself (A)" aria-label="Auto waves" aria-pressed="${clock.auto}">Auto</button><button data-order="wave" class="pw-go">${icon('play')}<span></span></button></div>
+    <div class="pw-aim" hidden><button data-order="cancel" title="Cancel (C)">${icon('close')}Cancel</button></div>
     <div class="pw-cover" hidden><div><small></small><h3></h3><p></p><strong></strong><button class="pw-go" data-order="resume">Resume ${icon('arrow')}</button></div></div>
   </div>`;
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => wrap.querySelector<T>(selector)!;
@@ -142,10 +162,10 @@ export function orders(
     send = get('.pw-send');
   const wave = order('wave'),
     auto = order('auto'),
-    confirm = order('confirm'),
     pauseKey = order('pause'),
     pace = order('speed');
-  const lives = get('.pw-lives b'),
+  const waveLabel = wave.querySelector('span')!,
+    lives = get('.pw-lives b'),
     gold = get('.pw-gold b'),
     preview = get('[data-order="forecast"] span');
   const board = get('.pw-sites');
@@ -167,24 +187,18 @@ export function orders(
     };
     return el;
   });
-  const hero = key('intercept', 'Move hero', () => {
-    if (running) selectAim('Hero');
-  });
+  const hero = key('intercept', 'Move the ranger', () => selectAim('Hero'));
   hero.className = 'pw-hit';
-  // A roaming hero can stand exactly on a site. Keep the site on top and
-  // leave the dedicated Hero control available to move away.
+  // A roaming ranger can stand exactly on a site. Keep the site on top and
+  // leave the Ranger button available to move away.
   board.prepend(hero);
   const equipment = aims.map((name, i) => {
     const duration = name === 'Hero' ? 0 : name === 'Block' ? blockCooldown : spells[name].cooldown;
-    const label = `${name} · ${tips[name]}${duration ? ` · ${duration}s cooldown` : ''} (${shortcuts[i]})`;
+    const label = `${name === 'Hero' ? 'Ranger' : name} · ${tips[name]}${duration ? ` · ${duration}s cooldown` : ''} (${shortcuts[i]})`;
     const el = key(name, label, () => selectAim(name));
+    el.setAttribute('aria-pressed', 'false');
     el.innerHTML = `${icon(name)}<span></span><b></b>`;
     el.querySelector('span')!.textContent = name === 'Hero' ? 'Ranger' : name;
-    if (name === 'Hero') {
-      const note = document.createElement('em');
-      note.textContent = 'auto-fights';
-      el.querySelector('span')!.after(note);
-    }
     equipped.append(el);
     return { el, name, counter: el.querySelector('b')! };
   });
@@ -192,14 +206,19 @@ export function orders(
     notice = value;
     noticeUntil = performance.now() + time;
   }
+  /** For the player who seems lost: shown on a small landscape screen as well. */
+  function explain(value: string, time = 3500) {
+    noticeFor(value, time);
+    explainUntil = noticeUntil;
+  }
   function clear() {
-    followBlock = false;
+    following = offRoad = byKeys = false;
+    press = undefined;
     overlay = {};
     wheel.hidden = true;
     wheel.replaceChildren();
     aimBar.hidden = true;
     board.inert = false;
-    equipped.hidden = false;
     send.hidden = false;
     field.classList.remove('pw-targeting');
     notice = '';
@@ -214,15 +233,14 @@ export function orders(
   function command(cmd: Command, success: string) {
     if (!running || dead || b.result) return false;
     if (!apply(b, cmd)) {
-      noticeFor('Order unavailable');
+      noticeFor('Not there. Try another spot');
       update();
       return false;
     }
     const { site, aim } = overlay;
     clear();
     noticeFor(success);
-    if (cmd.type === 'launch') clock.advance(performance.now(), false);
-    else if ('site' in cmd) tableSound('pinewatch', cmd);
+    if ('site' in cmd) tableSound('pinewatch', cmd);
     save();
     dirty = false;
     draw();
@@ -275,7 +293,8 @@ export function orders(
       kind?: (typeof kinds)[number],
     ) {
       const el = key(name, `${name} · ${price} gold · ${detail}`, () => {
-        if (overlay.site === site && wheel.contains(el)) command(cmd, `${name} · ${detail}`);
+        if (overlay.site === site && wheel.contains(el))
+          command(cmd, cmd.type === 'build' ? `${name} built` : `${name} · ${detail}`);
       });
       el.dataset.cost = String(price);
       el.innerHTML = `${kind ? icon(kind) : ''}<b></b><span></span><strong>${icon('coin')}<span></span></strong>`;
@@ -334,7 +353,7 @@ export function orders(
       targetKey.setAttribute('aria-label', `Target ${tower.priority}. Change priority`);
       const back = refund(tower);
       const sell = key('sell', `Sell for ${back} gold`, () => {
-        if (overlay.site === site && wheel.contains(sell)) command({ type: 'sell', site }, `Sold · +${back} gold`);
+        if (overlay.site === site && wheel.contains(sell)) command({ type: 'sell', site }, `Sold for ${back} gold`);
       });
       if (b.towers.filter(Boolean).length === 1)
         sell.dataset.cost = String(Math.min(...kinds.map((k) => tools[k].cost)) - back);
@@ -352,75 +371,153 @@ export function orders(
         close
       ).focus({ preventScroll: true });
   }
-  function selectAim(aim: Aim) {
+  // Pick up the ranger, a block or a power. The next tap on the map puts it down.
+  function selectAim(aim: Aim, keys = document.activeElement?.matches(':focus-visible') ?? false) {
     if (!running || order(aim).disabled) return;
+    if (overlay.aim === aim) return cancel();
     clear();
     overlay = { aim };
+    byKeys = keys;
     aimBar.hidden = false;
     send.hidden = true;
-    equipped.hidden = true;
     board.inert = true;
     field.classList.add('pw-targeting');
-    confirm.textContent = aim === 'Hero' ? 'Move' : aim === 'Block' ? 'Block' : `Cast ${aim}`;
-    followBlock = aim === 'Block';
-    if (!followBlock) placeSight(aim === 'Hero' ? b.hero.at : leadAim(b));
+    cursor = b.hero.at;
+    if (aim !== 'Hero') following = true;
+    // A tap needs no sight on the ranger's own feet. The arrow keys need somewhere to start.
+    else if (keys) placeSight(cursor);
     draw();
-    confirm.focus({ preventScroll: true });
+    stage.focus({ preventScroll: true });
   }
-  function target(point: Point) {
+  function target(at: Point) {
     if (!overlay.aim) return;
-    followBlock = false;
-    placeSight(point);
+    following = false;
+    placeSight(at);
     draw();
+  }
+  function point(at: Point) {
+    byKeys = false;
+    target(at);
   }
   function placeSight(point: Point) {
     cursor = point;
     const road = project(b.map, point);
-    const valid = overlay.aim !== 'Block' || road.gap <= 60;
-    overlay.cursor = overlay.aim === 'Block' && valid ? road.at : point;
-    confirm.disabled = !valid;
+    offRoad = overlay.aim === 'Block' && road.gap > 60;
+    overlay.cursor = overlay.aim === 'Block' && !offRoad ? road.at : point;
   }
+  function place() {
+    const { aim, cursor: at } = overlay;
+    if (!running || !aim || !at) return;
+    // Setting the ranger down where it stands is a change of mind.
+    if (aim === 'Hero') return gap(at, b.hero.to) < 1 ? cancel() : command({ type: 'move', at }, 'Ranger on the way');
+    if (aim !== 'Block') return command({ type: 'cast', at, power: aim }, `${aim} cast`);
+    if (!offRoad) command({ type: 'block', at }, 'Road blocked');
+    else {
+      noticeFor('Not on the road. Tap the road');
+      update();
+    }
+  }
+  function spot(event: MouseEvent): Point {
+    const r = canvas.getBoundingClientRect();
+    return [((event.clientX - r.left) * WIDTH) / r.width, ((event.clientY - r.top) * HEIGHT) / r.height];
+  }
+  const within = ([x, y]: Point) => x >= 0 && y >= 0 && x <= WIDTH && y <= HEIGHT;
+  // Lifting the finger puts the order down, so it can slide to an exact spot first.
+  // The ranger can also be dragged straight from where it stands.
+  stage.addEventListener(
+    'pointerdown',
+    (event) => {
+      spent = 0;
+      if (!running || !event.isPrimary || event.button !== 0) return;
+      const from: Point = [event.clientX, event.clientY];
+      if (overlay.aim) {
+        press = { id: event.pointerId, from, ranger: false };
+        stage.setPointerCapture(event.pointerId);
+        point(spot(event));
+      } else if (event.target === hero) press = { id: event.pointerId, from, ranger: true };
+    },
+    opts,
+  );
+  stage.addEventListener(
+    'pointermove',
+    (event) => {
+      const now: Point = [event.clientX, event.clientY];
+      // Browsers repeat a still pointer after the page moves under it. That is not aiming.
+      if (!running || !event.isPrimary || !gap(now, pointer)) return;
+      pointer = now;
+      if (press?.ranger && !overlay.aim && gap(press.from, now) > DRAG) {
+        const held = press;
+        selectAim('Hero', false);
+        press = held;
+        stage.setPointerCapture(held.id);
+      }
+      if (overlay.aim && (press || event.pointerType === 'mouse') && within(spot(event))) point(spot(event));
+    },
+    opts,
+  );
+  stage.addEventListener(
+    'pointerup',
+    (event) => {
+      if (press?.id !== event.pointerId) return;
+      press = undefined;
+      if (!running || !overlay.aim) return;
+      // The click that follows belongs to this tap, not to whatever is now under it.
+      spent = performance.now() + 500;
+      // Sliding off the map keeps the order in hand.
+      if (!within(spot(event))) return;
+      point(spot(event));
+      place();
+    },
+    opts,
+  );
+  stage.addEventListener('pointercancel', () => (press = undefined), opts);
+  field.addEventListener(
+    'click',
+    (event) => {
+      if (performance.now() >= spent) return;
+      spent = 0;
+      event.stopPropagation();
+      event.preventDefault();
+    },
+    { ...opts, capture: true },
+  );
   stage.addEventListener(
     'click',
     (event) => {
       if (!running || event.target !== canvas) return;
-      const r = canvas.getBoundingClientRect();
-      const point: Point = [
-        ((event.clientX - r.left) * WIDTH) / r.width,
-        ((event.clientY - r.top) * HEIGHT) / r.height,
-      ];
-      if (overlay.aim) return target(point);
+      const at = spot(event);
+      if (overlay.aim) {
+        point(at);
+        return void place();
+      }
       if (overlay.site !== undefined) return cancel();
-      const i = map.sites.findIndex((p) => gap(point, p) < 36);
+      const i = map.sites.findIndex((p) => gap(at, p) < 36);
       if (i !== -1) return open(i, false);
-      if (!hero.hidden && gap(point, b.hero.at) < 30) selectAim('Hero');
+      if (!hero.hidden && gap(at, figure(b.hero.at)) < 36) return selectAim('Hero');
+      if (!b.hero.revive && b.towers.some(Boolean)) explain('To move the ranger, tap it first');
     },
     opts,
   );
-  function commitAim() {
-    const { aim, cursor: at } = overlay;
-    if (!running || !aim || !at || confirm.disabled) return;
-    if (aim === 'Hero') command({ type: 'move', at }, 'Hero dispatched');
-    else if (aim === 'Block') command({ type: 'block', at }, 'Road blocked');
-    else command({ type: 'cast', at, power: aim }, `${aim} cast`);
-  }
-  confirm.onclick = commitAim;
   order('cancel').onclick = cancel;
   function launch() {
-    if (!running || !canLaunch(b)) return;
-    if (command({ type: 'launch' }, `Wave ${b.wave + 1} underway`)) {
-      noticeFor('Your ranger fights raiders inside the teal circle by itself. Tap Ranger to move it.', 6000);
-      explainUntil = noticeUntil;
-      update();
-    }
+    // An open menu or a ranger in hand stays as it is: the wave does not need the screen.
+    if (!running || !apply(b, { type: 'launch' })) return;
+    clock.advance(performance.now(), true, false);
+    if (b.wave === 1)
+      explain('Your ranger fights by itself. Tap it to move it.', 7000);
+    save();
+    dirty = false;
+    draw();
   }
   wave.onclick = launch;
+  // Only an idle table counts down. Choosing a tower or a spot holds the wave back.
+  const idle = () => canLaunch(b) && overlay.site === undefined && !overlay.aim;
   auto.onclick = () => {
     if (!running) return;
     clock.toggle();
-    clock.advance(performance.now(), canLaunch(b));
+    clock.advance(performance.now(), b.live, idle());
     auto.setAttribute('aria-pressed', String(clock.auto));
-    noticeFor(clock.auto ? 'Auto · 5 seconds between waves' : 'Manual waves');
+    explain(clock.auto ? 'Auto on: the next wave follows by itself' : 'Auto off: press Start for each wave');
     update();
   };
   pace.onclick = () => {
@@ -525,36 +622,31 @@ export function orders(
     }
     const ready = canLaunch(b);
     wave.disabled = !ready;
+    wave.title = ready ? `Start wave ${number} (W)` : '';
     text(
-      wave,
-      b.live
-        ? `Wave ${b.wave}`
-        : ready
-          ? `Send ${b.wave + 1}${clock.seconds ? ` · ${clock.seconds}s` : ''}`
-          : 'Build first',
+      waveLabel,
+      b.live ? `Wave ${b.wave}` : ready ? `Start${clock.seconds ? ` · ${clock.seconds}s` : ''}` : 'Build first',
     );
     const { aim, site } = overlay;
     const prompt = aim
-      ? confirm.disabled
-        ? 'Choose a point on the road'
-        : aim === 'Hero'
-        ? 'Tap a spot, then Move. The ranger guards the circle there by itself.'
-        : `${tips[aim]} · Tap to aim, then confirm`
+      ? byKeys
+        ? `Arrow keys to aim, Enter to ${aim === 'Hero' ? 'go' : aim === 'Block' ? 'block' : 'cast'}`
+        : asks[aim]
       : site !== undefined
         ? b.towers[site]
           ? b.towers[site]!.branch === null
-            ? 'Choose a path or change target'
+            ? 'Choose an upgrade'
             : towerLevel(b.towers[site]!) < maxLevel
-              ? 'Upgrade, sell or change target'
-              : 'Max level · sell or change target'
+              ? 'Upgrade or sell'
+              : 'This tower is as strong as it gets'
           : 'Choose a tower'
-        : !b.towers.some(Boolean)
-          ? 'Tap a site to build'
-          : b.live
-            ? b.hero.revive
-              ? `Ranger down · back in ${Math.ceil(b.hero.revive)}s`
-              : `Ranger Lv ${b.hero.level} · ${Math.ceil(b.hero.hp)}/${b.hero.maxHp} HP · guards its circle on its own`
-            : map.hazard.effect;
+        : b.live
+          ? b.hero.revive
+            ? `Ranger down · back in ${Math.ceil(b.hero.revive)}s`
+            : `Ranger Lv ${b.hero.level} · ${Math.ceil(b.hero.hp)}/${b.hero.maxHp} HP`
+          : clock.rolling
+            ? 'Build or upgrade. The next wave follows by itself'
+            : 'Build or upgrade, then press Start';
     if (b.hero.level > rank) {
       rank = b.hero.level;
       riseUntil = performance.now() + 2500;
@@ -563,18 +655,19 @@ export function orders(
       tableSound('pinewatch', { type: 'upgrade' });
     }
     overlay.levelUp = performance.now() < riseUntil;
-    const needsHero = b.wave === 0 && project(b.map, b.hero.at).gap >= 28;
-    const firstOrder = !aim && site === undefined && b.wave === 0 && (needsHero || !ready);
-    field.classList.toggle('pw-guide', firstOrder);
-    const guide = !needsHero
-      ? 'Tap a numbered site to build a tower'
-      : ready
-        ? 'Place your hero on the road'
-        : 'Place your hero on the road and build a tower';
+    // Until the first wave, one line says what to do next.
+    const opening = !aim && site === undefined && b.wave === 0;
+    field.classList.toggle('pw-guide', opening);
+    const guide = !b.towers.some(Boolean)
+      ? 'Tap a number to build a tower'
+      : project(b.map, b.hero.at).gap >= 28
+        ? 'Move your ranger near the road, or press Start'
+        : 'Build more, or press Start';
     // Small landscape screens hide the status line; this one has to be seen.
     field.classList.toggle('pw-explain', performance.now() < explainUntil);
-    text(message, firstOrder ? guide : notice && performance.now() < noticeUntil ? notice : prompt);
+    text(message, notice && performance.now() < noticeUntil ? notice : opening ? guide : prompt);
     for (const { el, name, counter } of equipment) {
+      if (el.getAttribute('aria-pressed') !== String(aim === name)) el.setAttribute('aria-pressed', String(aim === name));
       const left = Math.ceil(name === 'Hero' ? b.hero.revive : b.cooldown[name]);
       el.disabled = left > 0 || (name !== 'Hero' && !b.live);
       text(counter, left > 0 ? `${left}s` : name === 'Hero' ? `Lv ${b.hero.level}` : '');
@@ -582,7 +675,7 @@ export function orders(
     for (const el of wheel.querySelectorAll<HTMLButtonElement>('[data-cost]'))
       el.disabled = Number(el.dataset.cost) > b.gold;
     hero.hidden = b.hero.revive > 0;
-    if (!hero.hidden) position(hero, b.hero.at);
+    if (!hero.hidden) position(hero, figure(b.hero.at));
     sites.forEach((el, i) => {
       const tower = b.towers[i];
       const name = tower
@@ -597,7 +690,7 @@ export function orders(
   }
   function draw() {
     overlay.levelUp = performance.now() < riseUntil;
-    if (followBlock) placeSight(leadAim(b, speed));
+    if (following) placeSight(leadAim(b, overlay.aim === 'Block' ? speed : undefined));
     ctx.save();
     ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
@@ -626,12 +719,13 @@ export function orders(
       }
     }
     if (live !== b.live) {
-      clear();
+      // A power has nothing left to hit. An open menu or a ranger in hand carries on.
+      if (overlay.aim && overlay.aim !== 'Hero') clear();
       save();
       dirty = false;
     }
     if (overlay.aim === 'Hero' && b.hero.revive > 0) clear();
-    if (clock.advance(now, canLaunch(b))) launch();
+    if (clock.advance(now, b.live, idle())) launch();
     if (dirty && now - lastSave >= 1000) {
       save();
       dirty = false;
@@ -680,7 +774,7 @@ export function orders(
     playMusic('pinewatch');
     prev = lastSave = performance.now();
     bank = 0;
-    clock.advance(prev, canLaunch(b));
+    clock.advance(prev, b.live, idle());
     layout();
     sites[selected].focus({ preventScroll: true });
     raf = requestAnimationFrame(frame);
@@ -688,6 +782,7 @@ export function orders(
   pauseKey.onclick = () => pause();
   order('forecast').onclick = () => pause(true);
   order('resume').onclick = resume;
+  order('resume').after(reportButton('pw-report'));
   function keyboard(e: KeyboardEvent) {
     if (
       dead ||
@@ -722,8 +817,10 @@ export function orders(
       const step = e.shiftKey ? 4 : 20,
         dx = [-1, 1, 0, 0][direction],
         dy = [0, 0, -1, 1][direction];
-      if (overlay.aim)
+      if (overlay.aim) {
+        byKeys = true;
         return target([clamp(cursor[0] + dx * step, WIDTH), clamp(cursor[1] + dy * step, HEIGHT)]);
+      }
       if (!wheel.hidden) {
         const buttons = Array.from(wheel.querySelectorAll<HTMLButtonElement>('button:enabled'));
         buttons[
@@ -736,14 +833,14 @@ export function orders(
       }
       return;
     }
-    if (k === 'enter' && overlay.aim && (focus === confirm || focus === document.body)) {
+    if ((k === 'enter' || k === ' ') && overlay.aim && [stage, document.body, order(overlay.aim)].includes(focus as HTMLElement)) {
       e.preventDefault();
-      return commitAim();
+      return void place();
     }
     const i = shortcuts.indexOf(k.toUpperCase());
     if (i >= 0) {
       e.preventDefault();
-      return selectAim(aims[i]);
+      return selectAim(aims[i], true);
     }
     const action = ({ a: auto, x: pace, w: wave, f: order('forecast') } as Record<string, HTMLButtonElement>)[
       k

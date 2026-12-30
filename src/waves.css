@@ -36,9 +36,10 @@ html:not(.pp-focus) .pp-room .arc.field-desktop.arc-live[data-running='true'] {
 .field-auto::before {
   content: '○';
 }
+/* Auto is normally on. It stays quiet so that Start is the one bright button. */
 .arc.arc-live.arc-defense .arc-hud .field-auto[aria-pressed='true'] {
-  background: #ffcf64;
-  color: #183832;
+  border-color: #ffcf64;
+  color: #ffcf64;
 }
 .field-auto[aria-pressed='true']::before {
   content: '✓';

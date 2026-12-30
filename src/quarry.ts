@@ -437,6 +437,8 @@ function shoot(s: Keep, i: number, tier: number, bonus: number, rank: number[], 
     }
   }
 }
+/** The wave on screen: the one being played, or the one Start begins. */
+const coming = (s: Keep) => (s.live || done(s) ? s.wave : Math.min(9, s.wave + 1));
 function strip(s: Keep) {
   const crystal = blocks.includes(s.selected);
   const previewCell = s.fuse?.cell ?? (crystal ? s.selected : undefined);
@@ -455,20 +457,20 @@ function strip(s: Keep) {
     ? [
         !stock(s) ? 'Spent' : waiting ? `${waiting.time.toFixed(1)} s` : mode,
         recall ? 'Recall warden' : 'Send warden',
-        'Track lead',
+        'Find leader',
       ]
     : [
         crystal
           ? s.trap === s.selected
-            ? 'Disarm'
-            : 'Arm seam'
+            ? 'Remove trap'
+            : 'Set trap'
           : locked
             ? 'Locked'
             : tier === top
               ? 'Max level'
               : `${['Wall', 'Cannon'][tier] ?? 'Upgrade'} · ${costs[tier]}`,
         `Sell ${refund[tier] || ''}`,
-        `Wave ${Math.min(9, s.wave + 1)} ▶`,
+        'Start ▶',
       ];
   return { locked, waiting, actions, tier, crystal, mode, help, feedback, recall, cut, hit };
 }
@@ -479,7 +481,7 @@ export function quarryOrders(s: Keep): FieldOrders {
   const alert = rush ? 'Guard rush · add a detour!' : '';
   if (fitting(s))
     return {
-      title: `${tile} · ${alert || 'Mount a weapon'} · ${costs[1]} ore${s.ore < costs[1] ? ' · Need more ore' : ''}`,
+      title: `${tile} · ${alert || 'Add a weapon'} · ${costs[1]} ore${s.ore < costs[1] ? ' · Need more ore' : ''}`,
       actions: [
         ...arsenal.map((gun, i) => ({
           label: `${gun.name} ${costs[1]} ore · ${gun.role}`,
@@ -489,7 +491,7 @@ export function quarryOrders(s: Keep): FieldOrders {
           disabled: s.ore < costs[1],
         })),
         { label: `Sell +${refund[1]}`, shortcut: 'KeyV', x: 575, y: 532 },
-        { label: `Wave ${Math.min(9, s.wave + 1)}`, x: 575, y: 583 },
+        { label: `Start wave ${coming(s)}`, x: 575, y: 583 },
       ],
     };
   const gun = arsenal[weapon(s, s.selected)];
@@ -542,7 +544,7 @@ export function quarryOrders(s: Keep): FieldOrders {
         disabled: !crystal && (locked || tier === top || s.ore < costs[tier]),
       },
       { label: sell, shortcut: 'KeyV', x: 322, y: 560, disabled: tier < 1 },
-      { label: `Wave ${Math.min(9, s.wave + 1)}`, x: 515, y: 560 },
+      { label: `Start wave ${coming(s)}`, x: 515, y: 560 },
     ],
   };
 }
@@ -565,18 +567,18 @@ export function quarrySite(s: Keep): Site {
   if(i===gate || i===keep) return {center,title,choices};
   if(tier >= 2) {
     const buy: SiteChoice = tier < top
-      ? {...action(0,'Upgrade',String(costs[tier])),detail:gain(weapon(s,i),tier)}
+      ? {...action(0,'Upgrade',`${costs[tier]} ore`),detail:gain(weapon(s,i),tier)}
       : {...action(0,'Max',`Lv ${levels}`),detail:'Highest level'};
-    return {center,title,choices:[buy,action(1,'Sell','+'+refund[tier])]};
+    return {center,title,choices:[buy,action(1,'Sell',`+${refund[tier]} ore`)]};
   }
   let preview: number[] | undefined;
-  let caption = 'Mount a weapon · ore';
+  let caption = 'Add a weapon';
   if(!tier) {
     const grid=s.grid.slice();grid[i]=1;
     const next=routes(grid);
     const was=progress(routes(s.grid))[keep];
     const now=progress(next)[keep];
-    caption=now<0?'Leave a path':was===now?`Route stays ${was} · ore`:`Route ${was} → ${now} · ore`;
+    caption=now<0?'Leave a path':was===now?`Road stays ${was} steps`:`Road ${was} → ${now} steps`;
     preview=[];
     if(now>=0) for(let at=gate;at!==keep;at=next[at])preview.push(at);
     if(now>=0)preview.push(keep);
@@ -587,9 +589,9 @@ export function quarrySite(s: Keep): Site {
     const taps: [number,number][]=[];
     if(!tier)taps.push([126,560]);
     taps.push([64+k*128,560]);
-    choices.push({name:gun.name,price:String(price),detail:gun.role,disabled:blocked||s.ore<price,taps});
+    choices.push({name:gun.name,price:`${price} ore`,detail:gun.role,disabled:blocked||s.ore<price,taps});
   });
-  choices.push(tier?action(4,'Sell','+'+refund[1]):{...action(0,'Wall',String(costs[0])),disabled:blocked||s.ore<costs[0],detail:'Blocks a tile'});
+  choices.push(tier?action(4,'Sell',`+${refund[1]} ore`):{...action(0,'Wall',`${costs[0]} ore`),disabled:blocked||s.ore<costs[0],detail:'Blocks a tile'});
   return {center,title:caption,choices,preview};
 }
 
@@ -603,8 +605,8 @@ export const quarry: Cabinet<Keep> = {
   blurb: 'Turn a sandstone quarry into a winding maze of defenses.',
   pitch:
     'Build a maze and fit each wall with a cannon, mortar, frost crystal or bolt launcher. Slow a crowd into mortar range or catch runners at the bends.',
-  controls: { left: 'Left', right: 'Right', up: 'Up', down: 'Down', a: 'Build / fire', b: 'Wave' },
-  hint: 'Arrows select · Space build / fire · 1–4 mount weapon · H send warden · X wave / track · V sell',
+  controls: { left: 'Left', right: 'Right', up: 'Up', down: 'Down', a: 'Build / fire', b: 'Start / find leader' },
+  hint: 'Arrows pick a tile · Space build / fire · 1–4 add a weapon · H send warden · X start / find leader · V sell',
   rules: [
     'Keep the raiders out of the castle at the right edge for nine waves. The bright footprints show the shortest route from the left gate. You start with five lives.',
     'Your warden fights raiders for you. During a wave he walks out from the keep to meet the leader, strikes with his hammer, knocks him back and knocks a guard’s shield aside. He cannot hold a wave alone.',
@@ -612,7 +614,7 @@ export const quarry: Cabinet<Keep> = {
     'The warden ranks up as he lands blows: level 2 after 10, level 3 after 28, level 4 after 55. He hits harder and faster, grows, and from level 3 strikes two raiders at once. The badge shows his level and the ring around it fills as the next swing readies.',
     'Tap a tile to see the route and prices. The dashed line previews a detour. A mounted weapon on bare ground includes the wall in its price. Tap away to cancel.',
     'Before a wave, tap a tile or use the arrows. Build a wall for 10 ore to change the route. You must leave a path. Crystal boulders are permanent.',
-    'Pick a turquoise rock and press Space or Arm seam between waves. One free trap per wave: move it by arming another rock, or choose it again to disarm. The first raider on a lit tile trips every lit tile. Send the road across a long seam, or save it for the guarded stretch.',
+    'Tap a turquoise rock between waves and choose Set trap (or press Space). One free trap per wave: move it by choosing another rock, or choose it again to remove it. The first raider on a lit tile trips every lit tile. Send the road across a long seam, or save it for the guarded stretch.',
     'Seams run four tiles in each straight direction. Walls, cannons, rocks and gates stop the cracks. In combat you can spend a charge to fire any crystal after the usual fuse. The center of each raider decides the hit. Ordinary ground still blasts in a circle.',
     'End a seam with a weapon instead of a wall to catch its energy. The lightning badge shows a link. When the rock fires, linked guns fire twice as fast and ignore drilling for 1.6 seconds. Only the latest seam powers guns; rapid fire still wins at triple speed.',
     'On waves 3, 6 and 9 a foreman stops at the striped third step to drill, then again at step nine in the final wave. A completed drill jams nearby guns for two seconds. Stun him during the windup, run rapid fire through the jam or build outside the rings.',
@@ -627,7 +629,7 @@ export const quarry: Cabinet<Keep> = {
     'During a wave, tap a tile or move with the arrows. Space or the left button lights a fuse there. Aim ahead: after 0.7 seconds the blast hurts and stuns everyone in the ring. On a weapon, the same action triples its firing speed for three seconds instead. X jumps to the leading raider.',
     'From wave five each crew is sturdier than the last. Mix at least two weapons, build a detour and spend your charges, or the keep will fall.',
     'Two charges per wave, three from wave six. The blast widens on wave four. Fast runners wear turquoise scarves; every third wave ends with a heavy foreman. The top sign shows who is next. A red frame means a raider is close to the castle.',
-    'Send the wave with X. Your weapons fire automatically. The map locks while raiders are moving. Each defeat earns 2 ore plus a bonus after each wave.',
+    'Tap Start or press X to begin a wave. Your weapons fire automatically. The map locks while raiders are moving. Each defeat earns 2 ore plus a bonus after each wave.',
   ],
   initial: () => ({
     grid: Array.from({ length: N }, (_, i) => (blocks.includes(i) ? -1 : 0)),
@@ -644,7 +646,7 @@ export const quarry: Cabinet<Keep> = {
     live: false,
   }),
   result: done,
-  status: (s) => `Wave ${s.wave}/9 · ${s.ore} ore · ${s.lives} ♥`,
+  status: (s) => `Wave ${coming(s)}/9 · ${s.ore} ore · ${s.lives} ♥`,
   valid(x) {
     const s = x as Keep;
     return (
@@ -944,13 +946,15 @@ export const quarry: Cabinet<Keep> = {
       : '';
     if (danger) box(111, 5, 418, 39, '#ab2d26', 19);
     const guards = (s.live ? s.wave : s.wave + 1) >= shieldWave && !done(s);
+    // The first board says what to do. Later signs report on the road.
+    const opening = !s.live && s.wave === 0 && !s.grid.some((tier) => tier > 0);
     let tip = '';
     if (drilling) tip = `Blast the drill! ${drilling.drill!.toFixed(1)} s`;
     else if (s.jam) tip = `Jammed · use rapid fire · ${s.jam.time.toFixed(1)} s`;
     else if (s.pulse && linked(s).size) tip = `Crystal surge · linked guns 2× · ${s.pulse.time.toFixed(1)} s`;
     else if (!s.live && !s.note) {
       if (crystal && cut)
-        tip = `Seam crosses ${[...cut].filter((i) => road.has(i)).length} road tiles · first entry trips`;
+        tip = `A trap here hits ${[...cut].filter((i) => road.has(i)).length} road tiles`;
       else if (guards && express(road.size)) tip = 'Guard rush! Block the road to force a detour';
       else if (fitting(s)) tip = `Choose a weapon · ${costs[1]} ore each`;
       else if (tier >= 2) {
@@ -969,14 +973,23 @@ export const quarry: Cabinet<Keep> = {
             : `Guards: blast or extend past ${shieldSteps} steps`;
     }
     // Say what the man on the road is for, before and during the first waves.
-    if (!tip && !s.note && n <= 2 && !done(s)) tip = 'Your warden fights raiders. Mid-wave, tap a tile to send him.';
+    if (!tip && !s.note && n <= 2 && !done(s))
+      tip = opening
+        ? 'Stop the raiders before they reach the castle'
+        : s.live
+          ? 'Tap a tile to send your warden there'
+          : 'Your warden fights too. In a wave, tap a tile to send him'
     word(
       320,
       tip ? 22 : 33,
       s.live
         ? `${s.mobs.length + s.queue} left · ${preview} · Charges: ${stock(s)}`
-        : [
-            `Route · ${road.size} steps · +${power}% damage`,
+        : opening && !s.note
+          ? 'Tap a tile to build a weapon'
+          : s.wave === 0 && !s.note
+            ? 'Build more, or press Start'
+            : [
+            `Road · ${road.size} steps${power ? ` · +${power}% damage` : ''}`,
             'Earn more ore to build',
             'Leave a path through the quarry',
           ][s.note],

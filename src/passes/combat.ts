@@ -115,7 +115,7 @@ export function forecast(b: Battle): string {
       const cost = kind === 'Warden'
         ? ` (elite −${stats[kind].leak})`
         : kind === 'Ram' ? ` (−${stats[kind].leak})` : '';
-      return `${n} ${kind}${cost}`;
+      return `${n} ${kind}${n > 1 ? 's' : ''}${cost}`;
     });
     return (name ? `${name}: ` : '') + groups.join(' · ');
   });

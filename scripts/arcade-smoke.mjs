@@ -74,8 +74,11 @@ export async function cabinets(p, url, dir, ids, capture = false) {
     const initial = await read();
     const before = initial.slots['solo:' + id];
     if (await p.locator('.arc').count()) {
-      assert.equal(await p.locator('.arc').getAttribute('data-running'), 'false');
-      await click('.arc-cover');
+      if (id === 'lanes' || id === 'quarry') assert(!(await p.locator('.arc-cover').isVisible()), id + ' opens on the board');
+      else {
+        assert.equal(await p.locator('.arc').getAttribute('data-running'), 'false');
+        await click('.arc-cover');
+      }
       await p.waitForTimeout(100);
       if (id === 'pinewatch') {
         await pointing(223,323);
@@ -85,7 +88,7 @@ export async function cabinets(p, url, dir, ids, capture = false) {
         await click('.field-wave');
       } else if (id === 'lanes') {
         await pointing(63,120);
-        await click('.field-item[aria-label^=Wick]');
+        await click('.field-item[aria-label^=Brighter]');
         await click('.field-wave');
       } else if (id === 'quarry') {
         await pointing(205,251);

@@ -63,6 +63,7 @@ const symbols = {
   star: '<path fill="currentColor" d="m16 1 4.6 9.4L31 12l-7.5 7.3 1.8 10.3L16 25l-9.3 4.6 1.8-10.3L1 12l10.4-1.6Z"/>',
   lock: '<path fill="none" stroke="currentColor" stroke-width="4" d="M9 16V9a7 7 0 0 1 14 0v7"/><path fill="currentColor" d="M5 13h22v16H5Z"/>',
   arrow: '<path fill="none" stroke="currentColor" stroke-width="4" d="M4 16h23M17 6l10 10-10 10"/>',
+  play: '<path fill="currentColor" stroke="currentColor" stroke-width="3" d="M9 5 26 16 9 27Z"/>',
   pause: '<path fill="currentColor" d="M7 5h6v22H7Zm12 0h6v22h-6Z"/>',
   exit: '<path fill="none" stroke="currentColor" stroke-width="3" d="M3 11h8V3m10 0v8h8M3 21h8v8m10 0v-8h8"/>',
   close: '<path stroke="currentColor" stroke-width="4" d="M6 6l20 20M6 26 26 6"/>',

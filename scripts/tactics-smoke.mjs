@@ -25,32 +25,16 @@ export async function tactics(p, dir) {
     await click(`[data-id="${id}"]`);
     assert(await p.locator('.pp-details .pp-trial').isVisible());
     await click('#play');
-    await click('.arc-cover');
+    if (await p.locator('.arc-cover').isVisible()) await click('.arc-cover'); // New defense games open on the board.
   };
   const leave = async () => {
-    if(await p.locator('.arc-live').count()) await click('.arc-pause');
+    if (await p.locator('.arc-pause').isVisible()) await click('.arc-pause');
     await click('#library');
     await p.waitForSelector('.ps-game');
   };
   const shot = async (id) => p.screenshot({ path: `${dir}/${id}.jpg`, quality: 94 });
   await p.setViewportSize({ width: 911, height: 679 });
-  await enter('pinewatch');
-  await press('Space');
-  await press('Space');
-  await press('ArrowDown');
-  const ordered = await pause('pinewatch');
-  assert.equal(ordered.towers[2].order, 1);
-  await click('.arc-cover');
-  await tap(223,323);
-  await p.getByRole('button',{name:/Volley/}).tap();
-  await click('.field-wave');
-  await p.waitForTimeout(2600);
-  await shot('orders');
-  const split = await pause('pinewatch');
-  assert.equal(split.towers[2].order, 2);
-  assert(split.live);
-  await leave();
-  console.log('tower orders: keyboard hunt → touch split');
+  // Pinewatch opens its own campaign: see passes-smoke.
   await enter('lanes');
   await press('KeyX');
   await p.waitForTimeout(1800);
@@ -79,7 +63,7 @@ export async function tactics(p, dir) {
   await press('ArrowLeft');
   await press('KeyV');
   await tap(205, 137);
-  await p.getByRole('button',{name:/Arm seam/}).tap();
+  await p.getByRole('button',{name:/Set trap/}).tap();
   const armed = await pause('quarry');
   assert.equal(armed.trap, 14);
   await p.reload();

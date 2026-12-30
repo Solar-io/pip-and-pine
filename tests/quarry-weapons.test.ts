@@ -27,7 +27,7 @@ test('Quarry wall offers four priced weapons and can still sell or launch', () =
     'Frost',
     'Bolts',
     'Sell',
-    'Wave',
+    'Start',
   ]);
   s.ore = 24;
   for (const a of quarryOrders(s).actions.slice(0, 4)) {

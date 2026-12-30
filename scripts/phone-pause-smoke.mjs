@@ -60,7 +60,7 @@ export async function phonePause(p, url, dir, { only } = {}) {
       if (watch) {
         await steady(`${label} campaign map`);
         await p.locator('[data-order="start"]').tap();
-      } else {
+      } else if (!['lanes', 'quarry'].includes(id)) { // Those two open on the board.
         await paused(`${label} start`, resume);
         await p.locator(resume).tap();
       }

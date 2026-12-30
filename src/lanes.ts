@@ -91,6 +91,18 @@ function fly(s: Lines, m: Moth, dt: number) {
   if (m.moon && gate === 475) m.turn = m.row < 2 ? m.row + 1 : m.row - 1;
 }
 const wick = (power: number) => 20 * power;
+/** The night on screen: the one being played, or the one Start begins. */
+const coming = (s: Lines) => (s.live || end(s) ? s.night : Math.min(8, s.night + 1));
+// One plain sentence before each night. Each names the next thing worth trying.
+const advice = [
+  'Moths are coming! Tap a lane to guard it',
+  'Tap a lane to spend oil on its lantern',
+  'In trouble? Tap Bloom to clear your lane',
+];
+const sign = (s: Lines) =>
+  s.night === 7
+    ? 'Moon Queen next! Shield every lane you can'
+    : advice[s.night] ?? 'Blue flower? Guard its lane to stop a turn';
 const shield = 15;
 function strip(s: Lines) {
   const charged = petals(s) >= full(s.night);
@@ -98,16 +110,16 @@ function strip(s: Lines) {
   const powered = s.live && ((!s.sweep && charged) || bend);
   const { power, guard } = s.lamps[s.row];
   const flower = !s.live
-    ? 'Night ' + Math.min(8, s.night + 1)
+    ? 'Start'
     : bend ? 'Bend here' : s.sweep ? 'In bloom' : 'Bloom';
   const help = !s.live
-    ? 'Start'
+    ? `Night ${coming(s)}`
     : bend
       ? 'X · Once'
       : s.sweep && !s.sweep.bent
         ? s.sweep.x < post
           ? 'Pass the star'
-          : 'Focus to bend'
+          : 'Pick a lane to bend'
         : powered
           ? 'Ready!'
           : `${petals(s)}/${full(s.night)} petals`;
@@ -115,7 +127,7 @@ function strip(s: Lines) {
     bend,
     charged,
     powered,
-    labels: ['Wick', 'Shield', flower, 'Refund'],
+    labels: ['Brighter', 'Shield', flower, 'Refund'],
     details: [
       power === 4 ? 'Max' : `${wick(power)} oil`,
       guard === 2 ? 'Full' : `${shield} oil`,
@@ -133,10 +145,10 @@ export function laneOrders(s: Lines): FieldOrders {
     s.live && !powered,
     power === 1,
   ];
-  let title = `Lane ${s.row + 1} · Wick ${power}/4 · Shields ${guard}/2`;
+  let title = `Lane ${s.row + 1} · Light ${power}/4 · Shields ${guard}/2`;
   if (s.sweep && !bend) title += ' · ' + details[2];
   const commands = labels.map((label, i) => `${label} ${details[i]}`);
-  if (!s.live) commands[2] = `Start ${labels[2]}`;
+  if (!s.live) commands[2] = `Start night ${coming(s)}`;
   else if (s.sweep) commands[2] = labels[2];
   else commands[2] = `Bloom ${petals(s)}/${full(s.night)}`;
   return {
@@ -152,7 +164,8 @@ export function laneOrders(s: Lines): FieldOrders {
 export function lampSite(s: Lines): Site {
   const {title,actions}=laneOrders(s);
   const {labels,details}=strip(s);
-  return {title,center:[63,120+s.row*101],choices:[0,1,3].map(i=>({name:labels[i],price:details[i],disabled:actions[i].disabled,taps:[[actions[i].x,520]]}))};
+  // Nothing to give back on a plain lantern, so nothing to explain.
+  return {title,center:[63,120+s.row*101],choices:(s.lamps[s.row].power > 1 ? [0,1,3] : [0,1]).map(i=>({name:labels[i],price:details[i],disabled:actions[i].disabled,taps:[[actions[i].x,520]]}))};
 }
 
 function act(s: Lines, kind: number) {
@@ -199,24 +212,24 @@ export const lanes: Cabinet<Lines> = {
   pitch:
     'Guard four garden terraces for eight nights. Read the moths’ flight paths, net them before they turn and steer a flower through the swarm to catch the Moon Queen.',
   rules: [
-    'Each lane has a lantern that fires automatically. Tap a lane or use Up and Down to focus the beam there. The selected lantern fires nearly three times faster.',
-    'With Space or the first button, buy a brighter wick for the selected lane. Each level increases damage. Left returns the last upgrade at full cost so you can move oil between lanes.',
-    'Right buys a shield for 15 oil. Each lantern holds two shields and one shield stops a moth. Every other breach costs one of your six hearts.',
-    'Press X again or tap Bloom to send a golden flower through your focused lane. It stuns and hits every moth it crosses. A brighter wick makes a stronger flower. Each night starts charged. Refill the petals by defeating moths in focus; change lanes between kills to earn two petals instead of one.',
-    'Orange swifts and, from night four, queens dive into the lane at the blue arrow. Focus that destination for the last 0.7 seconds before the fork to weave a net. A full blue iris keeps them in the old lane, hurts them and stuns them. Queens take half beam damage before a turn unless stunned.',
-    'When the flower passes the first gold star, change focus and press X or tap Bend once to change its lane. It keeps the original wick power. Aim ahead of a crossing or catch a second group. Night eight ends with the Moon Queen, who turns twice and costs two hearts if unshielded.',
+    'Each lane has a lantern that fires automatically. Tap a lane or use Up and Down to guard it. The lantern you guard fires nearly three times faster.',
+    'Tap a lane and choose Brighter, or press Space, to buy a stronger light for it with oil. Each level increases damage. Refund (Left) returns the last upgrade at full cost so you can move oil between lanes.',
+    'Shield (Right) costs 15 oil. Each lantern holds two shields and one shield stops a moth. Every other breach costs one of your six hearts.',
+    'During a night, tap Bloom or press X to send a golden flower down the lane you guard. It stuns and hits every moth it crosses. A brighter light makes a stronger flower. Each night starts charged. Refill the petals by defeating moths in the lane you guard; change lanes between kills to earn two petals instead of one.',
+    'Orange swifts and, from night four, queens dive into the lane at the blue arrow. Guard that lane for the last 0.7 seconds before the fork to weave a net. A full blue iris keeps them in the old lane, hurts them and stuns them. Queens take half beam damage before a turn unless stunned.',
+    'When the flower passes the first gold star, tap another lane, then tap Bend or press X once to send it there. It keeps its original strength. Aim ahead of a crossing or catch a second group. Night eight ends with the Moon Queen, who turns twice and costs two hearts if unshielded.',
     'The right edge shows the next two arrivals. Orange moths fly fast. From night three, crowned queens fly with extra health. From night five, Bloom takes four petals instead of three but hits harder. A red border warns of an unshielded breach.',
-    'Tap Night or press X to start each wave. Gold chevrons warn where the next moth will arrive. Survive eight nights.',
+    'Tap Start or press X to begin a night. Gold chevrons warn where the next moth will arrive. Survive eight nights.',
   ],
   controls: {
-    up: 'Focus up',
-    down: 'Focus down',
+    up: 'Lane up',
+    down: 'Lane down',
     left: 'Refund',
     right: 'Shield',
-    a: 'Wick',
-    b: 'Night / bloom / bend',
+    a: 'Brighter',
+    b: 'Start / bloom / bend',
   },
-  hint: '↑ ↓ Focus · ← Refund · → Shield · Space Wick · X Night / bloom / bend',
+  hint: '↑ ↓ Pick a lane · Space Brighter · → Shield · ← Refund · X Start / bloom / bend',
   initial: () => ({
     lamps: Array.from({ length: 4 }, () => ({ power: 1, guard: 0, cd: 0, flash: 0 })),
     row: 1,
@@ -295,7 +308,7 @@ export const lanes: Cabinet<Lines> = {
       s.live === ready(s)
     );
   },
-  status: (s) => `Night ${s.night}/8 · ${s.oil} oil · ${s.hp} ♥`,
+  status: (s) => `Night ${coming(s)}/8 · ${s.oil} oil · ${s.hp} ♥`,
   tap(s, x, y) {
     if (end(s) || x < 0 || x >= 660) return;
     if (y >= 70 && y < 475) s.row = Math.min(3, Math.floor((y - 70) / 101));
@@ -427,10 +440,8 @@ export const lanes: Cabinet<Lines> = {
         313,
         37,
         s.live
-          ? `${s.moths.length + s.queue} left  ·  ${flight(s)}  ·  ${s.sweep ? s.sweep.hits + (s.sweep.hits === 1 ? ' hit' : ' hits') : charged ? 'Bloom ready' : 'Focus to fill'}`
-          : s.night === 7
-            ? 'Moon Queen · Two forks · Shield a lane'
-            : 'Focus the blue flower to stop a turn',
+          ? `${s.moths.length + s.queue} left  ·  ${flight(s)}  ·  ${s.sweep ? s.sweep.hits + (s.sweep.hits === 1 ? ' hit' : ' hits') : charged ? 'Bloom ready' : `Bloom ${petals(s)}/${full(s.night)}`}`
+          : sign(s),
       );
     c.restore();
     for (const x of [10, 633]) {

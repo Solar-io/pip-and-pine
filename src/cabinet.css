@@ -77,6 +77,21 @@
     0 4px #965527,
     0 10px 18px #16120773;
 }
+.arc .arc-report {
+  position: absolute;
+  top: calc(50% + 46px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+/* Resume shares the middle with the advice to rotate. */
+@media (orientation: portrait) and (max-width: 600px) and (any-pointer: coarse) {
+  .arc .arc-report {
+    top: calc(50% + 64px);
+  }
+}
+.arc[data-running='true'] .arc-report {
+  display: none;
+}
 .arc-pad {
   padding: 12px 2px 5px;
 }

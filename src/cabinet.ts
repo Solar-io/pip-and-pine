@@ -8,6 +8,7 @@ import { runnerSetup } from './runner';
 import type { Run } from './runner/model';
 import { phonePlay } from './phone-play';
 import { duoKeys, duoPads } from './duo-pads';
+import { reportButton } from './bug';
 import { arcadeSound, playMusic } from './sound';
 import { itemNames } from './race/drive/items';
 import { bindTouch, classicGuides, touchArea, touchCoach, touchHint } from './touch';
@@ -20,7 +21,7 @@ export function cartridge(cabinet: Cabinet): Game {
     ...cabinet,
     cabinet,
     rules: ['pinewatch', 'quarry', 'lanes'].includes(cabinet.id)
-      ? ['Choose the next wave or night when ready. Auto starts each available wave after five seconds, even at 2×. Turn Auto off to stop the countdown, or select the wave to start early. Pause freezes the timer. Reopening a save starts in manual mode.', ...cabinet.rules]
+      ? [`Press Start when you are ready. With Auto on, each later wave follows by itself after ${cabinet.id === 'quarry' ? 'ten' : 'five'} seconds, even at 2×. An open menu holds it back, and Start skips the wait. Turn Auto off to start every wave yourself; this device remembers. A game you reopen always waits for you.`, ...cabinet.rules]
       : cabinet.rules,
     noUndo: true,
     turn: () => 0,
@@ -63,6 +64,7 @@ export function mount(
   cart: Cabinet,
   initial: unknown,
   save: (state: unknown, done: boolean) => void,
+  fresh = false,
 ): Session {
   const state = structuredClone(initial);
   const flight = cart.id === 'star' && campaign(state) ? state : null;
@@ -128,6 +130,8 @@ export function mount(
     };
     update();
     pauseButton.before(pace);
+    // Shown while the game is paused, under Resume.
+    cover.after(reportButton('arc-report'));
   }
   // Play listens until the game ends. The picture is laid out for as long as it is on the page.
   const abort = new AbortController(),
@@ -252,8 +256,8 @@ export function mount(
   const keysHint = cart.hint || [...(cart.controls.left ? ['Arrow keys to move'] : []), ...help].join(' · ');
   const touch = (before?.hint ?? touchHint(cart.id)) || ({
     pinewatch: 'Tap a site to build · Level 2 unlocks orders',
-    lanes: 'Tap a lane to focus · Tap Bend to steer a Bloom',
-    quarry: 'Tap a tile to build · Mid-wave, tap to send your warden',
+    lanes: 'Tap a lane to guard it · Tap Bloom to clear it',
+    quarry: 'Tap a tile to build · In a wave, tap to send your warden',
   } as Partial<Record<Cabinet['id'], string>>)[cart.id];
   const lesson = touch && navigator.maxTouchPoints ? touch : keysHint;
   phrases(hint, lesson);
@@ -491,6 +495,9 @@ export function mount(
     };
   }
   configure();
+  // A defense game stands still until Start, so a new one opens straight onto the board.
+  // One that is reopened may be in the middle of a wave: it waits for Resume.
+  if (defense) cover.firstElementChild!.textContent = '▶ Resume';
   window.addEventListener(
     'keydown',
     (e) => {
@@ -544,6 +551,7 @@ export function mount(
   window.addEventListener('pagehide', pause, opts);
   rest();
   paint();
+  if (defense && fresh) resume();
   return {
     pause,
     destroy() {

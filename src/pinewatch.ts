@@ -225,7 +225,7 @@ function strip(s: Watch, tower: Tower | null, count: number) {
   const max = tower?.level === 3;
   const buildable = !max && s.gold >= cost(s);
   const ready = s.live ? count > 0 : !end(s) && s.towers.some(Boolean);
-  let wave = ready ? `Send wave ${s.wave + 1}` : 'Build a tower first';
+  let wave = ready ? `Start wave ${s.wave + 1}` : 'Build a tower first';
   if (end(s)) wave = 'Game over';
   else if (s.live) {
     if (!shots(s)) wave = 'Signals spent';
@@ -286,13 +286,13 @@ export const pinewatch: Cabinet<Watch> = {
     'Defend the pass against ten waves of stone beetles with three kinds of towers. Split volleys across runners or hunt the king and stop his charge at the bridge.',
   rules: [
     'Tap a numbered clearing, choose an Archer, Frost or Ember tower, then tap Build. You start with 150 gold. A good first spot covers several turns of the trail.',
-    'Start each wave with Send wave. Archers hit quickly, frost slows enemies and ember blasts a group. Tap a built tower to upgrade it twice. You can build during a wave.',
+    'Press Start for the first wave. Archers hit quickly, frost slows enemies and ember blasts a group. Tap a built tower to upgrade it twice. You can build during a wave.',
     'At level two, tap an order card or use Up and Down to change tactics for free. Vanguard shoots the leader. Hunter aims for the toughest shell and hits chilled or marked targets 50% harder. Volley splits fire between the two leaders at 70% each. Frost chills both; Ember makes two blasts.',
     'At each red horn the prince and king charge for two seconds. Mark or Freeze before crossing to prevent the rush, or during it to stop it. Cover a horn with a Frost ring to turn its flag blue and prevent the charge. Frost hits also break it.',
     'During a wave, select a built tower and press X or tap the red button. The ring shows its reach. Spend one signal to Mark the strongest target for double damage for six seconds, Freeze every target in range, or Erupt for area damage. Erupt hits twice as hard against chilled beetles.',
     'Your towers share one signal each wave, two from wave four and three from wave seven. Upgrade a tower to strengthen its power. Orange runners resist Ember, horned beetles resist arrows and the king resists both. Frost or Mark removes these resistances. Watch the sky for the next beetles.',
     'Earn gold from defeated enemies and after each wave. The prince closes wave six. Like the king, he resists arrows and Ember. Build Frost beside your attackers or save signals to Mark him with an Archer. His escape costs one heart like any other beetle. If the king escapes on wave ten, you lose every heart.',
-    'Keyboard: left/right select a clearing, up/down choose a tower or order. Space builds or upgrades and X sends the next wave. P pauses.',
+    'Keyboard: left/right select a clearing, up/down choose a tower or order. Space builds or upgrades and X starts a wave. P pauses.',
   ],
   controls: {
     left: 'Previous',

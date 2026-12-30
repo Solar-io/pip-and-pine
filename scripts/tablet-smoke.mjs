@@ -80,9 +80,9 @@ export async function tabletPlay(p, url, dir, { only, sizes = tablets } = {}) {
       await p.reload();
       await p.locator(`[data-id="${id}"]`).first().tap();
       await p.locator('#play').tap();
-      const own = id === 'mudpie' || id === 'rumble', watch = id === 'pinewatch';
+      const own = id === 'mudpie' || id === 'rumble', watch = id === 'pinewatch', board = id === 'lanes' || id === 'quarry';
       const start = starts[id] ?? '.arc-cover span';
-      await p.waitForSelector(start);
+      await p.waitForSelector(board ? '.arc-live' : start); // Lantern Lines and Quarry Keep open on the board.
       const view = async (when) => {
         await wait(250);
         const seen = await p.evaluate(() => {
@@ -107,7 +107,7 @@ export async function tabletPlay(p, url, dir, { only, sizes = tablets } = {}) {
       else await view('before a run');
       if (dir) await p.screenshot({ path: `${dir}/${id}-${width}-start.png` });
       const halt = own ? pause[id] : watch ? pause.pw : pause.arc;
-      await press(start);
+      if (!board) await press(start);
       const was = await state(id);
       if (own) await wait(4500); // the starting lights
       await view('in play');

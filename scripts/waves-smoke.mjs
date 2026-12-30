@@ -1,19 +1,26 @@
 import assert from 'node:assert/strict';
 
 // Fresh offline page. Use wall-clock measurements: 2× combat must not speed up planning.
+// One Start begins a game; the next waves follow by themselves until Auto is turned off.
 export async function waves(p, dir, phone = false) {
   const click = async (sel) => (phone ? p.locator(sel).first().tap() : p.locator(sel).first().click());
   const shot = (name) => p.screenshot({ path: `${dir}/${name}.png` });
   const auto = p.locator('.field-auto');
   const wave = p.locator('.field-wave');
+  const count = p.locator('.wave-count');
+  const status = p.locator('.arc-hud strong');
   const board = p.locator('.arc-stage canvas');
-  for (const id of ['quarry', 'pinewatch', 'lanes']) {
+  for (const [id, wait, build, at] of [
+    ['quarry', 10, /Cannon/, [205 / 640, 251 / 510]],
+    ['lanes', 5, /Brighter/, [0.22, 0.46]],
+  ]) {
     const width = phone ? (id === 'quarry' ? 568 : 844) : 1300;
     const height = phone ? (id === 'quarry' ? 320 : 390) : 860;
     await p.setViewportSize({ width, height });
     await click(`[data-id=${id}]`);
     await click('#play');
-    await click('.arc-cover');
+    await p.waitForSelector('.arc-live');
+    assert(!(await p.locator('.arc-cover').isVisible()), 'a new game opens on the board');
     const b = await board.boundingBox();
     console.log(id, 'play area', b);
     await shot(`${id}-ready`);
@@ -32,79 +39,59 @@ export async function waves(p, dir, phone = false) {
       await p.waitForTimeout(250);
       assert(Math.abs((await board.boundingBox()).width - b.width) < 2, 'window size restored');
     } else assert(b.width >= width - 1);
-    assert.equal(await auto.getAttribute('aria-pressed'), 'false');
+    assert.equal(await auto.getAttribute('aria-pressed'), 'true');
     await click('.arc-pace');
-    if (id === 'pinewatch') {
-      await click('.field-auto');
-      await p.waitForTimeout(250);
-      assert(!(await p.locator('.wave-count').isVisible()), 'wait for first tower');
-      const r = await board.boundingBox();
-      const pos = { x: (r.width * 223) / 640, y: (r.height * 323) / 504 };
-      if (phone) await board.tap({ position: pos });
-      else await board.click({ position: pos });
-      await click('.field-item[aria-label^=Archer]');
-      await p.waitForSelector('.wave-count');
-      await click('.field-auto');
-    }
-    if (id === 'quarry') {
-      // Without a defense all five scouts escape, and there is no next wave.
-      const r = await board.boundingBox();
-      const pos = { x: (r.width * 205) / 640, y: (r.height * 251) / 510 };
-      if (phone) await board.tap({ position: pos });
-      else await board.click({ position: pos });
-      await click('.field-item[aria-label^=Cannon]');
-      await click('.field-auto');
-      await p.waitForSelector('.wave-count');
-      await p.waitForTimeout(1150);
-      await click('.field-auto');
-      assert(!(await p.locator('.wave-count').isVisible()));
-      await p.waitForTimeout(4200);
-      assert.match(await wave.innerText(), /1/);
-      assert.match(await p.locator('.arc-hud strong').textContent(), /Wave 0/);
-    }
-    if (id !== 'quarry') {
-      await click('.field-wave');
-      await p.waitForTimeout(1150);
-      await shot(`${id}-attack`);
-      await click('.field-auto');
-      assert(!(await p.locator('.wave-count').isVisible()), 'never countdown in combat');
-      await p.waitForSelector('.wave-count', { timeout: 35000 });
-    } else await click('.field-auto');
-    await p.waitForSelector('.wave-count');
+    const r = await board.boundingBox();
+    const position = { x: r.width * at[0], y: r.height * at[1] };
+    if (phone) await board.tap({ position });
+    else await board.click({ position });
+    const pick = p.locator('.field-wheel').getByRole('button', { name: build });
+    if (phone) await pick.tap();
+    else await pick.click();
+    // Building is not starting: the first wave waits for the player.
+    await p.waitForTimeout(wait * 1000 + 700);
+    assert(!(await count.isVisible()), 'nothing counts before Start');
+    assert.match(await wave.innerText(), /Start/);
+    assert.match(await status.textContent(), /(Wave|Night) 1/);
+    await click('.field-wave');
+    await p.waitForTimeout(1150);
+    await shot(`${id}-attack`);
+    assert(!(await count.isVisible()), 'never countdown in combat');
+    await count.waitFor({ timeout: 40000 });
     const start = Date.now();
     await shot(`${id}-countdown`);
-    if (id === 'quarry') {
-      await p.waitForTimeout(1300);
-      await click('.arc-pause');
-      await p.waitForTimeout(4100);
-      await click('.arc-cover');
-      assert(await p.locator('.wave-count').isVisible(), 'pause cannot consume countdown');
-    }
-    await p.waitForSelector('.wave-count', { state: 'hidden', timeout: 7500 });
+    await p.waitForTimeout(1300);
+    await click('.arc-pause');
+    await p.waitForTimeout(4100);
+    await click('.arc-cover');
+    assert(await count.isVisible(), 'pause cannot consume countdown');
+    await count.waitFor({ state: 'hidden', timeout: wait * 1000 + 1500 });
     const elapsed = Date.now() - start;
     console.log(id, 'countdown (including pause)', elapsed);
-    assert(elapsed >= (id === 'quarry' ? 8800 : 4750));
-    assert.match(
-      await p.locator('.arc-hud strong').textContent(),
-      id === 'quarry' ? /Wave 1/ : /(Wave|Night) 2/,
-    );
+    assert(elapsed >= (wait + 4) * 1000 - 400);
+    assert.match(await status.textContent(), /(Wave|Night) 2/);
     await p.waitForTimeout(1450);
     await shot(`${id}-next`);
+    // Turned off, the game waits for Start again.
     await click('.field-auto');
     if (id === 'quarry') {
-      await p.waitForFunction(() => document.querySelector('.field-wave')?.textContent.includes('2'), null, {
-        timeout: 24000,
+      await p.waitForFunction(() => /Start/.test(document.querySelector('.field-wave')?.textContent), null, {
+        timeout: 40000,
       });
-      await p.waitForTimeout(5200);
-      assert.match(
-        await p.locator('.arc-hud strong').textContent(),
-        /Wave 1/,
-        'manual waits after a completed wave',
-      );
-      await click('.field-wave');
-      assert.match(await p.locator('.arc-hud strong').textContent(), /Wave 2/);
+      const rest = await status.textContent();
+      await p.waitForTimeout(wait * 1000 + 700);
+      assert(!(await count.isVisible()));
+      assert.equal(await status.textContent(), rest, 'manual waits after a completed wave');
+      assert.match(await wave.innerText(), /Start/);
     }
     await click('.arc-pause');
-    await click('#library');
+    // The choice is the player's, on this device: the other game opens with it too.
+    await p.reload();
+    await click(`[data-id=${id === 'quarry' ? 'lanes' : 'quarry'}]`);
+    await click('#play');
+    await p.waitForSelector('.arc-live');
+    assert.equal(await auto.getAttribute('aria-pressed'), 'false', 'Auto stays off in the next game');
+    await p.evaluate(() => localStorage.clear());
+    await p.reload();
   }
 }

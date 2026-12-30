@@ -105,9 +105,7 @@ export async function mobile(p, url, dir) {
   assert.equal(hop.x, 260, 'one right swipe produces one hop');
   await home();
   await resize(320, 568);
-  await enter('quarry'); // Pinewatch opens its own campaign: see passes-smoke
-  await tap('#fullscreen');
-  await tap('.arc-cover');
+  await enter('quarry'); // Opens on the board. Pinewatch opens its own campaign: see passes-smoke
   await fit('small defense');
   await snapshot('tower-small');
   await resize(667, 375);

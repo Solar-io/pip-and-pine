@@ -55,7 +55,7 @@ test('every weapon sells four levels, names the next one and refunds 80% of the 
     for (let level = 2; level <= levels; level++) {
       const price = costs[level];
       const menu = quarrySite(s);
-      expect(menu.choices[0]).toMatchObject({ name: 'Upgrade', price: String(price) });
+      expect(menu.choices[0]).toMatchObject({ name: 'Upgrade', price: `${price} ore` });
       expect(menu.choices[0].detail).toStartWith(`Lv ${level}: `);
       expect(menu.title).toContain(`Lv ${level - 1}/4`);
       expect(menu.title).toContain(`Lv ${level}: `);
@@ -208,7 +208,7 @@ test('a mid-run save from before levels and the warden loads and plays', () => {
   expect(old.warden).toMatchObject({ at: 54 });
   reload(old);
   // The old "max" tier now has two more levels to buy.
-  expect(quarrySite(old).choices[0]).toMatchObject({ name: 'Upgrade', price: '75' });
+  expect(quarrySite(old).choices[0]).toMatchObject({ name: 'Upgrade', price: '75 ore' });
 });
 
 test('damaged warden or tier data fails closed', () => {

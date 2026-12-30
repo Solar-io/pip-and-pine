@@ -16,7 +16,7 @@ export async function direct(p, dir) {
     await p.setViewportSize({ width, height });
     await tap(`[data-id="${id}"]`);
     if (await p.locator('#play').count()) await tap('#play');
-    await tap('.arc-cover');
+    if (await p.locator('.arc-cover').isVisible()) await tap('.arc-cover'); // New defense games open on the board.
     const canvas = p.locator('.arc-stage canvas');
     const box = await canvas.boundingBox();
     console.log(id, width, height, box);

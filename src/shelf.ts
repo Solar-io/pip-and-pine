@@ -1,4 +1,5 @@
 import type { Id, Listing, Mode, ShelfApi } from './contract';
+import { reportButton } from './bug';
 import { keyboardNote } from './touch';
 import { bird, card, coal, cream, dot, grove, orange, pine, rays, repeat, sprig, title, tree } from './shelf/print';
 import { freecell, pyramid, tripeaks, blackjack, spider, pairs } from './shelf/deck';
@@ -297,7 +298,9 @@ export function shelf(root: HTMLElement, api: ShelfApi): void {
       <div class="ps-modes" role="group" aria-label="Players"></div>
     </div>
     <div class="ps-games" role="group" aria-label="Games"></div>`;
-  page.querySelector<HTMLButtonElement>('.ps-settings')!.onclick = () => api.settings();
+  const gear = page.querySelector<HTMLButtonElement>('.ps-settings')!;
+  gear.onclick = () => api.settings();
+  gear.before(reportButton('ps-report'));
   const modes = page.querySelector('.ps-modes')!;
   const addMode = (mode: Mode, label: string) => {
     const button = document.createElement('button');

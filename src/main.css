@@ -137,6 +137,28 @@ dialog h2,
   text-underline-offset: 4px;
   font-size: 14px;
 }
+/* The ladybird: bug reports and ideas. On paper in How to play, a paper tag on a pause card. */
+.pp-bug {
+  flex: none;
+}
+.pp-report {
+  margin-left: 14px;
+}
+.pw .pw-report.pw-report,
+.arc .arc-report {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 5px 15px 5px 10px;
+  border: 1px solid #ffefc7;
+  border-radius: 24px;
+  color: #153e35;
+  background: #faf0d9;
+  box-shadow: 0 2px 0 #1a17107a;
+  font: 700 14px/1.1 var(--sans);
+}
 @media (hover: hover) {
   .pp-tool:hover:not(:disabled),
   .pp-button:hover,

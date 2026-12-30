@@ -23,7 +23,7 @@ const art: Record<string, string> = {
   Upgrade: '<path d="M16 2 2 16h8v13h12V16h8Z" fill="#8ee3a9"/>',
   Sell: '<circle cx="16" cy="16" r="13" fill="#e38a36"/><circle cx="16" cy="15" r="10" fill="#ffd16c"/><path d="M11 15h10" stroke-width="3"/>',
   Shield: '<path d="m16 2 12 5q0 16-12 23Q4 23 4 7Z" fill="#84dafa"/>',
-  Wick: '<path d="M6 8h20v16H6ZM10 4h12M10 28h12" fill="#ffad56"/><ellipse cx="16" cy="16" rx="5" ry="8" fill="#fff2b3"/>',
+  Brighter: '<path d="M6 8h20v16H6ZM10 4h12M10 28h12" fill="#ffad56"/><ellipse cx="16" cy="16" rx="5" ry="8" fill="#fff2b3"/>',
 };
 
 export function fieldWheel(
@@ -49,13 +49,19 @@ export function fieldWheel(
   close.textContent = '×';
   close.setAttribute('aria-label', 'Close menu');
   outer.append(wheel);
-  const clock = new WaveClock();
+  // Quarry Keep can only build between waves, so it leaves twice as long.
+  const clock = new WaveClock(id === 'quarry' ? 10000 : 5000);
   const auto = document.createElement('button');
   auto.className = 'field-auto';
   auto.textContent = 'Auto';
   auto.setAttribute('aria-label', 'Auto waves');
-  auto.setAttribute('aria-pressed', 'false');
-  auto.title = 'Start the next wave after five seconds';
+  const describe = () => {
+    auto.setAttribute('aria-pressed', String(clock.auto));
+    auto.title = clock.auto
+      ? 'Auto is on: the next wave follows by itself. Tap to turn it off'
+      : 'Auto is off: press Start for each wave. Tap to turn it on';
+  };
+  describe();
   const count = document.createElement('span');
   count.className = 'wave-count';
   count.hidden = true;
@@ -161,32 +167,42 @@ export function fieldWheel(
     const actions = fieldOrders(id, state).actions;
     return id === 'lanes' ? actions[2] : actions[actions.length - 1];
   };
+  // Every order between waves starts the wait again.
+  const plan = () => [state.selected, state.row, state.gold, state.oil, state.ore, state.trap].join();
+  let planned = plan(),
+    begun = -Infinity;
+  function act(action: ReturnType<typeof primary>) {
+    const live = state.live;
+    clear();
+    command(action.x, action.y);
+    if (!live && state.live) begun = performance.now();
+  }
   // Only a ready, idle wave may count down. In combat the same key is a
-  // tactical action (Bloom, Signal or Track) and must never fire automatically.
+  // tactical action (Bloom, Signal or Find leader) and must never fire automatically.
   function advance(now: number) {
-    if (!clock.auto || !active()) return;
-    const ready = !state.live && !primary().disabled && cart.result(state) === null;
-    if (clock.advance(now, ready)) {
-      const action = primary();
-      clear();
-      command(action.x, action.y);
+    if (!active()) return;
+    if (planned !== plan()) {
+      planned = plan();
+      clock.reset();
     }
+    const ready = target === -1 && !primary().disabled && cart.result(state) === null;
+    if (clock.advance(now, state.live, ready)) act(primary());
   }
   auto.onclick = () => {
     if (!active()) return;
     clock.toggle();
-    auto.setAttribute('aria-pressed', String(clock.auto));
-    auto.title = clock.auto ? 'Stop automatic waves' : 'Start the next wave after five seconds';
+    describe();
     advance(performance.now());
     update();
   };
   wave.onclick = () => {
     if (!active()) return;
     const action = primary();
-    clear();
-    if (action.disabled) return;
-    command(action.x, action.y);
-    if (id === 'quarry' && state.live && action.label === 'Track lead') {
+    // A tap meant for Start can land just after Auto has started the wave.
+    if (state.live && performance.now() - begun < 700) return;
+    if (action.disabled) return clear();
+    act(action);
+    if (id === 'quarry' && action.label === 'Find leader') {
       target = current();
       phase = true;
       render(site());
@@ -196,8 +212,11 @@ export function fieldWheel(
     if (!active()) return clear();
     const action = primary();
     wave.hidden = id === 'pinewatch' && (state.live || action.disabled === true);
-    const text = action.label.replace(/^Start /, '').replace(/^Send wave /, 'Wave ');
-    if (waveLabel.textContent !== text) waveLabel.textContent = text;
+    const text = /^Start /.test(action.label) ? 'Start' : action.label;
+    if (waveLabel.textContent !== text) {
+      waveLabel.textContent = text;
+      wave.title = action.label;
+    }
     const seconds = state.live ? 0 : clock.seconds;
     count.hidden = !seconds;
     if (seconds && count.textContent !== `${seconds}s`) count.textContent = `${seconds}s`;

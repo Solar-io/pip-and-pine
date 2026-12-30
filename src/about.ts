@@ -33,6 +33,6 @@ export function aboutHtml({ version, canReport, canCount = false, harbor }: Abou
     ${term('Hosted service', 'The website may be slow, unavailable, changed or discontinued at any time, with or without notice.', 'We’ll try to keep the lights on. Settings → Save offline copy gives you one of your own.')}
     ${term('Limitation of liability', 'To the fullest extent permitted by law, the authors are not liable for any direct, indirect or consequential loss or damage, including loss of data, arising from your use of, or inability to use, Pip &amp; Pine. By using this website you accept these terms.', 'Thanks for playing. We hope it makes your day a little brighter.')}
     <h3>Problems and security</h3>
-    <p class="pp-small">For a bug or an idea, use Report a problem. For a security issue, email <a href="mailto:${SECURITY_EMAIL}">${SECURITY_EMAIL}</a>.</p>
-    <button class="pp-button" id="about-report">Report a problem</button>`;
+    <p class="pp-small">For a bug or an idea, use the Bug or idea button at the top of the games page, or the one below. For a security issue, email <a href="mailto:${SECURITY_EMAIL}">${SECURITY_EMAIL}</a>.</p>
+    <button class="pp-button" id="about-report" data-report>Report a bug or idea</button>`;
 }

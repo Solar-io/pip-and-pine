@@ -3,7 +3,7 @@ import type { Field, Point, Road } from './model';
 export const maps: Field[] = [
   {
     name: 'Pinefold',
-    brief: 'Catch the switchbacks. Send your hero to the second bend before the rush.',
+    brief: 'Catch the switchbacks. Send your ranger to the second bend before the rush.',
     routes: [
       [
         [-10, 107],

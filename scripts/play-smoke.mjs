@@ -21,7 +21,7 @@ export async function play(p, url, dir, selected, baseline = false) {
   for (const id of selected) {
     await click(`[data-id="${id}"]`);
     await click('#play');
-    await click('.arc-cover');
+    if (await p.locator('.arc-cover').isVisible()) await click('.arc-cover'); // New defense games open on the board.
     const state = async () => (await read()).slots['solo:' + id].state;
     const stop = async () => {
       await p.keyboard.press('Escape');

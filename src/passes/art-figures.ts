@@ -233,6 +233,11 @@ export function ranger(p: Pen, h: Hero, time: number, selected: boolean, levelUp
     oval(0, -16, 40, 40, '#ffe44c55', gold, 4);
     for (const x of [-30, 30]) shape(`M${x} -22l-8 10h5v12h6v-12h5Z`, gold, ink, 2);
   }
+  // In hand: the whole figure lights up, so the next tap clearly belongs to it.
+  if (selected && !fallen) {
+    oval(0, -18, 39, 43, '#ffe98a70', ink, 5);
+    oval(0, -18, 39, 43, '', '#ffd75e', 3.5);
+  }
   oval(0, 5, 24, 11, '#10453eb0', ink, 4.4);
   oval(0, 5, 24, 11, '', selected ? '#fff964' : '#52fff1', 3);
   if (fallen) {

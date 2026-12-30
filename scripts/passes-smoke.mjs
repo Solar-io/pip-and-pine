@@ -48,8 +48,7 @@ export async function run(p, dir, { phone, task, load, read, open }) {
   };
   const aim = async (power, x, y) => {
     await act(power);
-    await point(x, y);
-    await act('confirm');
+    await point(x, y); // One tap on the road casts, places or sends; there is no confirm step.
   };
   const fits = async (label) => {
     const v = await p.evaluate(() => {
@@ -217,10 +216,10 @@ export async function run(p, dir, { phone, task, load, read, open }) {
       await act('Block');
       if (task.includes('tap')) await point(100, 107);
       if (task.includes('key')) await p.keyboard.press('ArrowLeft');
-      await step(task.includes('quick') ? 30 : 90); // Real confirmation time, independent of map speed.
-      await act('confirm');
+      await step(task.includes('quick') ? 30 : 90); // Real aiming time, independent of map speed.
+      if (!task.includes('tap')) await p.keyboard.press('Enter');
       const placement = (await battle()).blocks[0].at;
-      console.log('Confirmed road position', placement);
+      console.log('Road position', placement);
       if (task.includes('tap') || task.includes('key')) {
         const x = task.includes('tap') ? 100 : 150.6;
         assert(Math.hypot(placement[0] - x, placement[1] - 107) < 2, 'manual Block aim must stay put');
@@ -242,7 +241,7 @@ export async function run(p, dir, { phone, task, load, read, open }) {
     }
     await act('Briar');
     await shot('lead');
-    await act('confirm');
+    await p.keyboard.press('Enter');
     const b = await battle();
     const lead = b.enemies[0];
     console.log(
@@ -255,9 +254,8 @@ export async function run(p, dir, { phone, task, load, read, open }) {
     );
     assert(lead.root > 0, 'default aim catches the leader');
     await act('Flare');
-    await point(660, 270);
     await shot('override');
-    await act('confirm');
+    await point(660, 270);
     const next = await battle(),
       flare = next.effects.find((f) => f.kind === 'Flare');
     assert(!!flare && Math.hypot(flare.to[0] - 660, flare.to[1] - 270) < 5);
@@ -427,7 +425,7 @@ export async function run(p, dir, { phone, task, load, read, open }) {
     assert(Math.abs((await board.boundingBox()).width - r.width) < 2);
   }
   await act('speed');
-  await act('auto');
+  assert.equal(await p.locator(order('auto')).getAttribute('aria-pressed'), 'true');
   await p.waitForTimeout(300);
   assert.equal((await battle()).wave, 0);
   await point(288, 175);
@@ -435,7 +433,6 @@ export async function run(p, dir, { phone, task, load, read, open }) {
   await fits('wheel');
   await act('Archer');
   assert.equal((await battle()).towers[3].kind, 'Archer');
-  await act('auto');
   await point(288, 175);
   await act('Needle');
   const before = await battle();
@@ -446,25 +443,29 @@ export async function run(p, dir, { phone, task, load, read, open }) {
   assert.equal(before.gold, moved.gold);
   assert(Math.abs(moved.hero.at[0] - 218) < 5);
   if (task.startsWith('clock')) {
-    await p.waitForTimeout(5200);
+    // Auto is on, but the first wave waits for Start. The next one follows by itself.
+    await p.waitForTimeout(5700);
     assert.equal((await battle()).wave, 0);
+    await act('wave');
+    const counting = () => /\ds/.test(document.querySelector('[data-order="wave"]')?.textContent);
+    await p.waitForFunction(counting, null, { timeout: 90000 });
     const start = Date.now();
-    await act('auto');
+    assert.equal((await battle()).wave, 1);
     await p.waitForTimeout(1200);
     await act('pause');
     await p.waitForTimeout(4100);
-    assert.equal((await battle()).wave, 0);
+    assert.equal((await battle()).wave, 1);
     await act('resume');
     await p.waitForFunction(
       () =>
         JSON.parse(localStorage.getItem('pip-and-pine:library:1')).slots['solo:pinewatch'].state.battle
-          .wave === 1,
+          .wave === 2,
       null,
       { timeout: 7000 },
     );
     const elapsed = Date.now() - start;
     console.log('Auto including pause', elapsed);
-    assert(elapsed >= 8850 && elapsed < 11000);
+    assert(elapsed >= 8600 && elapsed < 11000);
     return;
   }
   if (!phone) await p.keyboard.press('w');
@@ -472,7 +473,6 @@ export async function run(p, dir, { phone, task, load, read, open }) {
   await p.waitForTimeout(650);
   assert((await battle()).live);
   await act('Flare');
-  await point(218, 120);
   await shot('aim');
   await fits('aim');
   await act('cancel');

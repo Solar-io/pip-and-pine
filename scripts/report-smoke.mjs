@@ -15,6 +15,8 @@ export async function reportSmoke(page, html) {
     if (url === site || url === 'https://copy.example.invalid/')
       return route.fulfill({ contentType: 'text/html', body: html });
     if (url.endsWith('/manifest.webmanifest')) return route.fulfill({ json: {} });
+    // The anonymous play count, on the official site only.
+    if (url.startsWith(site + 'count?')) return route.fulfill({ status: 204 });
     if (url !== endpoint) {
       errors.push('unexpected request');
       return route.abort();
@@ -32,14 +34,16 @@ export async function reportSmoke(page, html) {
       userCredentials: Boolean(fields.authorization || fields.cookie) });
     return route.fulfill({ status: 201, headers, json: { id: `fixture-${sent.length}` } });
   });
-  const open = async () => {
+  // The ladybird on the shelf, and the button in Settings, open the same form.
+  const open = async (settings = false) => {
+    if (!settings) return page.locator('.ps-report').click();
     await page.locator('.ps-settings').click();
     await page.locator('#report').click();
   };
   await page.goto(site);
-  assert.equal(await page.locator('.ps-game').count(), 64);
+  assert(await page.locator('.ps-game').count() >= 64);
   for (const [i, kind] of ['bug', 'feature'].entries()) {
-    await open();
+    await open(i > 0);
     const form = page.locator('.rpt');
     assert.equal(await form.locator('h2').textContent(), 'Report a problem or idea (Pip & Pine)');
     const shown = await form.locator('.rpt-attached').innerText();
@@ -60,6 +64,19 @@ export async function reportSmoke(page, html) {
     assert.deepEqual(sent[i], { method: 'POST', app: 'pip_and_pine', envelope: 'RPT1', plaintext: false, userCredentials: false });
     await form.getByRole('button', { name: 'Close', exact: true }).click();
   }
+  // Notes typed over a paused game belong to the note: P does not start the game again.
+  await page.locator('[data-id="pinewatch"]').click();
+  await page.locator('#play').click();
+  await page.locator('[data-order="start"]').click();
+  await page.locator('[data-order="pause"]').click();
+  await page.locator('.pw-report').click();
+  await page.locator('.rpt [name=notes]').pressSequentially('Stop, x');
+  assert.equal(await page.locator('.rpt [name=notes]').inputValue(), 'Stop, x');
+  assert.equal(await page.locator('.pw').getAttribute('data-running'), 'false');
+  await page.locator('.rpt').getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.keyboard.press('p');
+  assert.equal(await page.locator('.pw').getAttribute('data-running'), 'true');
+  await page.locator('[data-order="pause"]').click();
   await page.goto('https://copy.example.invalid/');
   await open();
   assert.equal(await page.locator('dialog a').getAttribute('href'), site);

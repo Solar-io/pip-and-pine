@@ -79,7 +79,7 @@ the report.
 - `pip-and-pine:library:1` is the library. A damaged slot is skipped at startup and the original is
   kept; an import is all or nothing.
 - `pip-and-pine:before-update:1` holds the library as the previous version left it (one copy).
-- Settings (sound, pace, seats) are separate keys and are not part of a backup.
+- Settings (sound, pace, seats, Auto waves) are separate keys and are not part of a backup.
 - What a game keeps across New game lives in its own slot, carried over by `restart`, so a backup
   needs nothing extra. Tall Water keeps its trophy wall and the easing of its goals that way.
 - A save from an older build must still load. Tall Water's `valid` takes the shape from before the
@@ -121,7 +121,7 @@ over, and the next load shows them.
 
 ## Release checks by hand
 
-1. On the site: About shows the terms and `security@pip-n-pine.com`; Report a problem opens the form.
+1. On the site: About shows the terms and `security@pip-n-pine.com`; Bug or idea on the games page opens the form.
 2. On an iPhone and an iPad: add to Home Screen, play, go offline, reopen. The titles and buttons under the
    status bar are sharp, upright and sideways.
 3. Export a backup, Start fresh, import it: the games return.

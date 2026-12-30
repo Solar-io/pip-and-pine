@@ -8,7 +8,7 @@ test('preview detour before spending and buy a complete mortar at the advertised
   const menu = quarrySite(s);
   expect(menu.title).toContain('11 → 13');
   expect(s).toEqual(before);
-  expect(menu.choices.map((c) => c.price)).toEqual(['35', '35', '35', '35', '10']);
+  expect(menu.choices.map((c) => c.price)).toEqual(['35 ore', '35 ore', '35 ore', '35 ore', '10 ore']);
   for (const [x, y] of menu.choices[1].taps) quarry.tap!(s, x, y);
   expect(s.ore).toBe(85);
   expect(s.weapons?.[36]).toBe(1);

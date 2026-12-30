@@ -6,16 +6,16 @@ export async function field(p, dir) {
   const action = (name) => menu.getByRole('button', { name }).tap();
   const canvas = p.locator('.arc-stage canvas');
   const shot = (name) => p.screenshot({ path: `${dir}/${name}.png` });
+  // Pinewatch opens its own campaign: see passes-smoke.
   for (const [id, width, height] of [
     ['quarry', 844, 390],
     ['quarry', 568, 320],
-    ['pinewatch', 844, 390],
     ['lanes', 695, 322],
   ]) {
     await p.setViewportSize({ width, height });
     await tap(`[data-id=${id}]`);
     if (await p.locator('#play').count()) await tap('#play');
-    await tap('.arc-cover');
+    if (await p.locator('.arc-cover').isVisible()) await tap('.arc-cover'); // New defense games open on the board.
     await p.waitForTimeout(120);
     const b = await canvas.boundingBox();
     console.log(id, width, b);
@@ -79,13 +79,9 @@ export async function field(p, dir) {
         await action(/Rapid fire/);
         await p.waitForTimeout(100);
       }
-    } else if (id === 'pinewatch') {
-      await hit(97 / 640, 176 / 504);
-      await action(/Frost.*65/);
-      await tap('.field-wave');
     } else {
       await hit(0.22, 0.46);
-      await action(/Wick/);
+      await action(/Brighter/);
       await tap('.field-wave');
     }
     await tap('.arc-pause');
@@ -98,7 +94,6 @@ export async function field(p, dir) {
       assert.equal(s.ore, 68);
       if (width === 568) assert(s.crank && s.charges===1);
     }
-    if (id === 'pinewatch') assert.equal(s.towers[0].kind, 1);
     if (id === 'lanes') assert.equal(s.lamps[1].power, 2);
     if (width !== 844 || id !== 'quarry') assert(s.live);
     await tap('#library');

@@ -16,6 +16,7 @@ import { audioSettings, audioVolume, dealSound, endSound, playMusic, setAudio, s
 import { leaveScreen, screenControl } from './screen';
 import { trial, medalEarned } from './medals';
 import { classicGuides, keyboardNote, touchHint } from './touch';
+import { reportButton } from './bug';
 import { shelf } from './shelf';
 import { createReporter } from './reports';
 import { createUsage } from './usage';
@@ -243,6 +244,7 @@ function rules(game: Game, back?: () => void) {
     'How to play',
   );
   el('understood').onclick = back || dismiss;
+  modal.append(reportButton('pp-text pp-report'));
 }
 /** Like How to play, this pauses the session and leaves the saved match alone. */
 function preferences(game: Game) {
@@ -593,7 +595,7 @@ function draw(covered: boolean, handoff?: 'farkle' | 'result' | { summary: strin
       // A head start bought in the shop on the crash card shows up there at once.
       else if (g.id === 'runner' && done !== null) offerHeadStart(g, state as Run);
     };
-    session = g.mountSession ? g.mountSession(root, r.state, save) : mount(root, g.cabinet!, r.state, save);
+    session = g.mountSession ? g.mountSession(root, r.state, save) : mount(root, g.cabinet!, r.state, save, !restored);
     return;
   }
   if (g.id === 'farkle') {
@@ -696,7 +698,7 @@ function settings() {
     <div><button class="pp-text" id="fresh">Start fresh</button></div>
     ${hosted ? `<h3>Privacy</h3><p><label class="pp-switch"><input type="checkbox" id="counts"${usage.choice().on ? ' checked' : ''}> Share anonymous play counts</label></p>
     <p class="pp-small">Tells us how many devices play and which games are started. No names or IDs.</p>` : ''}
-    <p id="feedback" role="status"></p><div class="pp-row"><button class="pp-text" id="about">About & privacy</button><button class="pp-text" id="report">Report a problem</button></div>`,
+    <p id="feedback" role="status"></p><div class="pp-row"><button class="pp-text" id="about">About & privacy</button><button class="pp-text" id="report" data-report>Report a bug or idea</button></div>`,
   );
   if (window.AudioContext) {
     for (const kind of ['music', 'effects'] as const) {
@@ -766,22 +768,26 @@ function settings() {
       }
     };
   el('about').onclick = about;
-  el('report').onclick = report;
 }
 function about() {
   dialog('About Pip & Pine', aboutHtml({ version: VERSION, canReport: !!reporter?.canUpload, canCount: hosted, harbor: HARBOR_REVIEW }));
-  el('about-report').onclick = report;
 }
+// The form covers the page but is not a <dialog>, so a paused game would still hear its
+// keys: a P typed in a note would start the game again.
+let form: { root?: Element } | null = null;
+document.addEventListener('keydown', (e) => { if (form?.root?.isConnected) e.stopImmediatePropagation(); });
+document.addEventListener('click', (e) => { if (e.target instanceof Element && e.target.closest('[data-report]')) void report(); });
 async function report() {
   if (reporter?.canUpload) {
     dismiss();
     try {
-      if (await reporter.open()) return;
+      form = await reporter.open();
+      if (form) return;
     } catch { /* Keep the manual route available if the reporter cannot open. */ }
   }
   dialog(
-    'Report a problem',
-    `<p class="pp-small">${REPORT_SITE ? 'Copy your description, then open the game site below. Choose Settings → Report a problem and paste your text. No account or email required.' : 'This source build cannot send reports. Copy your description to share with the person who provided this build.'} Do not include saves or personal details.</p><textarea id="report-text" aria-label="Report text" rows="6"></textarea><button class="pp-button pp-primary" id="copy">Copy report text</button>`,
+    'Report a bug or idea',
+    `<p class="pp-small">${REPORT_SITE ? 'Copy your description, then open the game site below. Choose Bug or idea at the top and paste your text. No account or email required.' : 'This source build cannot send reports. Copy your description to share with the person who provided this build.'} Do not include saves or personal details.</p><textarea id="report-text" aria-label="Report text" rows="6"></textarea><button class="pp-button pp-primary" id="copy">Copy report text</button>`,
   );
   const box = el<HTMLTextAreaElement>('report-text');
   if (REPORT_SITE) {
@@ -808,7 +814,7 @@ async function report() {
 // Say what broke and what to do, instead of a button that silently stops working.
 window.addEventListener('error', (event) => {
   if (!event.error) return;
-  warn(`Something went wrong (${String(event.message).slice(0, 160)}). Reload the page. If it happens again, choose Settings → Report a problem and include this message.`);
+  warn(`Something went wrong (${String(event.message).slice(0, 160)}). Reload the page. If it happens again, choose Bug or idea on the games page and include this message.`);
 });
 // The backup reminder and the terms sit under the shelf.
 function shelfFooter(wrap: HTMLElement) {

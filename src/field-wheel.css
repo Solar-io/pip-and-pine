@@ -59,6 +59,9 @@
   background: #ffcb59;
   border-color: #ffeaad;
 }
+.arc.arc-live.arc-defense .arc-hud .field-wave {
+  min-width: 60px;
+}
 .arc.arc-live.arc-defense .arc-hud .field-wave:disabled {
   color: #f5e8c6;
   background: #42382ce6;
@@ -268,6 +271,6 @@
 
 @media (orientation:portrait) {
   .arc.arc-live.arc-defense .arc-hint:not(:empty) { display:block; position:absolute; top:calc((100% + var(--safe-top) - var(--safe-bottom)) / 2 + 41vw + 8px); margin:0; padding:4px 15px; text-align:center; text-wrap:balance; }
-  .arc.arc-live.arc-defense[data-running='true'] .arc-hint::after { content:' · Rotate for a wider view'; }
+  .arc.arc-live.arc-defense[data-running='true'] .arc-hint::after { content:'Rotate for a wider view'; display:block; }
   .arc.arc-live.arc-defense:has(.field-wheel:not([hidden])) .arc-hint:not(:empty) { display:none; }
 }
