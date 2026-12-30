@@ -224,7 +224,7 @@ function cog({ at, end, c, shape }: Pen, r: number) {
   }
   end();
 }
-export function ranger(p: Pen, h: Hero, time: number, selected: boolean, levelUp = false) {
+export function ranger(p: Pen, h: Hero, time: number, selected: boolean, levelUp = false, thrown = false) {
   const { c, oval, shape, box, at, end } = p;
   const fallen = h.revive > 0,
     moving = Math.hypot(h.to[0] - h.at[0], h.to[1] - h.at[1]) > 1;
@@ -259,9 +259,11 @@ export function ranger(p: Pen, h: Hero, time: number, selected: boolean, levelUp
   oval(10, -21, 1.6, 2.1, ink);
   oval(6, -17, 2.2, 1.6, ink);
   shape('M-8 -13L3 -10L10 -13L7 -7L-5 -8Z', gold, ink, 1.7);
-  shape('M11 -7L17 -25L22 -30L23 -22L15 -5Z', '#d3fcfa', ink, 2);
-  shape('M8 -10L19 -5', '', ink, 4);
-  shape('M8 -10L19 -5', '', gold, 2);
+  if (!thrown) {
+    shape('M11 -7L17 -25L22 -30L23 -22L15 -5Z', '#d3fcfa', ink, 2);
+    shape('M8 -10L19 -5', '', ink, 4);
+    shape('M8 -10L19 -5', '', gold, 2);
+  }
   if (h.level > 2) shape('M-5 -29L-2 -39L2 -34L8 -39L7 -30Z', gold, ink, 1.6);
   end();
   health(p, -52, h.hp, h.maxHp, 40, '#48ffcb');

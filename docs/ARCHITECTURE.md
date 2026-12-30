@@ -34,6 +34,7 @@ flowchart LR
 | `src/contract.ts` | The `Game` interface every title implements (`initial`, `move`, `valid`, `cpu`, `render` or `mountSession`) |
 | `src/catalog.ts`, `src/shelf.ts`, `src/sections.ts` | Which games exist and how the shelf shows them |
 | `src/scenery/` | The full-screen place around a card, board, puzzle, dice or word table, by game id: `frame.ts` mounts it beside the game, `scenery.css` lays it out. [SCENERY.md](../SCENERY.md) |
+| `src/shots.ts` | What towers fire in Pinewatch and Quarry Keep. The rules hit at once; this only draws the arrow or shell on its way and its target as it was until the shot lands. Never saved |
 | `src/stage.css` | Sizes a table to the screen: every one on a tablet, those with a scene on a desktop too |
 | `src/library.ts` | The save format `pip-and-pine/1`: one slot per game per mode, validated on load |
 | `src/backup.ts` | Backup reminder (14 days) and the copy kept before an update |

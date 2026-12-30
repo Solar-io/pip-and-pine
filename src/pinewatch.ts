@@ -2,7 +2,8 @@ import { passes } from './yonder';
 import { gold, key, paper, press, type Press } from './enemy-prints';
 import type { Cabinet } from './contract';
 import type { FieldOrders, Site, SiteChoice } from './field-orders';
-import { fade, quiet, sparks, splash, validPrints, type Prints } from './defense-ink';
+import { carry, fade, quiet, sparks, splash, validPrints, type Prints } from './defense-ink';
+import { battery, type Look } from './shots';
 type Point = [number, number];
 type Tower = { order?: number; kind: number; level: number; cd: number; aim: Point };
 type Creep = {
@@ -77,6 +78,17 @@ function loc(d: number): Point {
   }
   return road[road.length - 1];
 }
+const fired: Look[] = ['arrow', 'shard', 'fireball'];
+const emberBlast = 56;
+/** The arrows, ice and fire on screen. Drawn only: the rules never read it. */
+const flights = battery<Watch, Creep>({
+  at: (_, e) => loc(e.d),
+  health: 'hp',
+  signs: ['slow', 'rush'],
+  walk(_, e, dt) {
+    if (!e.ice) e.d = Math.min(distance - 1, e.d + dt * e.speed * (e.slow > 0 ? 0.55 : 1));
+  },
+});
 const cost = (s: Watch) => {
   const t = s.towers[s.selected];
   return t ? t.level * 45 : tools[s.choice].cost;
@@ -144,7 +156,8 @@ function collect(s: Watch) {
   s.enemies = s.enemies.filter((e) => {
     if (e.hp > 0) return true;
     s.gold += 4;
-    splash(s, ...loc(e.d), 0);
+    const mark = splash(s, ...loc(e.d), 0);
+    if (flights.due(s, e)) carry(mark);
     return false;
   });
   if (!s.left && !s.enemies.length) {
@@ -398,6 +411,7 @@ export const pinewatch: Cabinet<Watch> = {
   tick(s, { pressed: k }, dt) {
     if (end(s)) return;
     fade(s, dt);
+    flights.drift(s, dt);
     if (s.call && (s.call.age += dt) > 0.8) delete s.call;
     if (k.left || k.right) s.selected = (s.selected + (k.left ? 7 : 1)) % 8;
     if (k.up || k.down) order(s, k.up ? 2 : 1);
@@ -426,9 +440,11 @@ export const pinewatch: Cabinet<Watch> = {
       t.aim = positions[volleys[0]];
       t.cd = spec.reload;
       for (const j of volleys) {
-        if (j !== volleys[0]) splash(s, ...positions[j], t.kind);
-        s.enemies.forEach((e, k) => {
-          if (j !== k && (t.kind !== 2 || gap(positions[j], positions[k]) > 56)) return;
+        if (j !== volleys[0]) carry(splash(s, ...positions[j], t.kind));
+        const blast = t.kind === 2 ? emberBlast : 0;
+        const foes = s.enemies.filter((_, k) => j === k || (blast && gap(positions[j], positions[k]) <= blast));
+        const land = flights.loose(s, { look: fired[t.kind], rank: t.level, from: pads[i], foe: s.enemies[j], foes, blast });
+        foes.forEach((e) => {
           const open = e.marked || e.slow > 0;
           const resisted =
             !open && ((t.kind === 0 && e.kind >= 2) || (t.kind === 2 && (e.kind === 1 || e.kind === 3)));
@@ -439,6 +455,7 @@ export const pinewatch: Cabinet<Watch> = {
             e.slow = 2.5;
           }
         });
+        land();
       }
     });
     collect(s);
@@ -501,11 +518,8 @@ export const pinewatch: Cabinet<Watch> = {
       art.oval(a, b, e.kind === 3 ? 40 : 24, e.kind === 3 ? 40 : 24, '', tools[kind].color, 3);
     }
     const pieces = press(c), still = quiet();
-    for (const e of s.enemies) beetle(pieces, e, s.wave === 6, still);
-
-    s.towers.forEach((t, i) => {
-      if (t && s.live && t.cd > tools[t.kind].reload - 0.19) impact(art, t, pads[i]);
-    });
+    for (const { seen } of flights.cast(s, s.enemies)) beetle(pieces, seen, s.wave === 6, still);
+    flights.paint(c, s, [1 / ratio, 1]);
     if (s.call) seal(art, s.call, s.towers[s.call.site]!);
     sparks(c, s);
     c.save();
@@ -1048,33 +1062,6 @@ function beetle(p: Press, e: Creep, prince: boolean, still: boolean) {
   }
   const top = boss ? (b < y ? -62 : -53) : -Math.ceil(r * 1.52) - 9;
   meter(top, 2 * r, e.hp / e.max, cold ? '#78ffff' : '#bcf75a');
-  c.restore();
-}
-
-function impact({ c, shape, oval }: Art, t: Tower, [x, y]: Point) {
-  const spec = tools[t.kind],
-    [a, b] = t.aim;
-  const progress = Math.max(0, Math.min(1, 1 - (spec.reload - t.cd) / 0.19));
-  const from = y - 24 - t.level * 5;
-  const ray = `M${x} ${from}L${a} ${b}`;
-  c.save();
-  c.globalAlpha = Math.sqrt(progress);
-  shape(ray, '', spec.color + '77', 10);
-  shape(ray, '', t.kind === 0 ? '#9f4f1d' : spec.color, 5);
-  shape(ray, '', '#fffde4', 2.4);
-  const radius = t.kind === 2 ? 56 : 24;
-  const glow = c.createRadialGradient(a, b, 0, a, b, radius);
-  glow.addColorStop(0, '#fffed0');
-  glow.addColorStop(0.34, spec.color + 'b8');
-  glow.addColorStop(1, spec.color + '00');
-  oval(a, b, radius, radius, glow);
-  const ring = radius * (1 - progress * 0.8);
-  oval(a, b, ring, ring, '', spec.color, 3);
-  c.translate(a, b);
-  for (let i = 0; i < 8; i++) {
-    c.rotate(Math.PI / 4);
-    shape(`M0 ${ring - 1}l-2 5l2 ${i % 2 ? 6 : 11}l2 -7Z`, cream);
-  }
   c.restore();
 }
 

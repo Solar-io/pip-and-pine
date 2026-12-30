@@ -1,7 +1,7 @@
 import { brush, pine, ink, bone, gold, type Pen } from './art-ink';
 import { landscape } from './art-land';
 import { site, ranger, foe, engaged } from './art-figures';
-import { held } from './combat';
+import { carried, held, shots } from './combat';
 import { maps, locate, gap, project } from './maps';
 import {
   WIDTH,
@@ -108,21 +108,20 @@ function aim(p: Pen, b: Battle, o: Overlay) {
   oval(0, 0, 4, 4, color, ink);
   end();
 }
+const tints: Partial<Record<Effect['kind'], string>> = {
+  Leak: '#e72a28',
+  Hit: '#ffffbd',
+  Block: '#e6ad59',
+  Flare: '#ff8321',
+  Briar: '#68b534',
+  Squall: '#80f7f7',
+};
 function effect(p: Pen, e: Effect) {
   const { at, end, c, shape, oval } = p;
   const [x, y] = e.to;
-  const tint = {
-    Frost: '#83f7ff',
-    Ember: '#ff6025',
-    Archer: '#ffe44c',
-    Hero: '#49fbe7',
-    Leak: '#e72a28',
-    Hit: '#ffffbd',
-    Block: '#e6ad59',
-    Flare: '#ff8321',
-    Briar: '#68b534',
-    Squall: '#80f7f7',
-  }[e.kind];
+  // What towers and the ranger fire is drawn by the shots themselves.
+  const tint = tints[e.kind];
+  if (!tint || carried.has(e)) return;
   at(x, y);
   c.globalAlpha *= Math.min(1, e.life * 10);
   if (e.kind === 'Squall' || e.kind === 'Briar' || e.kind === 'Flare') {
@@ -144,15 +143,7 @@ function effect(p: Pen, e: Effect) {
       end();
     }
   } else {
-    if (e.kind === 'Archer' || e.kind === 'Frost' || e.kind === 'Ember' || e.kind === 'Hero') {
-      const arc = `M${e.from[0] - x} ${e.from[1] - y - 18}L0 -6`;
-      // The ranger's shot is drawn heavier than any tower's so it reads at a glance.
-      const bold = e.kind === 'Hero' ? 2 : 1;
-      shape(arc, '', ink + 'a3', 5 * bold);
-      shape(arc, '', tint, 3 * bold);
-      shape(arc, '', bone, bold);
-    }
-    at(0, -6, e.kind === 'Leak' || e.kind === 'Ember' ? 1.55 : e.kind === 'Hero' ? 1.2 : 1);
+    at(0, -6, e.kind === 'Leak' ? 1.55 : 1);
     shape('M-15 4L-6 -3L-9 -13L0 -6L11 -16L7 -4L17 1L6 4L9 13L-1 6L-8 12L-6 3Z', tint, bone, 2);
     end();
   }
@@ -206,7 +197,7 @@ export function paintField(ctx: CanvasRenderingContext2D, b: Battle, o: Overlay)
     p.oval(...h.at, reach, reach, '', '#62fff1', 2.2);
   }
   const fought = new Set(held(b));
-  for (const e of b.enemies) {
+  for (const { seen: e } of shots.cast(b, b.enemies)) {
     const at = locate(b.map, e),
       next = locate(b.map, { ...e, distance: e.distance + 1 });
     p.at(...at, ...scale);
@@ -223,7 +214,7 @@ export function paintField(ctx: CanvasRenderingContext2D, b: Battle, o: Overlay)
     p.oval(...h.at, 4, 4, '#62fff1', ink);
   }
   p.at(fx, fy, ...scale);
-  ranger(p, h, b.elapsed, o.aim === 'Hero', o.levelUp);
+  ranger(p, h, b.elapsed, o.aim === 'Hero', o.levelUp, shots.out(b, 'blade'));
   p.end();
   // Over the ranger, so the figure never hides which raiders it has stopped.
   for (const e of fought) {
@@ -231,6 +222,7 @@ export function paintField(ctx: CanvasRenderingContext2D, b: Battle, o: Overlay)
     engaged(p, 17);
     p.end();
   }
+  shots.paint(ctx, b, scale);
   for (const e of b.effects) effect(p, e);
   aim(p, b, o);
   ctx.restore();

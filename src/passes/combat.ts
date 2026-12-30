@@ -19,6 +19,7 @@ import {
   type Battle,
   type Command,
   type Difficulty,
+  type Effect,
   type Enemy,
   type Foe,
   type Point,
@@ -26,6 +27,7 @@ import {
 } from './model';
 import { gap, locate, maps, project, totals } from './maps';
 import { waves } from './formations';
+import { battery, type Look } from '../shots';
 
 const settings = {
   Easy: { hearts: 18, gold: 195, strength: 0.78 },
@@ -43,10 +45,27 @@ const stats = {
   Crown: { hp: 575, speed: 55, armor: 12, leak: null }, // All remaining hearts.
 };
 const flashLife = 0.28;
+/** Defeats that the landing shot draws itself, when it gets there. */
+export const carried = new WeakSet<Effect>();
 const reward = 4,
   stipend = 42;
 const level = (kills: number) => 1 + Math.floor(kills / 24);
 const elite = (kind: Foe) => kind === 'Warden' || kind === 'Crown';
+// What each branch of a tower fires: plain, then its two specializations.
+const looks: Record<Tower['kind'], [Look, Look, Look]> = {
+  Archer: ['arrow', 'needle', 'flock'],
+  Frost: ['shard', 'glacier', 'rime'],
+  Ember: ['fireball', 'slag', 'cinder'],
+};
+/** The arrows, ice and fire on screen. Drawn only: the rules below never read it. */
+export const shots = battery<Battle, Enemy>({
+  at: (b, e) => locate(b.map, e),
+  health: 'hp',
+  signs: ['slow', 'mark', 'armor'],
+  walk(b, e, dt) {
+    if (!e.root) e.distance = Math.min(totals[b.map][e.route], e.distance + roadSpeed(b.map, e, false) * dt);
+  },
+});
 // Where the ranger starts: on the road, so it is in the fight from wave one.
 export const posts: Point[] = [
   [218, 240],
@@ -295,7 +314,7 @@ const remaining = (b: Battle, e: Enemy) => totals[b.map][e.route] - e.distance;
 type Target = { e: Enemy; at: Point };
 function fire(b: Battle, tower: Tower, from: Point, targets: Target[]) {
   const { kind, branch, priority } = tower;
-  const { damage, range, cool, targets: shots = 1, splash = 0 } = towerRank(tower);
+  const { damage, range, cool, targets: picks = 1, splash = 0 } = towerRank(tower);
   const list = targets.filter((t) => t.e.hp > 0 && gap(from, t.at) <= range);
   if (!list.length) return;
   list.sort((a, z) => {
@@ -304,27 +323,43 @@ function fire(b: Battle, tower: Tower, from: Point, targets: Target[]) {
   });
   const { e, at } = list[0];
   tower.cool = cool;
+  const loose = (foe: Enemy, foes = [foe]) =>
+    shots.loose(b, {
+      look: looks[kind][branch === null ? 0 : branch + 1],
+      rank: towerLevel(tower),
+      from,
+      foe,
+      foes,
+      blast: splash,
+    });
   if (kind === 'Archer') {
-    for (const t of list.slice(0, shots)) {
+    for (const t of list.slice(0, picks)) {
+      const land = loose(t.e);
       flash(b, kind, from, t.at);
       hurt(b, t.e, damage, branch === 0);
+      land();
     }
   } else if (kind === 'Frost') {
     // Glacier chills everyone around the target; Rime marks its picks.
-    const hit = splash ? targets.filter((t) => t.e === e || gap(t.at, at) <= splash) : list.slice(0, shots);
+    const hit = splash ? targets.filter((t) => t.e === e || gap(t.at, at) <= splash) : list.slice(0, picks);
+    // One boulder for the whole cluster; a separate shot for each of Rime's picks.
+    const lands = splash ? [loose(e, hit.map((t) => t.e))] : hit.map((t) => loose(t.e));
     for (const t of hit) {
       flash(b, kind, from, t.at);
       if (!thaw(b, t.at)) t.e.slow = 1.6;
       if (branch === 1) t.e.mark = 3;
       hurt(b, t.e, damage);
     }
+    for (const land of lands) land();
   } else {
+    const hit = targets.filter((t) => gap(t.at, at) <= splash);
+    const land = loose(e, hit.map((t) => t.e));
     flash(b, kind, from, at);
-    for (const t of targets) {
-      if (gap(t.at, at) > splash) continue;
+    for (const t of hit) {
       if (branch === 0) t.e.armor = 0;
       hurt(b, t.e, damage, false);
     }
+    land();
   }
 }
 const onDuty = (b: Battle) => gap(b.hero.at, b.hero.to) <= guardRadius + contactRadius;
@@ -375,6 +410,7 @@ function defend(b: Battle, dt: number) {
   for (const e of b.enemies) advance(b, e, holding.has(e), dt);
   b.blocks = b.blocks.filter((wall) => (wall.life -= dt) > 0 && wall.hp > 0);
   const targets = b.enemies.map((e) => ({ e, at: locate(b.map, e) }));
+  const earlier = b.effects.length;
   if (!h.cool && h.hp) {
     const { range, damage } = ranger(h.level);
     let foe: Target | undefined;
@@ -385,8 +421,12 @@ function defend(b: Battle, dt: number) {
     }
     if (foe) {
       h.cool = 0.62;
+      // It cuts a raider within arm's reach and throws its blade at any other.
+      const look = gap(foe.at, h.at) > 45 ? 'blade' : 'slash';
+      const land = shots.loose(b, { look, rank: h.level, from: h.at, foe: foe.e, foes: [foe.e] });
       flash(b, 'Hero', h.at, foe.at);
       hurt(b, foe.e, damage);
+      land();
     }
   }
   b.towers.forEach((tower, i) => {
@@ -394,6 +434,7 @@ function defend(b: Battle, dt: number) {
     tower.cool = decay(tower.cool, dt);
     if (!tower.cool) fire(b, tower, maps[b.map].sites[i], targets);
   });
+  for (const f of b.effects.slice(earlier)) if (f.kind === 'Hit') carried.add(f);
   b.enemies = b.enemies.filter((e) => {
     if (e.hp <= 0) return false;
     if (remaining(b, e) > 0) return true;
@@ -408,6 +449,8 @@ function defend(b: Battle, dt: number) {
   });
 }
 export function tick(b: Battle, dt: number): void {
+  // Even after the last raider of a wave, so the shot that beat it still lands.
+  if (dt > 0 && dt <= 1) shots.drift(b, dt);
   if (!b.live || b.result || !Number.isFinite(dt) || dt <= 0 || dt > 1) return;
   b.elapsed += dt;
   for (const key of [...powers, 'Block'] as const) b.cooldown[key] = decay(b.cooldown[key], dt);

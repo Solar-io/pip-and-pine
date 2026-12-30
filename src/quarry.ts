@@ -1,6 +1,7 @@
 import { badlands } from './yonder';
 import { gold, key, paper, press, type Press } from './enemy-prints';
-import { fade, quiet, sparks, splash, validPrints, type Prints } from './defense-ink';
+import { carry, fade, quiet, sparks, splash, validPrints, type Prints } from './defense-ink';
+import { battery, type Look } from './shots';
 import { inks } from './printmaking';
 import type { Cabinet } from './contract';
 import type { FieldOrders, Site, SiteChoice } from './field-orders';
@@ -143,6 +144,18 @@ const mortar = 1,
   bounty = 2,
   dodge = 0.6,
   plate = 0.75;
+const fired: Look[] = ['ball', 'bomb', 'shard', 'bolt'];
+/** The shells, ice and bolts on screen. Drawn only: the rules never read it. */
+const shells = battery<Keep, Miner>({
+  at: (_, m) => pos(m),
+  health: 'health',
+  signs: ['chill'],
+  flat: true,
+  walk(s, m, dt) {
+    if (m.stun || m.drill) return;
+    m.f = Math.min(0.999, m.f + (1.35 + 0.095 * s.wave) * dt * (m.role === 1 ? 1.45 : 1) * (m.chill ? 0.5 : 1));
+  },
+});
 const weapon = (s: Keep, i: number) => s.weapons?.[i] ?? 0;
 const fitting = (s: Keep) => !s.live && s.grid[s.selected] === 1;
 function alter(s: Keep, sell = false, kind = 0) {
@@ -420,22 +433,22 @@ function shoot(s: Keep, i: number, tier: number, bonus: number, rank: number[], 
     const armor = !shielded(m, rank) ? 1 : express(rank[keep]) ? 0.08 : 0.25;
     m.health -= Math.round(gun.damage[level] * bonus * matchup(kind, m) * armor);
   };
+  const blast = kind === mortar ? blastRadius[level] : kind === frost ? frostSpread[level] : 0;
+  const near = s.mobs.filter((m) => {
+    const [u, v] = pos(m);
+    return m !== target && m.health > 0 && Math.hypot(u - a, v - b) <= blast;
+  });
+  const land = shells.loose(s, { look: fired[kind], rank: tier - 1, from: [x, y], foe: target, foes: [target, ...near], blast });
   hit(target);
   if (kind === mortar) {
-    splash(s, a, b, 2);
-    for (const m of s.mobs) {
-      if (m === target || m.health <= 0) continue;
-      const [u, v] = pos(m);
-      if (Math.hypot(u - a, v - b) <= blastRadius[level]) hit(m);
-    }
+    carry(splash(s, a, b, 2));
+    near.forEach(hit);
   } else if (kind === frost) {
     target.chill = chillTime[level];
-    splash(s, a, b, 1);
-    for (const m of s.mobs) {
-      const [u, v] = pos(m);
-      if (m.health > 0 && Math.hypot(u - a, v - b) <= frostSpread[level]) m.chill = chillTime[level];
-    }
+    carry(splash(s, a, b, 1));
+    for (const m of near) m.chill = chillTime[level];
   }
+  land();
 }
 /** The wave on screen: the one being played, or the one Start begins. */
 const coming = (s: Keep) => (s.live || done(s) ? s.wave : Math.min(9, s.wave + 1));
@@ -774,6 +787,7 @@ export const quarry: Cabinet<Keep> = {
       s.note = 0;
     }
     fade(s, dt);
+    shells.drift(s, dt);
     if (s.live) {
       if (k.b) track(s);
       if (k.a) fire(s);
@@ -836,7 +850,8 @@ export const quarry: Cabinet<Keep> = {
     });
     s.mobs = s.mobs.filter((m) => {
       if (m.health > 0) return true;
-      splash(s, ...pos(m), 0);
+      const mark = splash(s, ...pos(m), 0);
+      if (shells.due(s, m)) carry(mark);
       s.ore += bounty;
       return false;
     });
@@ -1167,9 +1182,9 @@ export const quarry: Cabinet<Keep> = {
           }
           if (s.cool[i] > gun.reload - 0.1) {
             const flash = ['#fff1a9', '#ffaa60', '#a3ffff', '#f3baff'][kind];
-            beam(32, 0, 25, flash + 'aa');
-            star(31, 0, 12, flash);
-            stroke(flash, 4, 42, 0, 67, 0);
+            // Powder flashes; ice glints; a crossbow only twitches.
+            if (kind < 2) beam(32, 0, 25, flash + 'aa');
+            star(31, 0, kind === bolts ? 7 : 12, flash);
           }
           c.restore();
           // Four pips: gold for every level bought.
@@ -1267,7 +1282,7 @@ export const quarry: Cabinet<Keep> = {
       c.strokeRect(x - 26, y - 26, 52, 52);
     }
     const pieces = press(c), still = quiet();
-    for (const m of s.mobs) {
+    for (const { foe, seen: m } of shells.cast(s, s.mobs)) {
       const [a, b] = pos(m);
       const boss = m.role === 2, r = boss ? 33 : 23;
       c.save();
@@ -1307,7 +1322,7 @@ export const quarry: Cabinet<Keep> = {
       const below = b < (boss ? 105 : 92);
       const top = boss ? (below ? 36 : -45) : -32;
       pieces.meter(top, boss ? 50 : 30, m.health / m.max, m.chill ? '#82ffff' : '#aaff75');
-      if (m === ahead) {
+      if (foe === ahead) {
         c.translate(0, below ? (boss ? 44 : 24) : top);
         if (below) c.scale(1, -1);
         pieces.cut('M-8 -12H8L0 -2Z', '#c2261f', 2, paper);
@@ -1315,6 +1330,12 @@ export const quarry: Cabinet<Keep> = {
       c.restore();
     }
     warden(c, s, ratio);
+    c.save();
+    c.beginPath();
+    c.rect(1, 49, 638, 461);
+    c.clip();
+    shells.paint(c, s, [1 / ratio, 1]);
+    c.restore();
     sparks(c, s);
     if (c.canvas?.height === 1020) return;
     if (fitting(s)) {

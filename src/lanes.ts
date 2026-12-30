@@ -542,9 +542,7 @@ export const lanes: Cabinet<Lines> = {
       // Lock the flash to the actual hit, including a kill. Never jump to the next moth.
       if (l.flash && l.aim !== undefined) {
         const ty = y + (still ? 0 : Math.sin(s.clock * 4 + l.aim / 22) * 9);
-        stroke('#ffbf4799', 12, 69, y, l.aim, ty);
-        stroke('#fffadb', 4, 69, y, l.aim, ty);
-        star(l.aim, ty, 21, '#fff48d');
+        glow(c, l.aim, y, ty, l.power, l.flash / 0.15, still);
       }
       c.save(); c.translate(63,0); c.scale(1/ratio,1); c.translate(-63,0);
       beam(63, y, active ? 74 : 54, active ? '#ffde62ba' : '#fe955860');
@@ -699,6 +697,31 @@ export const lanes: Cabinet<Lines> = {
     });
   },
 };
+
+// Lamplight, not a ray: it opens out from the lantern, pools around the moth and carries a few
+// motes of dust with it. A brighter wick throws a wider light. `lit` runs from 1 down to 0.
+function glow(c: CanvasRenderingContext2D, x: number, y: number, ty: number, power: number, lit: number, still: boolean) {
+  const { path, beam, star } = inks(c);
+  const from = 74,
+    wide = 17 + 3 * power;
+  c.save();
+  c.globalAlpha *= Math.min(1, lit * 1.8);
+  // Added to the night rather than laid over it, so it warms the garden instead of dulling it.
+  c.globalCompositeOperation = 'screen';
+  for (const [k, ink] of [[1, '#ff9a2e52'], [0.68, '#ffb23c5c'], [0.36, '#ffd76a70']] as const) {
+    const r = wide * k;
+    path(ink, [from, y - 9 * k, x, ty - r, x + r * 0.7, ty - r * 0.6, x + r, ty, x + r * 0.7, ty + r * 0.6, x, ty + r, from, y + 9 * k]);
+  }
+  beam(x, ty, wide * 1.9, '#ffc65ce0');
+  c.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < 6; i++) {
+    const t = (i * 0.17 + 0.08 + (still ? 0 : (1 - lit) * 0.16)) % 1,
+      off = Math.sin(i * 2.4 + x) * (6 + (wide - 8) * t);
+    star(from + (x - from) * t, y + (ty - y) * t + off, 3 + (i % 3) * 1.6, '#fff3bd');
+  }
+  star(x, ty, 15 + power, '#fff48d');
+  c.restore();
+}
 
 // Enamel bridge over the garden wall. A red cord is the uncaught route; the
 // destination flower fills from its centre, so timing is readable without motion.

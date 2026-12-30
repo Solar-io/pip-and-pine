@@ -29,8 +29,13 @@ export function validPrints(s: Prints) {
 export function splash(s: Prints, x: number, y: number, ink: number) {
   const list = (s.prints ??= []);
   if (list.length === 12) list.shift();
-  list.push({ x, y, ink, age: 0 });
+  const print = { x, y, ink, age: 0 };
+  list.push(print);
+  return print;
 }
+// Marks that a shot still on its way will draw where it lands. Not part of a save.
+const carried = new WeakSet<Print>();
+export const carry = (print: Print) => void carried.add(print);
 export function fade(s: Prints, dt: number) {
   if (s.prints?.length) s.prints = s.prints.filter((p) => (p.age += dt) < 0.52);
 }
@@ -41,7 +46,9 @@ export function sparks(c: CanvasRenderingContext2D, s: Prints) {
   const { beam, star, path } = inks(c);
   const still = quiet();
   c.save();
-  for (const { x, y, ink, age } of s.prints) {
+  for (const print of s.prints) {
+    if (carried.has(print)) continue;
+    const { x, y, ink, age } = print;
     const t = age / 0.52,
       spread = still ? 22 : 10 + 31 * t,
       color = colors[ink];
