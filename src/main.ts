@@ -20,6 +20,7 @@ import { reportButton } from './bug';
 import { shelf } from './shelf';
 import { createReporter } from './reports';
 import { createUsage } from './usage';
+import { createPlayed } from './played';
 import { aboutHtml } from './about';
 import { beforeUpdate, dropBeforeUpdate, keepBeforeUpdate, noteBackup, reminderDue } from './backup';
 import { chosen, keepSize, offered, pace, pacePicker, seatPicker } from './seats';
@@ -55,6 +56,15 @@ declare const REPORT_SITE: string;
 // Only the named site may upload or count. A downloaded file must remain self-contained.
 const hosted = !!REPORT_CONFIG && !file && new URL('./', location.href).href === REPORT_SITE;
 const usage = createUsage({ hosted, storage: () => localStorage, navigator, url: location.href });
+const played = createPlayed({
+  hosted,
+  hostname: location.hostname,
+  webdriver: navigator.webdriver,
+  storage: () => localStorage,
+  fetch: (url, init) => fetch(url, init),
+  url: location.href,
+  hidden: () => document.hidden,
+});
 const reporter = hosted ? createReporter({
   ...REPORT_CONFIG,
   displayName: 'Pip & Pine',
@@ -306,6 +316,7 @@ function home() {
   cancelTurn();
   if (current && (current.flood || sceneOf(current.id))) tint();
   current = null;
+  played.at('shelf');
   leaveScreen();
   playMusic(null);
   dismiss();
@@ -398,6 +409,7 @@ function start(game: Game, fresh: boolean) {
   // One count per sit-down: New game and Play again at the same table are not another.
   if (current !== game) usage.play(game.id);
   current = game;
+  played.at(game.id);
   playMusic(game.cabinet ? null : game.id);
   document.title = `${game.name} · Pip & Pine`;
   if (fresh) {
@@ -669,6 +681,17 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', cover);
 window.addEventListener('blur', cover);
+if (played.on) {
+  for (const type of ['pointerdown', 'pointermove', 'pointerup', 'keydown', 'touchstart', 'touchmove'])
+    document.addEventListener(type, () => played.input(), { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) played.leave();
+    else void played.send();
+  });
+  window.addEventListener('pagehide', () => played.leave());
+  window.addEventListener('online', () => void played.send());
+  window.setInterval(() => played.tick(), 15_000);
+}
 function download(text: string, name: string, mime: string) {
   const link = document.createElement('a');
   link.download = name;
@@ -696,8 +719,8 @@ function settings() {
     ${earlier === null ? '' : '<button class="pp-button" id="earlier">Save earlier original</button>'}
     ${old === null ? '' : '<p class="pp-small">Trouble since the last update? Save this copy, then import it. Anything played since the update is lost.</p><button class="pp-button" id="old">Save games from before the update</button>'}
     <div><button class="pp-text" id="fresh">Start fresh</button></div>
-    ${hosted ? `<h3>Privacy</h3><p><label class="pp-switch"><input type="checkbox" id="counts"${usage.choice().on ? ' checked' : ''}> Share anonymous play counts</label></p>
-    <p class="pp-small">Tells us how many devices play and which games are started. No names or IDs.</p>` : ''}
+    ${hosted ? `<h3>Privacy</h3><p><label class="pp-switch"><input type="checkbox" id="counts"${usage.choice().on ? ' checked' : ''}> Share anonymous play counts and time played</label></p>
+    <p class="pp-small">Tells us how many devices play, which games are started and for how long. No name or account; play time goes with a random number that changes daily.</p>` : ''}
     <p id="feedback" role="status"></p><div class="pp-row"><button class="pp-text" id="about">About & privacy</button><button class="pp-text" id="report" data-report>Report a bug or idea</button></div>`,
   );
   if (window.AudioContext) {
@@ -710,7 +733,10 @@ function settings() {
   }
   if (hosted) {
     const share = el<HTMLInputElement>('counts');
-    share.onchange = () => usage.choose(share.checked);
+    share.onchange = () => {
+      usage.choose(share.checked);
+      if (!share.checked) played.clear();
+    };
   }
   if (raw !== null) el('original').onclick = () => download(raw, 'original-saves.json', 'application/json');
   if (earlier !== null) el('earlier').onclick = () => download(earlier, 'earlier-saves.json', 'application/json');
@@ -839,6 +865,7 @@ function shelfFooter(wrap: HTMLElement) {
 if (location.hash === '#table') history.replaceState(null, '', location.pathname + location.search);
 home();
 usage.visit();
+void played.send();
 if (!file && 'serviceWorker' in navigator) {
   navigator.serviceWorker
     .register('./sw.js', { scope: './' })

@@ -14,7 +14,7 @@ export interface UsageHost {
   now?: () => Date;
 }
 
-const day = (at: Date) =>
+export const day = (at: Date) =>
   `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
 
 /** The Monday that starts a date's week. */
@@ -28,8 +28,8 @@ export function createUsage({ hosted, storage, navigator, url, now = () => new D
   const chosen = () => {
     try { return storage().getItem(SHARE_KEY) !== 'off'; } catch { return false; }
   };
-  // Do Not Track and Global Privacy Control are about following and selling people; a count with
-  // no ID does neither, so only the Settings switch turns it off.
+  // Do Not Track and Global Privacy Control are about following and selling people; neither these
+  // counts nor the daily number in played.ts does that, so only the Settings switch turns them off.
   const sharing = () => hosted && chosen();
   const send = (query: Record<string, string>) => {
     try { navigator.sendBeacon?.(new URL(`/count?${new URLSearchParams(query)}`, url).href); } catch { /* Counting never gets in the way. */ }

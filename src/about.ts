@@ -8,7 +8,7 @@ export interface About {
   version: string;
   /** This page can send reports itself (the official site). */
   canReport: boolean;
-  /** This page sends anonymous play counts (the official site). */
+  /** This page sends anonymous play counts and time played (the official site). */
   canCount?: boolean;
   harbor: boolean;
 }
@@ -21,7 +21,7 @@ export function aboutHtml({ version, canReport, canCount = false, harbor }: Abou
     ? 'If you send a report, your notes, type, category, app and build details, date and time, browser, operating system and optional email are encrypted on your device and sent to our report service. An email address is used only to reply to you. A report that cannot be sent waits on your device and is retried. No saves or screenshots are attached.'
     : canCount ? '' : 'This copy sends nothing by itself.';
   const counts = canCount
-    ? ' This site counts how many devices visit and which games are started. A count has no name, ID or cookie, and we do not keep your IP address with it. To count each device once, your device remembers the date of its last visit. Turn counting off in Settings. Because a count cannot follow you, it is also made in browsers that ask sites not to track.'
+    ? ' This site counts how many devices visit, which games are started, and how long each game and the menu are in use. There is no name, account or cookie. A count has no ID, and we do not keep your IP address with it. To count each device once, your device remembers the date of its last visit. Time played is sent with when each stretch of play began and a random number that changes every day, and waits on your device while you are offline. Turn all of this off in Settings. Because none of it follows you from one day to the next, it is also sent from browsers that ask sites not to track.'
     : '';
   return `<p class="pp-small">Version ${version} · ${harbor ? 'Harbor Houses only.' : 'Original tables, puzzles and arcade games.'}</p>
     ${harbor ? '' : `<h3>English word list</h3><p class="pp-small">Dewdrop Words uses 105,636 words (3–9 letters) and Letter Loom uses 169,266 (2–15 letters) from the public-domain ENABLE millennial edition by Alan Beale and M. Cooper. The vocabulary remains freely redistributable. This older North American list includes rare and potentially offensive words, and may omit newer or regional spellings.</p>`}

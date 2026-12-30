@@ -23,7 +23,7 @@ flowchart LR
   W --> C
   P <-- "Export / Import backup" --> F[JSON file the player keeps]
   Q -- "encrypted report, official site only" --> I[report intake service]
-  P -- "anonymous count: POST /count, official site only" --> W
+  P -- "anonymous count and time played: POST /count and /t, official site only" --> W
 ```
 
 ## Pieces
@@ -40,6 +40,7 @@ flowchart LR
 | `src/backup.ts` | Backup reminder (14 days) and the copy kept before an update |
 | `src/about.ts` | Disclaimer, privacy and security contact |
 | `src/usage.ts` | Anonymous play counts |
+| `src/played.ts` | Time played: active time per game, queued and sent under a daily random number |
 | `scripts/usage.ts` | Reads the server's count log and prints people and plays |
 | `src/reports.ts` | A stub. `--reports` swaps in the shared reporter at build time |
 | `src/sw.js` | Offline cache; its name is a hash of the built files |
@@ -59,10 +60,10 @@ flowchart LR
 The official page sends `navigator.sendBeacon` POSTs to `/count`: `event=open` with `new`, `day`,
 `week` and `month` set to 1 when this is the device's first visit ever or in that period, and
 `event=play&game=<id>` when a game is opened from the shelf (New game and Play again do not count
-again). There is no visitor ID and no cookie. The last-visit date (`pip-and-pine:seen:1`) stays on
-the device and is not part of a backup. Nothing is queued or retried. Only the Settings switch turns
-counting off: Do Not Track and Global Privacy Control browsers are counted, since a count cannot
-follow anyone.
+again). These counts carry no visitor ID and no cookie. The last-visit date (`pip-and-pine:seen:1`) stays on
+the device and is not part of a backup. Counts are not queued or retried. Only the Settings switch turns
+counting off: Do Not Track and Global Privacy Control browsers are counted, since nothing here
+follows anyone from one day to the next.
 
 The web server answers 204 and logs only those requests, with addresses, ports and headers removed.
 The server configuration lives outside this repository. To read the numbers:
@@ -74,6 +75,24 @@ ssh <server> 'sudo sh -c "zcat -f /var/log/caddy/pip-count*"' | bun scripts/usag
 The numbers are estimates: a cleared browser counts as a new device, each browser or Home Screen
 app counts separately, and anyone can send a request by hand. Days are those of the machine running
 the report.
+
+### Time played
+
+`POST /t?d=<16 random hex>&e=<game>.<startUnix>.<activeSeconds>[,...]`, answered 204, at most 20
+items a call. `game` is a catalog id, or `shelf` for the menu. There are no other fields. An item
+may be sent again with more seconds; the server keeps the largest.
+
+- `d` is made anew each local day. No name, account or cookie goes with it.
+- Time counts only while the page is visible and a pointer, key or touch happened in the last 120
+  seconds. A change of game, a longer gap or local midnight starts a new item.
+- `pip-and-pine:played:1` holds the day's number and up to 200 unsent items, each with the number of
+  its own day. It is not part of a backup. An item leaves only after a 204 (`fetch` with
+  `keepalive`; `sendBeacon` cannot say what arrived), so offline play goes out after reconnecting or
+  at the next launch.
+- Nothing is sent unless the official build is on `pip-n-pine.com` and `navigator.webdriver` is
+  false. The Settings switch turns it off and clears the number and the queue.
+
+The server side lives outside this repository, and `scripts/usage.ts` reads only `/count`.
 
 ## Data
 

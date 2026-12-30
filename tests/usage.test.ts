@@ -94,6 +94,7 @@ test('failures are swallowed, and a device that cannot remember is never counted
 test('the privacy text mentions counting only where the page counts', () => {
   const official = aboutHtml({ version: '1', canReport: true, canCount: true, harbor: false });
   expect(official).toContain('which games are started');
+  expect(official).toContain('random number that changes every day');
   expect(official).not.toContain('analytics');
   expect(aboutHtml({ version: '1', canReport: false, harbor: false })).not.toContain('which games are started');
 });
