@@ -96,11 +96,11 @@
 
 .ps-settings svg { width: 23px; height: 23px; }
 
-/* Where to send a bug or an idea. The opposite corner to Settings, with its name on it. */
+/* Where to send a bug or an idea. Just left of Settings, with its name on it. */
 .ps-head .ps-report {
   position: absolute;
   top: max(21px, env(safe-area-inset-top));
-  left: max(28px, 4vw, env(safe-area-inset-left));
+  right: calc(max(28px, 4vw, env(safe-area-inset-right)) + 58px);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -257,18 +257,11 @@
   .ps-landscape { height: 72%; }
 }
 
-@media (max-width: 685px) {
-  .ps-head { padding: max(20px, env(safe-area-inset-top)) 0 59px; gap: 23px; min-height: 0; }
-  .ps-landscape { height: 88px; }
-  .ps-head h1 { font-size: clamp(2rem, 10.4vw, 3rem); }
-  .ps-head .ps-settings { top: max(17px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: 44px; height: 44px; }
-  .ps-settings svg { width: 21px; height: 21px; }
-  /* A phone has room for the ladybird beside the name, and for its label below. */
+/* Too narrow for the label beside the ladybird: put it underneath. */
+@media (max-width: 800px) {
   .ps-head .ps-report {
-    top: max(17px, env(safe-area-inset-top));
-    left: max(12px, env(safe-area-inset-left));
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: 5px;
     padding: 0;
     border: 0;
@@ -287,6 +280,16 @@
     box-shadow: 0 2px 0 #153e3530;
     background: var(--ps-page);
   }
+}
+
+@media (max-width: 685px) {
+  .ps-head { padding: max(20px, env(safe-area-inset-top)) 0 59px; gap: 23px; min-height: 0; }
+  .ps-landscape { height: 88px; }
+  .ps-head .ps-settings { top: max(17px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: 44px; height: 44px; }
+  .ps-settings svg { width: 21px; height: 21px; }
+  /* On a phone the name moves left, so the ladybird and Settings can share the right. */
+  .ps-head h1 { align-self: flex-start; margin-left: max(12px, env(safe-area-inset-left)); font-size: clamp(1.85rem, 9.6vw, 3rem); }
+  .ps-head .ps-report { top: max(17px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 48px); }
   .ps-modes { width: min(77%, 19rem); padding: 4px; font-size: .95rem; }
   .ps-modes button { min-height: 44px; gap: .28em; }
   .ps-games { --ps-gap: 18px; --ps-cols: 2; width: min(92%, 520px); margin-top: 24px; row-gap: 25px; }
@@ -301,13 +304,14 @@
 @media (max-width: 365px) {
   /* Clear of the ladybird label above the player switch. */
   .ps-head { gap: 31px; }
+  .ps-head h1 { font-size: 8.7vw; margin-left: max(10px, env(safe-area-inset-left)); }
   .ps-games { --ps-gap: 14px; }
   .ps-modes { width: 88%; }
   .ps-caption { flex-direction: column-reverse; align-items: start; gap: 4px; }
 }
 
 @media (max-width: 310px) {
-  .ps-head h1 { font-size: 9vw; }
+  .ps-head h1 { font-size: 8.4vw; }
   .ps-modes svg { display: none; }
   .ps-games, .ps-games:has(.ps-game:nth-child(4):last-child) { --ps-cols: 1; width: 80%; }
 }
