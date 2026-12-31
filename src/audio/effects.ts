@@ -357,6 +357,7 @@ const road: Record<string, Note[]> = {
   shove: [['wood', 180, .1], ['skin', 120, .07]],
   takedown: [['crash', 150, .1], ['bell', 523, .07, .08]],
   wreck: [['boom', 68, .13], ['crash', 110, .11, .03]],
+  ram: [['boom', 68, .13], ['crash', 110, .11, .03]],
   scrape: [['sand', 1100, .05]],
   shortcut: [['bell', 880, .06], ['bell', 1175, .05, .09]],
   finish: [['bell', 659, .08], ['bell', 831, .07, .11], ['bell', 988, .07, .22]],

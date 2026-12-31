@@ -106,6 +106,7 @@ function device(context: AudioContext) {
   let motor: { note: OscillatorNode; gain: GainNode } | undefined;
   function engine(hz: number | null) {
     if (hz === null) {
+      siren(null); // whatever hushes the engine hushes the siren too
       motor?.note.stop();
       motor?.gain.disconnect();
       motor = undefined;
@@ -126,7 +127,32 @@ function device(context: AudioContext) {
     motor.note.frequency.setTargetAtTime(hz, context.currentTime, 0.08);
     motor.gain.gain.value = 0.045 * level('effects');
   }
-  return { context, strike, mute, start, stop, volume, engine };
+  // A police siren: one wailing voice, louder as `near` goes to 1.
+  let wail: { note: OscillatorNode; gain: GainNode } | undefined;
+  function siren(near: number | null, hz = 0) {
+    if (near === null) {
+      wail?.note.stop();
+      wail?.gain.disconnect();
+      wail = undefined;
+      return;
+    }
+    if (!wail) {
+      const note = context.createOscillator(), soft = context.createBiquadFilter(), gain = context.createGain();
+      note.type = 'square';
+      note.frequency.value = hz;
+      soft.type = 'lowpass';
+      soft.frequency.value = 1500;
+      note.connect(soft);
+      soft.connect(gain);
+      gain.connect(context.destination);
+      gain.gain.value = 0;
+      note.start();
+      wail = { note, gain };
+    }
+    wail.note.frequency.setTargetAtTime(hz, context.currentTime, 0.02);
+    wail.gain.gain.value = 0.06 * near * level('effects');
+  }
+  return { context, strike, mute, start, stop, volume, engine, siren };
 }
 let output: ReturnType<typeof device> | undefined;
 let track: Id | null = null;
@@ -225,6 +251,15 @@ export function engineSound(speed: number | null) {
     output.engine(48 + 62 * (speed / 14 - gear) + gear * 9);
   } catch {
     // No oscillator on this device: the race plays on without it.
+  }
+}
+/** The police, `near` from 0 to 1 and `time` setting where the wail is; null silences it. */
+export function sirenSound(near: number | null, time = 0) {
+  if (near === null || !settings?.effects || !output || output.context.state !== 'running' || document.hidden) return void output?.siren(null);
+  try {
+    output.siren(near, 620 + 320 * Math.abs(((time * 1.3) % 2) - 1));
+  } catch {
+    // No oscillator on this device: the sign still warns.
   }
 }
 export function arcadeSound(id: Id) {

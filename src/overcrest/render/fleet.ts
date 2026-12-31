@@ -2,11 +2,12 @@
 import type { CarDef, Vehicle } from '../contract';
 import { carBody, trafficBody, wheelMesh, type Body } from './bodies';
 import { buffer, type GL } from './gl';
+import { policeBody } from './police';
 import { rgb, type V3 } from './math';
 import { meshBuffer } from './world';
 
 export type Frame = number[]; // three rows of four: axes and place
-export type Shape = CarDef['body'] | Vehicle['type'];
+export type Shape = CarDef['body'] | Vehicle['type'] | 'police';
 const RACING = ['coupe', 'muscle', 'wedge', 'rally', 'hyper'] as const, TRAFFIC = ['sedan', 'van', 'truck'] as const;
 const FLOATS = 24, MOST = 400;
 
@@ -45,10 +46,11 @@ export class Fleet {
   private live: WebGLBuffer;
   private data = new Float32Array(MOST * FLOATS);
   private lots: { span: number; from: number; count: number; veil: number }[] = [];
-  private order: Shape[] = [...RACING, ...TRAFFIC];
+  private order: Shape[] = [...RACING, ...TRAFFIC, 'police'];
   constructor(private gl: GL) {
     for (const k of RACING) this.bodies[k] = carBody(k);
     for (const k of TRAFFIC) this.bodies[k] = trafficBody(k);
+    this.bodies.police = policeBody();
     this.mesh = meshBuffer(gl, [...this.order.map((k) => this.bodies[k].mesh), wheelMesh()]);
     this.live = buffer(gl, this.data.byteLength, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);
   }

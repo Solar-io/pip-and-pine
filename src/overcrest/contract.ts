@@ -78,7 +78,21 @@ export interface Vehicle {
 
 export type Cue =
   | 'count' | 'go' | 'drift' | 'nitro' | 'ramp' | 'roll' | 'spin' | 'land' | 'bottle'
-  | 'near' | 'shove' | 'takedown' | 'wreck' | 'scrape' | 'shortcut' | 'finish';
+  | 'near' | 'shove' | 'takedown' | 'wreck' | 'scrape' | 'shortcut' | 'finish' | 'ram';
+
+// A police car sent up from behind to ram one racer. It never survives the visit.
+export interface Cop {
+  s: number;
+  x: number;
+  speed: number;
+  vx: number;
+  target: number; // index into racers
+  side: -1 | 1; // which side of its target it comes up on
+  aim: number; // where the lunge is going
+  hit?: boolean; // whether it landed, once it has tried
+  phase: 'chase' | 'ram' | 'wrecked';
+  t: number; // seconds left in this phase
+}
 
 export interface Race {
   track: PlaceId;
@@ -86,6 +100,7 @@ export interface Race {
   time: number; // negative during the countdown, 0 at "Go"
   racers: Racer[]; // [0] is the player
   traffic: Vehicle[];
+  cop?: Cop;
   taken: number[]; // bottle indexes already collected by the player
   cues: Cue[]; // raised this step only
   shout: { text: string; age: number }; // "Barrel roll!", "Takedown!"…
@@ -116,7 +131,7 @@ export type CarPortrait = (ctx: CanvasRenderingContext2D, car: CarDef, width: nu
 //   span.oc-speed (km/h), span.oc-nitro (--n 0..1, data-full),
 //   div.oc-goal (the next goal; data-won while one is cheered, --share 0..1 of the way, data-share when that means
 //     something) > small, span.oc-pips > i.oc-star[data-met] × 3, strong, span.oc-count > b, small,
-//   span.oc-shout (data-on), button.side-pause.
+//   span.oc-shout (data-on), span.oc-police (data-on, data-side=left|right), button.side-pause.
 // In .side-touch (aria-hidden marks, hidden with a fine pointer): i.oc-wheel (--steer -1..1, data-on),
 //   i.oc-drift (data-on), i.oc-boost (data-on, --n). Left 55% of the screen steers; on the right,
 //   the lower button is Drift and the upper is Nitro. They must stay at these places:

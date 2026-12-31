@@ -11,6 +11,12 @@ const WALL = 1.1; // half a car inside the barrier
 const CAR_LENGTH = 4.4;
 const CAR_WIDTH = 2.2;
 const GRAVITY = 22;
+// The police: how often a race has any, how long the siren runs before the
+// lunge (the last `draw` of it spent coming up alongside), how long the lunge
+// lasts (the time there is to get out of the way), and where it starts from.
+// The camera sees next to nothing behind your car, least of all on a phone, so
+// it pulls `ahead` of its target and cuts in from there.
+export const POLICE = { any: 0.45, twice: 0.25, long: 4000, after: 15, clear: 700, chase: 6, draw: 1.3, ram: 1.2, wreck: 2.5, back: 140, near: 8, ahead: 3.5, beside: 3.2 };
 
 // How kind each place is to clumsy thumbs: the share of a bend's push that the
 // car steers out by itself, how square a hit must be to wreck (metres off
@@ -66,11 +72,13 @@ export interface Sim extends Race {
   scraped: number; // seconds until the wall may sound again
   boosted: boolean; // took off from a flat ramp with nitro burning
   walled: number; // seconds since the barrier was last met
+  beat: number; // the police have their own dice, so they leave everyone else's alone
+  calls: number[]; // how far the player will have got when each police car is sent
 }
 
-function random(sim: Sim) {
+function random(sim: Sim, dice: 'rng' | 'beat' = 'rng') {
   // mulberry32
-  let t = (sim.rng = (sim.rng + 0x6d2b79f5) | 0);
+  let t = (sim[dice] = (sim[dice] + 0x6d2b79f5) | 0);
   t = Math.imul(t ^ (t >>> 15), t | 1);
   t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -100,6 +108,14 @@ function deal(sim: Sim, v: Vehicle, s: number) {
   v.wrecked = 0;
 }
 
+// Most races have none; a long one may, rarely, have two. Never near either end.
+function calls(sim: Sim, length: number) {
+  const within = (from: number, to: number) => length * (from + random(sim, 'beat') * (to - from));
+  if (random(sim, 'beat') >= POLICE.any) return [];
+  if (length >= POLICE.long && random(sim, 'beat') < POLICE.twice) return [within(0.28, 0.4), within(0.65, 0.75)];
+  return [within(0.3, 0.75)];
+}
+
 export function createRace(event: EventDef, car: CarId, levels: Levels, seed: number): Sim {
   const track = TRACKS[event.place];
   const sim: Sim = {
@@ -107,7 +123,9 @@ export function createRace(event: EventDef, car: CarId, levels: Levels, seed: nu
     racers: [racer(car, CARS[car].paint, 'You', 0, 0), ...event.rivals.map((id, i) => racer(id, PAINTS[i], NAMES[i], GRID[i][0], GRID[i][1]))],
     traffic: [], taken: [], cues: ['count'], shout: { text: '', age: 0 }, shake: 0,
     event, car: handling(car, levels), rng: seed | 0, rivals: [], takedowns: 0, crashes: 0, score: 0, kick: 0, ghost: 0, airtime: 0, scraped: 0, walled: 9, boosted: false,
+    beat: seed ^ 0x5eed, calls: [],
   };
+  sim.calls = calls(sim, track.length);
   sim.rivals = event.rivals.map((_, i) => ({ lane: GRID[i][1], think: random(sim) * 3, shove: 0, spread: MERCY[event.place].field[i], dents: 0, sore: 0 }));
   const gap = (track.length - 200) / track.traffic;
   for (let i = 0; i < track.traffic; i++) {
@@ -145,9 +163,10 @@ export function met(sim: Sim): 0 | 1 | 2 | 3 {
 }
 export const stars = (sim: Sim) => (sim.racers[0].finished ? met(sim) : 0);
 
-function wreck(sim: Sim) {
+// `blame`: whether it spoils a clean run.
+function wreck(sim: Sim, blame = true) {
   const p = sim.racers[0];
-  sim.crashes++;
+  if (blame) sim.crashes++;
   p.wrecked = MERCY[sim.track].tumble;
   p.air = false;
   p.y = p.vy = p.yaw = p.pitch = 0;
@@ -469,6 +488,96 @@ function traffic(sim: Sim) {
   }
 }
 
+function dispatch(sim: Sim) {
+  const p = sim.racers[0], length = TRACKS[sim.track].length;
+  if (sim.cop || !sim.calls.length || p.s < sim.calls[0] || sim.time < POLICE.after || p.wrecked) return;
+  sim.calls.shift();
+  if (p.s > length - POLICE.clear) return;
+  // Sometimes you; otherwise a rival near enough ahead for you to watch.
+  const ahead = sim.racers.map((_, i) => i).filter((i) => {
+    const r = sim.racers[i], by = r.s - p.s;
+    return i > 0 && !r.finished && !r.wrecked && by > 5 && by < 120 && r.s < length - POLICE.clear;
+  });
+  const you = random(sim, 'beat') < 0.45 || !ahead.length;
+  const target = you ? 0 : ahead[Math.floor(random(sim, 'beat') * ahead.length)];
+  const mark = sim.racers[target], side = mark.x > 0 ? -1 : 1;
+  sim.cop = { s: p.s - POLICE.back, x: mark.x + side * POLICE.beside, speed: mark.speed, vx: 0, target, side, aim: mark.x, phase: 'chase', t: POLICE.chase };
+}
+
+function police(sim: Sim) {
+  const c = sim.cop;
+  if (!c) return dispatch(sim);
+  const p = sim.racers[0], mark = sim.racers[c.target], track = TRACKS[sim.track];
+  const edge = at(track, c.s).width / 2 - WALL, s = c.s, x = c.x;
+  c.t -= STEP;
+  if (c.phase === 'wrecked') {
+    if (c.t <= 0) return void (sim.cop = undefined);
+    // One that missed carries on a while, so you see what became of it.
+    c.speed *= 1 - (c.hit ? 2 : 0.6) * STEP;
+    c.s += c.speed * STEP;
+    c.x = clamp(c.x + c.vx * STEP, -edge, edge);
+    return;
+  }
+  const spoil = () => {
+    c.phase = 'wrecked';
+    c.t = POLICE.wreck;
+  };
+  if (p.finished) return spoil();
+  if (c.phase === 'chase') {
+    const drawing = c.t <= POLICE.draw, gap = mark.s - mark.speed * STEP - c.s; // as it stood before the target moved on
+    // First up to your tail, then out past you.
+    const to = drawing ? -POLICE.ahead : POLICE.near, left = drawing ? c.t : c.t - POLICE.draw;
+    c.s = mark.s - (gap - (gap - to) * Math.min(1, STEP / Math.max(STEP, left)));
+    // No room on its side by the time it gets here: it takes the other.
+    if (drawing && c.t + STEP > POLICE.draw && Math.abs(mark.x + c.side * POLICE.beside) > edge) c.side = mark.x > 0 ? -1 : 1;
+    let lane = mark.x + c.side * POLICE.beside;
+    if (!drawing)
+      for (const v of sim.traffic) {
+        const by = v.s - c.s;
+        if (by > -3 && by < 20 && Math.abs(v.x - lane) < 2.6) lane = v.x > 0 ? v.x - 3.4 : v.x + 3.4;
+      }
+    // Going past you on the way to someone else, it gives you room.
+    if (c.target && Math.abs(c.s - p.s) < 12 && Math.abs(lane - p.x) < 2.8) lane = p.x > 0 ? p.x - 3 : p.x + 3;
+    c.x += clamp(lane - c.x, -12 * STEP, 12 * STEP);
+    if (c.t <= 0) {
+      c.phase = 'ram';
+      c.t = POLICE.ram;
+      c.aim = mark.x;
+    }
+  } else {
+    // The lunge goes where you were when it began; rivals do not see it coming.
+    if (c.target) c.aim = mark.x;
+    const left = Math.max(0, c.t / POLICE.ram);
+    c.s = mark.s + POLICE.ahead;
+    // Holds wide where it can be seen, then darts in.
+    c.x = c.aim + c.side * POLICE.beside * (1 - (1 - left) ** 2);
+  }
+  c.speed = (c.s - s) / STEP;
+  c.x = clamp(c.x, -edge, edge);
+  c.vx = (c.x - x) / STEP;
+  if (c.phase !== 'ram' || c.t > 0) return;
+  const clear = mark.wrecked > 0 || mark.finished || (!c.target && (p.air || p.shortcut >= 0 || sim.ghost > 0));
+  spoil();
+  c.hit = !clear && Math.abs(mark.x - c.x) < CAR_WIDTH;
+  // Either way it goes on ahead of you to have its crash.
+  c.speed = mark.speed * (c.hit ? 0.95 : 1.2);
+  if (c.hit) {
+    // Not a takedown, and no goal is lost for it.
+    if (c.target) mark.wrecked = 3;
+    else {
+      wreck(sim, false);
+      shout(sim, 'Rammed!');
+    }
+    c.vx = c.side * 2.5; // bounces off, back the way it came
+    sim.shake = Math.max(sim.shake, c.target ? 0.5 : 1);
+    cue(sim, 'ram');
+  } else {
+    // Missed: on into the barrier by itself.
+    c.vx = -c.side * 5;
+    if (!c.target) shout(sim, 'Dodged!');
+  }
+}
+
 export function step(sim: Sim, pad: Pad) {
   sim.cues = [];
   sim.shout.age += STEP;
@@ -492,6 +601,7 @@ export function step(sim: Sim, pad: Pad) {
   sim.rivals.forEach((_, i) => follow(sim, i));
   collide(sim, pad.steer);
   traffic(sim);
+  police(sim);
   for (const r of sim.racers)
     if (!r.finished && r.s >= TRACKS[sim.track].length) {
       r.finished = sim.time;

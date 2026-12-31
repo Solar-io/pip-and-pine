@@ -10,6 +10,7 @@ import type { Land } from './render/land';
 import { clamp, ease, hash, lin, smooth, type V3 } from './render/math';
 import type { Look } from './render/places';
 import { LOOKS } from './render/places';
+import { drawPolice } from './render/police';
 import { World } from './render/world';
 
 export { carPortrait } from './render/portrait';
@@ -128,7 +129,8 @@ export const makeView: MakeView = (canvas) => {
       const dx = c.frame[3] - me.frame[3], dz = c.frame[11] - me.frame[11], long = c.shape === 'truck' ? 2 : 0;
       const back = (dx * x + dz * z) / far + long, off = Math.abs(dx * z - dz * x) / far;
       const k = smooth(2, 4, back) * (1 - smooth(far + 3 + long * 2, far + 6 + long * 2, back)) * (1 - smooth(1.9, 3.1, off)) * much;
-      if (k > 0.01) c.veil = k * 0.74;
+      // The police car has to be seen arriving, so it stays nearly solid.
+      if (k > 0.01) c.veil = k * (c.shape === 'police' ? 0.3 : 0.74);
     }
   }
 
@@ -299,6 +301,12 @@ export const makeView: MakeView = (canvas) => {
         else for (const e of body.tail) quads.board(local(frame, e), 0.9, 0.9, '#ff4a26', 0.6, SHAPE.halo);
       }
     });
+    if (race.cop) {
+      const c = race.cop, s = c.s + c.speed * step, x = c.x + c.vx * step;
+      const { car, ground } = drawPolice(land, c, s, x, lift(land, s, x, false), fleet.bodies.police.wheel, day(s), clock, quads, puffs, dt);
+      cars.push(car);
+      shadow(car.frame, ground, 1.3, 2.7, 0.7);
+    }
     return { cars, head, flare };
   }
 

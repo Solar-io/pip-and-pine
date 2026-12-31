@@ -2,7 +2,7 @@
 // this builds the page around it, as laid out at the end of contract.ts.
 import type { Session } from '../contract';
 import { mountHost } from '../side/host';
-import { arcadeSound, audioSettings, engineSound, playMusic } from '../sound';
+import { arcadeSound, audioSettings, engineSound, playMusic, sirenSound } from '../sound';
 import type { CarDef, CarId, Pad, PlaceId } from './contract';
 import { CARS, CAR_IDS } from './cars';
 import { eventById, EVENTS, figure, goalText, MAX_LEVEL, MAX_STARS, ordinal, placeName, PLACES, STATS, UNLOCK, UPGRADE_PRICES, type EventDef } from './events';
@@ -87,6 +87,10 @@ export function mountOvercrest(root: HTMLElement, saved: OvercrestState, save: (
   goalStars.append(...pips);
   goalCount.append(goalFigure, goalUnit);
   goal.append(goalHead, goalStars, goalLine, goalCount);
+  const police = make('span', 'oc-police');
+  police.setAttribute('role', 'status');
+  police.dataset.on = 'false';
+  hud.append(police);
   const menu = button('side-pause', 'Ⅱ', () => (kind ? undefined : pause()));
   menu.setAttribute('aria-label', 'Pause');
   menu.hidden = true;
@@ -115,6 +119,12 @@ export function mountOvercrest(root: HTMLElement, saved: OvercrestState, save: (
     const count = sim.time < 0 ? String(Math.ceil(-sim.time)) : sim.time < 0.8 ? 'Go!' : '';
     const words = count || (won ? `${won} star${won > 1 ? 's' : ''}!` : sim.shout.age < 1.4 ? sim.shout.text : '');
     write(shout, words);
+    const cop = sim.cop?.phase !== 'wrecked' ? sim.cop : undefined, left = !!cop && cop.side < 0; // its side, not where it is this instant
+    // Said once when it sets off, and again only when there is something to do.
+    const warning = !cop ? '' : `${left ? '◀ ' : ''}Police!${cop.phase === 'ram' && !cop.target ? ' Swerve!' : ''}${left ? '' : ' ▶'}`;
+    write(police, warning);
+    police.dataset.on = String(!!cop);
+    police.dataset.side = left ? 'left' : 'right';
     shout.dataset.on = String(!!words);
   }
 
@@ -380,7 +390,11 @@ export function mountOvercrest(root: HTMLElement, saved: OvercrestState, save: (
     if (race) {
       dashboard(race);
       reader.show(race.racers[0].nitro);
-      if (host.running()) engineSound(race.racers[0].speed);
+      if (host.running()) {
+        engineSound(race.racers[0].speed);
+        const cop = race.cop?.phase !== 'wrecked' ? race.cop : undefined;
+        sirenSound(cop ? 1 / (1 + Math.abs(cop.s - race.racers[0].s) / 40) : null, race.time);
+      }
     }
     view?.draw(race, race?.track ?? place, clock, width, height, ratio);
   }

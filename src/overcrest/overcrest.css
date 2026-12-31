@@ -317,6 +317,28 @@
     linear-gradient(90deg, #0000 33%, #0f3a34 33% 34.4%, #0000 34.4% 66%, #0f3a34 66% 67.4%, #0000 67.4%),
     var(--gold);
 }
+/* The police are coming: a sign on the side they are on. */
+[data-game='overcrest'] .side-hud > .oc-police {
+  position: absolute;
+  top: 30%; /* in the sky, clear of the cars */
+  left: calc(var(--left) + 10px);
+  height: auto;
+  padding: 6px 12px;
+  border: 3px solid #fff;
+  border-radius: 10px;
+  background: #15191d;
+  color: #fff;
+  font: 700 clamp(18px, 4vmin, 30px) / 1.2 var(--serif);
+  white-space: nowrap;
+  opacity: 0;
+}
+[data-game='overcrest'] .side-hud > .oc-police[data-side='right'] {
+  left: auto;
+  right: calc(var(--right) + 10px);
+}
+[data-game='overcrest'] .side-hud > .oc-police[data-on='true'] {
+  opacity: 1;
+}
 /* What just happened, in poster letters. */
 [data-game='overcrest'] .side-hud > .oc-shout {
   position: absolute;
@@ -733,6 +755,9 @@
 
 /* Upright, the gantry fills the top third: call out below it. */
 @media (max-aspect-ratio: 1/1) {
+  [data-game='overcrest'] .side-hud > .oc-police {
+    top: 24%;
+  }
   [data-game='overcrest'] .side-hud > .oc-shout {
     top: 33%;
   }
