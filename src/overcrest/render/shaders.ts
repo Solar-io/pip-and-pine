@@ -662,6 +662,7 @@ flat out vec4 vMat;
 flat out vec4 vPaint;
 flat out vec4 vTrim;
 flat out vec4 vAir;
+out vec2 vUv;
 void main() {
   vec4 p = vec4(aPos, 1.);
   vPos = vec3(dot(iX, p), dot(iY, p), dot(iZ, p));
@@ -672,9 +673,10 @@ void main() {
   vPaint = vec4(iPaint.rgb * iPaint.rgb, iPaint.a);
   vTrim = vec4(iTrim.rgb * iTrim.rgb, iTrim.a);
   vAir = iAir;
+  vUv = aUv;
   gl_Position = uView * vec4(vPos, 1.);
 }`;
-// Paint, trim, glass, rubber, lamps, tail lamps, chrome, black, signs.
+// Paint, trim, glass, rubber, lamps, tail lamps, chrome, black, then for the finer cars: gloss (deeper paint), art (gloss under racing art), mirror (plated metal), pane (clearer glass), satin (paint with no shine to speak of).
 export const CAR_F = HEAD + LIGHT + `
 in vec3 vPos;
 in vec3 vNrm;
@@ -684,6 +686,8 @@ flat in vec4 vMat;
 flat in vec4 vPaint;
 flat in vec4 vTrim;
 flat in vec4 vAir;
+in vec2 vUv;
+uniform sampler2D uArt;
 uniform vec3 uLamp;
 uniform float uSolid; // 1 when the car stands alone on paper
 out vec4 color;
@@ -693,10 +697,11 @@ void main() {
   if (!gl_FrontFacing) n = -n;
   vec3 v = normalize(uEye - vPos);
   int m = int(vMat.x + .5), livery = int(vPaint.a + .5);
-  float day = vAir.x, coat = 0., glow = 0., metal = 0.;
+  float day = vAir.x, coat = 0., glow = 0., metal = 0., deep = m > 7 && m != 12 ? 1. : 0.;
   vec3 a = vCol.rgb, lit = vec3(0.);
   float w = max(fwidth(vOwn.x), .002);
-  if (m == 0) {
+  vec2 du = dFdx(vUv), dv = dFdy(vUv);
+  if (m == 0 || m == 8) {
     a = vPaint.rgb * vCol.rgb;
     float x = abs(vOwn.x), z = vOwn.z, y = vOwn.y;
     float wz = max(fwidth(z), .002), wy = max(fwidth(y), .002);
@@ -705,7 +710,7 @@ void main() {
     else if (livery == 2) mask = max(bar(x, -1., .2, w), bar(y - z * .05, .4, .5, wy) * step(.6, x)); // one broad stripe, a side line
     else if (livery == 3) mask = max(bar(z + y * .9, .35, .6, wz), bar(z + y * .9, .72, .82, wz)) + bar(y, .3, .42, wy) * step(.6, x); // sashes
     else if (livery == 4) mask = bar(vOwn.x + z * .12, .18, .34, w); // offset stripe
-    else if (livery == 5) mask = bar(abs(y - .5 - z * .06), -1., .035, wy) * step(.6, x) + bar(abs(x - .3 - .1 * abs(z)), -1., .03, w) * step(.62, y); // speed lines
+    else if (livery == 5) mask = bar(abs(y - .5 - z * .06), -1., .035, wy) * step(.6, x) + bar(abs(x - .3 - .1 * abs(z)), -1., .03, w) * step(.62, y) * step(-.2, z); // speed lines
     a = mix(a, vTrim.rgb * vCol.rgb, clamp(mask, 0., 1.));
     coat = 1.;
     a = mix(a, uDown * 1.5, vAir.z * smoothstep(.62, .2, y) * .7);
@@ -716,6 +721,22 @@ void main() {
   else if (m == 5) { lit = vCol.rgb * (vTrim.a > 1.5 ? 3.6 : vTrim.a > .5 ? 1.15 : .22); glow = vTrim.a > 1.5 ? .95 : vTrim.a > .5 ? .4 : 0.; a *= .5; coat = .6; }
   else if (m == 6) { metal = 1.; }
   else if (m == 7) { coat = .25; }
+  else if (m == 9) {
+    vec4 t = textureGrad(uArt, vUv, du, dv);
+    vec3 ink = t.rgb / max(t.a, .01);
+    a = mix(vPaint.rgb, ink * ink, t.a) * vCol.rgb;
+    a = mix(a, uDown * 1.5, vAir.z * smoothstep(.62, .2, vOwn.y) * .7);
+    coat = 1.;
+  }
+  else if (m == 10) { a *= .16; metal = 1.; }
+  else if (m == 11) {
+    // Dark inside, with two slanting glints that stay put on the glass.
+    float g = fract((vOwn.z * .9 + vOwn.y * 1.5 + vOwn.x * .8) * .62 + .08);
+    a = mix(vec3(.006, .011, .013), vec3(.05, .075, .08), (bar(g, .3, .46, .012) + bar(g, .51, .56, .012)) * smoothstep(.5, 1., vOwn.y));
+    coat = 1.25;
+  }
+  else if (m == 12) { a = mix(vPaint.rgb * vCol.rgb, uDown * 1.5, vAir.z * smoothstep(.62, .2, vOwn.y) * .7) * .5; coat = .55; }
+  if (m == 8 || m == 9) a *= .64;
   float nl = dot(n, uSun);
   float dark = day > .4 ? shade(vPos + v * .02, n) : 0.;
   vec3 light = uSunCol * dark * max(nl, 0.) + mix(uDown, uUp, n.y * .5 + .5) * mix(.25, 1., day) + uLamp * (1. - day) * (.4 + .6 * max(n.y, 0.));
@@ -730,6 +751,14 @@ void main() {
     // A bright sky over a dark horizon: the band that makes paint look wet.
     float edge = smoothstep(-.06, .1, r.y + .05 * sin(atan(r.x, r.z) * 7.));
     vec3 env = mix(uDown * .35, skyTone(vec3(r.x, max(r.y, .02), r.z)) * 1.15, edge) * mix(.3, 1., day) + uLamp * (1. - day) * pow(max(r.y, 0.), 2.) * 1.5;
+    if (deep > 0.) {
+      // Lacquer: panels that look at the ground go dark, those that look at the sky carry a bright line above the horizon.
+      float rim = pow(1. - max(dot(n, v), 0.), 4.), line = r.y - .2;
+      c *= mix(mix(.55, 1.16, smoothstep(-.3, .22, r.y)), 1., metal);
+      fr = mix(mix(.075, m == 9 ? .3 : .62, rim), .78, metal);
+      vec3 floor3 = mix(uDown * .22, vec3(dot(uDown, vec3(.33))) * mix(.12, .9, smoothstep(0., -.8, r.y)), metal);
+      env = mix(floor3, skyTone(vec3(r.x, max(r.y, .02), r.z)), smoothstep(mix(-.1, -.03, metal), mix(.12, .05, metal), r.y)) * mix(vec3(1.), vCol.rgb * 1.3, metal) * mix(.3, 1., day) * (1. + 1.3 * exp(-line * line * 60.)) + uLamp * (1. - day) * pow(max(r.y, 0.), 2.) * 1.5;
+    }
     c += env * fr * mix(1.1 * coat, 1., metal) * mix(.6, 1., ao);
     c += uSunCol * dark * (pow(max(dot(r, uSun), 0.), 260.) * 5. + pow(max(dot(r, uSun), 0.), 26.) * .22) * (coat + metal * .8);
     if (uFlare.w > 0.) c += uFlareCol * uFlare.w * .05 * fr;

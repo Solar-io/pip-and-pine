@@ -15,7 +15,7 @@ export const overcrest: Game<OvercrestState> = {
     'The early places are kinder: the car helps you round bends, and nitro gathers as you steer. Nitro also fills from air time, barrel rolls, flat spins, near misses, bottles and takedowns. Tilted kickers at one side of the road roll the car by themselves. A flat ramp taken with nitro burning scores for big air. On a flat ramp, hold Drift and steer in the air to spin; let go so that you land near a full turn, or you lose speed.',
     'Wreck a rival by hitting them: steer into their side or run into their back. It takes two hits at the harbour, three in the middle places and four at the last two. With your nitro burning, or a hard swipe above your usual top speed, one is enough. Running head-on into traffic wrecks you for a moment. A side road entered from its shoulder is quicker than the main one.',
     'Touch: drag your left thumb left and right to steer; hold the lower button on the right for Drift and the upper one for Nitro. Keyboard: arrows or A and D steer; Shift, Z or Down drifts; Space, X or Up burns nitro; Escape or P pauses.',
-    'Stars open new places. Credits buy four more cars and three levels of tuning for each of speed, acceleration, grip and nitro. A race left half run starts again from the grid.',
+    'Stars open new places. You start in the Redtail, and rivals always cruise a little slower than the car you bring. Credits buy seventeen more cars and three levels of tuning for each of speed, acceleration, grip and nitro. A race left half run starts again from the grid.',
   ],
   records: true,
   noUndo: true,

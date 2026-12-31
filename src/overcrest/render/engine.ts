@@ -1,7 +1,7 @@
 // The pipeline: shadow, world, weather, bloom, print. Knows nothing about racing.
 import { Quads } from './fx';
 import { drop, noiseTexture, program, target, type GL, type Program, type Target } from './gl';
-import { Fleet } from './fleet';
+import { ART, Fleet } from './fleet';
 import { box, inverse, look as aim, perspective, planes, times, type M4, type V3 } from './math';
 import * as glsl from './shaders';
 import type { Look } from './places';
@@ -131,6 +131,7 @@ export class Engine {
     gl.uniform3fv(u.uFlareCol ?? null, flare?.color ?? [0, 0, 0]);
     gl.uniform1i(u.uNoise ?? null, 0);
     gl.uniform1i(u.uShadow ?? null, 1);
+    gl.uniform1i(u.uArt ?? null, this.fleet.art ? ART : 0);
     gl.uniformMatrix4fv(u.uShadowM ?? null, false, shadow);
     return u;
   }

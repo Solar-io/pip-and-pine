@@ -3,7 +3,10 @@ import { games } from '../src/catalog';
 import { decode, empty, create, slot } from '../src/library';
 import { personalBest } from '../src/records';
 import { EVENTS, eventById } from '../src/overcrest/events';
-import { buy, initial, settle, upgrade, valid, type OvercrestState } from '../src/overcrest/state';
+import { buy, initial, settle, upgrade, valid, welcome, type OvercrestState } from '../src/overcrest/state';
+import { CARS, CAR_IDS } from '../src/overcrest/cars';
+import { DRAFTS } from '../src/overcrest/render/drafts';
+import { DRAFTS_TWO } from '../src/overcrest/render/drafts-two';
 
 const game = games.find((g) => g.id === 'overcrest')!;
 function career() {
@@ -66,4 +69,43 @@ test('buying and tuning cost credits, and a repeat win pays less than a first', 
   expect(settle(s, EVENTS[0], 3, 0)).toBeLessThan(first);
   settle(s, EVENTS[0], 1, 0);
   expect(s.stars['harbor-1']).toBe(3);
+});
+
+// As saved before the Redtail: the Sparrow was the car everyone had.
+const before = (): OvercrestState => ({
+  kind: 'overcrest-1', credits: 4100, car: 'badger', owned: ['sparrow', 'badger'],
+  upgrades: { sparrow: { speed: 2, accel: 0, grip: 1, nitro: 0 }, badger: { speed: 0, accel: 0, grip: 1, nitro: 0 } },
+  stars: { 'harbor-1': 3, 'harbor-2': 3 }, event: 'mesa-1',
+});
+
+test('a new player starts in the Redtail and can buy the Sparrow', () => {
+  const s = initial();
+  expect([s.car, s.owned, CARS.redtail.price]).toEqual(['redtail', ['redtail'], 0]);
+  s.credits = CARS.sparrow.price;
+  expect(buy(s, 'sparrow')).toBe(true);
+  expect(valid(s)).toBe(true);
+});
+
+test('an older career loads, gains the Redtail and loses nothing', () => {
+  const old = before();
+  expect(valid(old)).toBe(true);
+  const book = empty();
+  book.slots[slot('overcrest', 'solo')] = { ...create(game, 'solo'), state: old };
+  expect(decode(JSON.stringify(book), games)).toEqual(book);
+  const now = welcome(structuredClone(old));
+  expect(now).toEqual({ ...before(), owned: ['redtail', 'sparrow', 'badger'] });
+  expect(valid(now)).toBe(true);
+  expect(welcome(structuredClone(now))).toEqual(now);
+});
+
+test('the garage sells all eighteen, cheapest first, each drawn as it was drafted', () => {
+  expect(CAR_IDS.length).toBe(18);
+  const prices = CAR_IDS.map((id) => CARS[id].price);
+  expect(prices).toEqual([...prices].sort((a, b) => a - b));
+  const drafts = [...DRAFTS, ...DRAFTS_TWO];
+  expect(CAR_IDS.filter((id) => CARS[id].draft).sort() as string[]).toEqual(drafts.map((d) => d.body).sort());
+  for (const d of drafts) {
+    const car = CARS[d.body as keyof typeof CARS];
+    expect([car.name, car.paint, car.trim]).toEqual([d.name, d.paint, d.trim]);
+  }
 });

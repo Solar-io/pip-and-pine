@@ -1,14 +1,17 @@
 // The garage picture: the same car the race draws, lit in a studio, printed onto a 2D canvas.
 import type { CarDef, CarPortrait } from '../contract';
-import { carBody } from './bodies';
-import { carFrame, Fleet } from './fleet';
+import { shapeOf } from '../cars';
+import { ART, carFrame, Fleet } from './fleet';
 import { noiseTexture, program, type GL, type Program } from './gl';
 import { lin, look, norm, perspective, times, type V3 } from './math';
+import { model } from './models';
 import { CAR_F, CAR_V } from './shaders';
 
 interface Studio { canvas: HTMLCanvasElement; gl: GL; car: Program; fleet: Fleet }
 let studio: Studio | null | undefined;
 const SUN = norm([0.5, 0.9, -0.55]);
+// Pictures already taken, so that a garage of many cars is only built and drawn once.
+const taken = new Map<string, HTMLCanvasElement>();
 
 function open(): Studio | null {
   if (studio && !studio.gl.isContextLost()) return studio;
@@ -34,7 +37,7 @@ function open(): Studio | null {
 
 /** No WebGL: the side view, cut from the same outline. */
 function flat(ctx: CanvasRenderingContext2D, car: CarDef, width: number, height: number) {
-  const { mesh, axles, wheel } = carBody(car.body), k = width / 5.4, x = (z: number) => width / 2 + z * k, y = (v: number) => height * 0.8 - v * k;
+  const { mesh, axles, wheel } = model(shapeOf(car)), k = width / 5.4, x = (z: number) => width / 2 + z * k, y = (v: number) => height * 0.8 - v * k;
   ctx.fillStyle = car.paint;
   for (let i = 0; i < mesh.idx.length; i += 3) {
     ctx.beginPath();
@@ -66,14 +69,22 @@ export const carPortrait: CarPortrait = (ctx, car, width, height) => {
   ctx.fillStyle = pool;
   ctx.fillRect(-width / 2, -width / 2, width, width);
   ctx.restore();
-  const s = open();
+  const scale = Math.min(3, Math.max(1, ctx.getTransform().a)), w = Math.round(width * scale), h = Math.round(height * scale);
+  const key = `${car.id} ${w} ${h}`, kept = taken.get(key);
+  const s = kept ? null : open();
+  if (kept) {
+    ctx.drawImage(kept, 0, 0, width, height);
+    ctx.restore();
+    return;
+  }
   if (!s) {
     flat(ctx, car, width, height);
     ctx.restore();
     return;
   }
   const { gl, canvas, fleet, car: p } = s, u = p.at;
-  const scale = Math.min(3, Math.max(1, ctx.getTransform().a)), w = Math.round(width * scale), h = Math.round(height * scale);
+  const shape = shapeOf(car);
+  fleet.need([shape]);
   canvas.width = w;
   canvas.height = h;
   gl.viewport(0, 0, w, h);
@@ -93,9 +104,17 @@ export const carPortrait: CarPortrait = (ctx, car, width, height) => {
   gl.uniform1f(u.uSolid, 1);
   gl.uniform1i(u.uNoise ?? null, 0);
   gl.uniform1i(u.uShadow ?? null, 1);
-  fleet.load([{ shape: car.body, frame: carFrame([0, 0, 0], 0, 0, 0), paint: car.paint, trim: car.trim, lights: 0, day: 1, spin: 0.35, steer: 0.3 }]);
+  gl.uniform1i(u.uArt ?? null, fleet.art ? ART : 0);
+  fleet.load([{ shape, frame: carFrame([0, 0, 0], 0, 0, 0), paint: car.paint, trim: car.trim, lights: 0, day: 1, spin: 0.35, steer: 0.3 }]);
   fleet.draw();
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(canvas, 0, 0, width, height);
+  if (!gl.isContextLost()) {
+    const copy = document.createElement('canvas');
+    copy.width = w;
+    copy.height = h;
+    copy.getContext('2d')?.drawImage(canvas, 0, 0);
+    taken.set(key, copy);
+  }
   ctx.restore();
 };

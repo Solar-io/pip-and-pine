@@ -9,7 +9,7 @@ import { eventById, EVENTS, figure, goalText, MAX_LEVEL, MAX_STARS, ordinal, pla
 import { aim, cheer, shortGoal } from './goals';
 import { thumbReader, type ThumbReader } from './input';
 import { createRace, met, position, stars, step, type Sim } from './sim';
-import { buy, levels, open, settle, total, upgrade, type OvercrestState } from './state';
+import { buy, levels, open, settle, total, upgrade, welcome, type OvercrestState } from './state';
 import { TRACKS } from './tracks';
 import { carPortrait, makeView } from './view';
 
@@ -25,7 +25,7 @@ const CHEER = 1.8; // seconds the goal sign and the big words celebrate a star
 const STAT_NAMES = { speed: 'Speed', accel: 'Acceleration', grip: 'Grip', nitro: 'Nitro' };
 
 export function mountOvercrest(root: HTMLElement, saved: OvercrestState, save: (state: OvercrestState, finished: boolean) => void, art = picture): Session {
-  const state = structuredClone(saved);
+  const state = welcome(structuredClone(saved));
   const persist = () => save(structuredClone(state), false);
   const sfx = arcadeSound('overcrest');
   let race: Sim | undefined;
@@ -239,6 +239,8 @@ export function mountOvercrest(root: HTMLElement, saved: OvercrestState, save: (
     return el;
   }
   function garage() {
+    // Picking a car draws the page again: stay where the reader was.
+    const before = kind === 'garage' ? [cover?.scrollTop, cover?.querySelector('.oc-cars')?.scrollTop] : [];
     idle();
     const cars = make('div', 'oc-cars');
     for (const id of CAR_IDS) {
@@ -283,6 +285,8 @@ export function mountOvercrest(root: HTMLElement, saved: OvercrestState, save: (
     ]);
     const buying = [...cover!.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.startsWith('Buy '));
     if (buying) buying.disabled = state.credits < car.price;
+    cars.scrollTop = before[1] ?? 0;
+    if (before[0]) cover!.scrollTop = before[0];
   }
 
   // ---- The race ----

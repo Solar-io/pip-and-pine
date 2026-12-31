@@ -16,7 +16,7 @@ const GRAVITY = 22;
 // lasts (the time there is to get out of the way), and where it starts from.
 // The camera sees next to nothing behind your car, least of all on a phone, so
 // it pulls `ahead` of its target and cuts in from there.
-export const POLICE = { any: 0.45, twice: 0.25, long: 4000, after: 15, clear: 700, chase: 6, draw: 1.3, ram: 1.2, wreck: 2.5, back: 140, near: 8, ahead: 3.5, beside: 3.2 };
+export const POLICE = { any: 0.45, twice: 0.25, long: 4000, after: 15, clear: 700, chase: 6, you: 0.35, draw: 1.3, ram: 1.2, wreck: 2.5, back: 140, near: 8, ahead: 3.5, beside: 3.2 };
 
 // How kind each place is to clumsy thumbs: the share of a bend's push that the
 // car steers out by itself, how square a hit must be to wreck (metres off
@@ -24,13 +24,14 @@ export const POLICE = { any: 0.45, twice: 0.25, long: 4000, after: 15, clear: 70
 // kept after clipping traffic, and the closing speed at which catching one up
 // from behind wrecks too (oncoming always can), how hard rivals shove, and
 // how freely nitro comes (and how much gathers just from working the wheel), the
-// share of oncoming traffic, and the spread of the five rivals' pace.
+// share of oncoming traffic, and the spread of the five rivals' pace, as shares
+// of the quickest one's.
 const MERCY: Record<PlaceId, { assist: number; square: number; tumble: number; patience: number; graze: number; rear: number; shove: number; fill: number; trickle: number; oncoming: number; field: number[]; hits: number }> = {
-  harbor: { assist: 0.3, square: 1.1, tumble: 1.1, patience: 0.12, graze: 0.93, rear: 36, shove: 0.4, fill: 1.7, trickle: 0.05, oncoming: 0.2, field: [1.12, 1.07, 1.02, 0.99, 0.96], hits: 2 },
-  mesa: { assist: 0.3, square: 1.3, tumble: 1.4, patience: 0.08, graze: 0.89, rear: 30, shove: 0.6, fill: 1.4, trickle: 0.025, oncoming: 0.3, field: [1.07, 1.04, 1.0, 0.975, 0.95], hits: 3 },
-  lantern: { assist: 0.2, square: 1.4, tumble: 1.5, patience: 0.06, graze: 0.87, rear: 24, shove: 0.75, fill: 1.2, trickle: 0.012, oncoming: 0.32, field: [1.035, 1.017, 0.999, 0.981, 0.963], hits: 3 },
-  glacier: { assist: 0.12, square: 1.5, tumble: 1.7, patience: 0.05, graze: 0.85, rear: 20, shove: 0.9, fill: 1.05, trickle: 0, oncoming: 0.35, field: [1.035, 1.017, 0.999, 0.981, 0.963], hits: 4 },
-  ember: { assist: 0.08, square: 1.6, tumble: 1.8, patience: 0.04, graze: 0.83, rear: 18, shove: 1, fill: 1, trickle: 0, oncoming: 0.35, field: [1.035, 1.017, 0.999, 0.981, 0.963], hits: 4 },
+  harbor: { assist: 0.3, square: 1.1, tumble: 1.1, patience: 0.12, graze: 0.93, rear: 36, shove: 0.4, fill: 1.7, trickle: 0.05, oncoming: 0.2, field: [1, 0.965, 0.93, 0.905, 0.885], hits: 2 },
+  mesa: { assist: 0.3, square: 1.3, tumble: 1.4, patience: 0.08, graze: 0.89, rear: 30, shove: 0.6, fill: 1.4, trickle: 0.025, oncoming: 0.3, field: [1, 0.975, 0.945, 0.92, 0.9], hits: 3 },
+  lantern: { assist: 0.2, square: 1.4, tumble: 1.5, patience: 0.06, graze: 0.87, rear: 24, shove: 0.75, fill: 1.2, trickle: 0.012, oncoming: 0.32, field: [1, 0.983, 0.966, 0.948, 0.93], hits: 3 },
+  glacier: { assist: 0.12, square: 1.5, tumble: 1.7, patience: 0.05, graze: 0.85, rear: 20, shove: 0.9, fill: 1.05, trickle: 0, oncoming: 0.35, field: [1, 0.983, 0.966, 0.948, 0.93], hits: 4 },
+  ember: { assist: 0.08, square: 1.6, tumble: 1.8, patience: 0.04, graze: 0.83, rear: 18, shove: 1, fill: 1, trickle: 0, oncoming: 0.35, field: [1, 0.983, 0.966, 0.948, 0.93], hits: 4 },
 };
 
 export interface Handling {
@@ -52,7 +53,7 @@ export function handling(car: CarId, levels: Levels = stock()): Handling {
     push: 0.64 - 0.013 * grip,
     fill: 0.75 + 0.06 * nitro,
     burn: 0.2 + 0.01 * nitro,
-    weight: car === 'badger' ? 1.7 : 1,
+    weight: CARS[car].weight ?? 1,
   };
 }
 
@@ -86,12 +87,11 @@ function random(sim: Sim, dice: 'rng' | 'beat' = 'rng') {
 const clamp = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v));
 
 const NAMES = ['Juniper', 'Bramble', 'Marigold', 'Thistle', 'Rowan'];
-const PAINTS = ['#c9364f', '#3f8f4f', '#5a63c8', '#d98a1f', '#2a9d9a'];
 const GRID: [s: number, x: number][] = [[16, -3], [12, 3], [8, -1], [-6, 3.5], [-9, -3.5]];
 const TRAFFIC_PAINT = ['#d9d2c3', '#8aa1b4', '#b5654a', '#6f8f76', '#c8a24a'];
 
-const racer = (car: CarId, paint: string, name: string, s: number, x: number): Racer => ({
-  car, paint, name, s, x, speed: 0, vx: 0, y: 0, vy: 0, yaw: 0, roll: 0, pitch: 0,
+const racer = (car: CarId, name: string, s: number, x: number): Racer => ({
+  car, paint: CARS[car].paint, name, s, x, speed: 0, vx: 0, y: 0, vy: 0, yaw: 0, roll: 0, pitch: 0,
   drift: 0, boost: 0, nitro: 0, air: false, wrecked: 0, shortcut: -1, finished: 0,
 });
 
@@ -118,15 +118,17 @@ function calls(sim: Sim, length: number) {
 
 export function createRace(event: EventDef, car: CarId, levels: Levels, seed: number): Sim {
   const track = TRACKS[event.place];
+  // Nobody else turns up in the car you brought.
+  const rivals = event.rivals.filter((id) => id !== car).slice(0, GRID.length);
   const sim: Sim = {
     track: event.place, seed, time: -COUNTDOWN,
-    racers: [racer(car, CARS[car].paint, 'You', 0, 0), ...event.rivals.map((id, i) => racer(id, PAINTS[i], NAMES[i], GRID[i][0], GRID[i][1]))],
+    racers: [racer(car, 'You', 0, 0), ...rivals.map((id, i) => racer(id, NAMES[i], GRID[i][0], GRID[i][1]))],
     traffic: [], taken: [], cues: ['count'], shout: { text: '', age: 0 }, shake: 0,
     event, car: handling(car, levels), rng: seed | 0, rivals: [], takedowns: 0, crashes: 0, score: 0, kick: 0, ghost: 0, airtime: 0, scraped: 0, walled: 9, boosted: false,
     beat: seed ^ 0x5eed, calls: [],
   };
   sim.calls = calls(sim, track.length);
-  sim.rivals = event.rivals.map((_, i) => ({ lane: GRID[i][1], think: random(sim) * 3, shove: 0, spread: MERCY[event.place].field[i], dents: 0, sore: 0 }));
+  sim.rivals = rivals.map((_, i) => ({ lane: GRID[i][1], think: random(sim) * 3, shove: 0, spread: MERCY[event.place].field[i], dents: 0, sore: 0 }));
   const gap = (track.length - 200) / track.traffic;
   for (let i = 0; i < track.traffic; i++) {
     const v: Vehicle = { s: 0, x: 0, speed: 0, type: 'sedan', paint: '', wrecked: 0 };
@@ -373,18 +375,19 @@ function follow(sim: Sim, i: number) {
     return;
   }
   const point = at(track, r.s), edge = point.width / 2 - WALL;
-  const top = handling(r.car).top;
+  // A rival's car is only its looks. Its pace is a share of what yours will do, so it can always be beaten.
+  const top = sim.car.top;
   // Mild rubber band: the leaders ease off a touch, and one left behind hurries
   // up to your door, not past it. Only its own pace can take it ahead.
   // (In a takedown event the ones in front wait, since places do not matter there.)
   const gap = r.s - p.s;
   const patience = sim.event.kind === 'takedown' ? 0.14 : MERCY[sim.track].patience;
   const ease = gap > 40 && i ? 1 - Math.min(patience, (gap - 40) / 1200) : 1;
-  const pace = sim.event.pace * mind.spread * ease * (1 - Math.min(0.08, Math.abs(point.curve) * 5));
+  const pace = top * sim.event.pace * mind.spread * ease * (1 - Math.min(0.08, Math.abs(point.curve) * 5));
   // Most sit a length or two back; one in a shoving mood comes right alongside.
   const behind = -gap - (mind.shove ? 1 : 9);
   // In the last stretch the chase is off and each car runs its own race.
-  const chase = behind > 0 && p.s < track.length - 1400 ? Math.min(p.speed + behind * 0.25, Math.max(top, sim.event.pace) * 1.35) : 0;
+  const chase = behind > 0 && p.s < track.length - 1400 ? Math.min(p.speed + behind * 0.25, top * 1.35) : 0;
   const want = Math.max(pace, chase);
   r.speed += clamp(want - r.speed, -14 * STEP, (8 + top * 0.2) * STEP);
 
@@ -493,12 +496,14 @@ function dispatch(sim: Sim) {
   if (sim.cop || !sim.calls.length || p.s < sim.calls[0] || sim.time < POLICE.after || p.wrecked) return;
   sim.calls.shift();
   if (p.s > length - POLICE.clear) return;
-  // Sometimes you; otherwise a rival near enough ahead for you to watch.
+  // Sometimes you; otherwise a rival near enough ahead for you to watch. With nobody ahead to
+  // pick, the call is usually dropped, so leading the race does not make you the only target.
   const ahead = sim.racers.map((_, i) => i).filter((i) => {
     const r = sim.racers[i], by = r.s - p.s;
     return i > 0 && !r.finished && !r.wrecked && by > 5 && by < 120 && r.s < length - POLICE.clear;
   });
-  const you = random(sim, 'beat') < 0.45 || !ahead.length;
+  const you = random(sim, 'beat') < POLICE.you;
+  if (!you && !ahead.length) return;
   const target = you ? 0 : ahead[Math.floor(random(sim, 'beat') * ahead.length)];
   const mark = sim.racers[target], side = mark.x > 0 ? -1 : 1;
   sim.cop = { s: p.s - POLICE.back, x: mark.x + side * POLICE.beside, speed: mark.speed, vx: 0, target, side, aim: mark.x, phase: 'chase', t: POLICE.chase };

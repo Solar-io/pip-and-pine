@@ -9,8 +9,8 @@ import { driver } from './overcrest-bots';
 const straight: Pad = { steer: 0, drift: false, nitro: false };
 
 /** Part way round a clear road with a police car due, and the rivals kept out of it. */
-function called(rival = 0) {
-  const sim = createRace(eventById('harbor-2')!, 'sparrow', stock(), 3);
+function called(rival = 0, seed = 1): { sim: Sim; park: () => void } {
+  const sim = createRace(eventById('harbor-2')!, 'sparrow', stock(), seed);
   sim.time = 20;
   sim.traffic = [];
   const p = sim.racers[0];
@@ -21,6 +21,8 @@ function called(rival = 0) {
   if (rival) Object.assign(sim.racers[rival], { s: p.s + 40, x: 0, speed: 45 });
   park();
   step(sim, straight);
+  // With nobody ahead most calls are dropped: take the first race whose dice send one.
+  if (!sim.cop && seed < 40) return called(rival, seed + 1);
   expect(sim.cop?.phase).toBe('chase');
   if (rival) Object.assign(sim.cop!, { target: rival });
   return { sim, park };
@@ -122,8 +124,10 @@ describe('the police', () => {
 
   test('never set off in the opening seconds or near the line, in whole races', () => {
     let sent = 0, yours = 0, others = 0;
-    for (let seed = 1; seed <= 40; seed++) {
-      const event = EVENTS[seed % EVENTS.length], sim = createRace(event, 'comet', stock(), seed), bot = driver();
+    for (let seed = 1; seed <= 200; seed++) {
+      const event = EVENTS[seed % EVENTS.length], sim = createRace(event, 'comet', stock(), seed);
+      // A steady driver, so that some rivals stay in front to be picked on.
+      const bot = driver({ drift: false, nitro: false });
       let had = false, here = 0;
       for (let i = 0; i < 60 * 240 && !sim.racers[0].finished; i++) {
         step(sim, bot(sim));
@@ -140,6 +144,7 @@ describe('the police', () => {
     }
     expect(sent).toBeGreaterThan(5);
     expect(yours).toBeGreaterThan(0);
-    expect(others).toBeGreaterThan(0);
+    // You are a target, but not the only one there is.
+    expect(yours / sent).toBeLessThan(0.7);
   });
 });

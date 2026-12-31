@@ -1,5 +1,5 @@
 // The picture. Reads the race and never writes to it; smoke, skids and the camera are its own.
-import { CARS } from './cars';
+import { CARS, shapeOf, STARTER } from './cars';
 import type { MakeView, PlaceId, Race, Racer, View } from './contract';
 import { Chase, flyover, type Pose } from './render/camera';
 import { Engine, GRADES, type Shot } from './render/engine';
@@ -155,8 +155,9 @@ export const makeView: MakeView = (canvas) => {
       under.quad(at(-1, 1), at(1, 1), at(1, -1), at(-1, -1), '#000000', k, SHAPE.shadow);
     };
 
+    fleet.need(race.racers.map((r) => shapeOf(CARS[r.car])));
     race.racers.forEach((r, i) => {
-      const def = CARS[r.car], body = fleet.bodies[def.body], v = seen[i], me = i === 0;
+      const def = CARS[r.car], shape = shapeOf(def), body = fleet.bodies[shape], v = seen[i], me = i === 0;
       const s = r.s + r.speed * step, x = r.x + r.vx * step, flying = r.air && r.y > 0;
       if (!me && Math.abs(r.s - eye.s) > 420) {
         v.wrecked = r.wrecked;
@@ -181,7 +182,7 @@ export const makeView: MakeView = (canvas) => {
       }
       const frame = carFrame([q[0], q[1] + up + hop + jig - v.bump * 0.05, q[2]], heading, pitch, roll, flying || wrecked ? 0.62 : 0);
       const light = day(s), braking = !flying && r.speed > 5 && v.squat < -0.012;
-      cars.push({ shape: def.body, frame, paint: r.paint || def.paint, trim: def.trim, lights: braking ? 2 : 1, day: light, spin: v.spin, steer: v.steer, dirt: dusty ? 0.7 : 0.2, bob: flying ? 0.1 : 0 });
+      cars.push({ shape, frame, paint: r.paint || def.paint, trim: def.trim, lights: braking ? 2 : 1, day: light, spin: v.spin, steer: v.steer, dirt: dusty ? 0.7 : 0.2, bob: flying ? 0.1 : 0 });
       shadow(frame, q[1] + (flying ? 0 : ramp.y * clamp(1 - r.y)), 1.32, 2.6, 0.72);
 
       const far = Math.abs(r.s - eye.s) > 90, h: V3 = [Math.sin(p.heading), 0, -Math.cos(p.heading)], side: V3 = [Math.cos(p.heading), 0, Math.sin(p.heading)];
@@ -454,16 +455,18 @@ export const makeView: MakeView = (canvas) => {
   }
   /** A few cars out for a drive while nobody is racing. */
   function ambient(land: Land, clock: number, from: number): Car[] {
-    const ids = Object.values(CARS), span = land.track.length - 160;
-    return ids.map((def, i) => {
+    const out = [STARTER, 'sparrow', 'badger', 'kestrel', 'lynx'] as const, span = land.track.length - 160;
+    engine!.fleet.need(out.map((id) => shapeOf(CARS[id])));
+    return out.map((id, i) => {
+      const def = CARS[id], shape = shapeOf(def);
       const run = 40 + ((((from - 40 + clock * 13 + 34 + i * 27 + Math.sin(clock * 0.13 + i * 2) * 14) % span) + span) % span), x = [-3.4, 3.2, -1, 3.8, -3.6][i] + Math.sin(clock * 0.3 + i) * 0.6;
-      const p = land.spot(run), body = engine!.fleet.bodies[def.body], frame = carFrame(land.place(run, x), p.heading, Math.atan(p.grade), 0);
+      const p = land.spot(run), body = engine!.fleet.bodies[shape], frame = carFrame(land.place(run, x), p.heading, Math.atan(p.grade), 0);
       const at = (a: number, b: number): V3 => {
         const q = local(frame, [a * 1.32, 0, b * 2.6]);
         return [q[0], q[1] + 0.03, q[2]];
       };
       engine!.under.quad(at(-1, 1), at(1, 1), at(1, -1), at(-1, -1), '#000000', 0.72, SHAPE.shadow);
-      return { shape: def.body, frame, paint: def.paint, trim: def.trim, lights: 1, day: land.in(land.tunnels, run, 0) ? 0 : 1, spin: run / body.wheel, steer: p.curve * 5 };
+      return { shape, frame, paint: def.paint, trim: def.trim, lights: 1, day: land.in(land.tunnels, run, 0) ? 0 : 1, spin: run / body.wheel, steer: p.curve * 5 };
     });
   }
   return view;

@@ -638,20 +638,23 @@
 }
 
 /* The garage. */
+/* Eighteen cars scroll in a box of their own, so the one picked and its price stay in reach. */
 [data-game='overcrest'] .oc-cars {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: 8px;
+  max-height: max(180px, 42vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin-top: 14px;
+  padding: 2px 2px 5px; /* room for the picked card's edge */
 }
 [data-game='overcrest'] .side-cover .oc-car {
-  flex: 1 1 96px;
   display: grid;
   align-content: start;
   gap: 2px;
-  max-width: 148px;
-  padding: 6px 4px 10px;
+  min-width: 0;
+  padding: 6px 1px 10px;
   border: 2px solid #153e3526;
   background: #fffaf0;
   box-shadow: none;
@@ -668,7 +671,7 @@
   aspect-ratio: 12 / 7;
 }
 [data-game='overcrest'] .oc-car strong {
-  font: 700 17px/1.15 var(--serif);
+  font: 700 min(14.5px, 3.4vw)/1.2 var(--serif);
   letter-spacing: -0.02em;
 }
 [data-game='overcrest'] .oc-car span {
@@ -876,6 +879,10 @@
   }
   [data-game='overcrest'] :is(.oc-places, .oc-events, .oc-cars, .oc-stats, .side-menu) {
     margin-top: 10px;
+  }
+  /* One row of cars, so the stats and the way back are not pushed off the screen. */
+  [data-game='overcrest'] .oc-cars {
+    max-height: 112px;
   }
   [data-game='overcrest'] .side-cover p {
     max-width: 70ch;

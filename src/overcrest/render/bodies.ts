@@ -1,11 +1,11 @@
-// Car bodies: outlines drawn station by station from tail to nose and skinned into one shell.
+// Traffic: outlines drawn station by station from tail to nose and skinned into one shell. The cars you race are in originals.ts.
 // Local frame: x right, y up, nose towards -z, wheels on y = 0.
-import type { CarDef, Vehicle } from '../contract';
+import type { Vehicle } from '../contract';
 import { clamp, cross, mix, norm, sub, type V3 } from './math';
 import { Mesh } from './mesh';
 
 // What the car shader makes of each part.
-export const PART = { paint: 0, trim: 1, glass: 2, rubber: 3, lamp: 4, tail: 5, chrome: 6, black: 7 } as const;
+export const PART = { paint: 0, trim: 1, glass: 2, rubber: 3, lamp: 4, tail: 5, chrome: 6, black: 7, gloss: 8, art: 9, mirror: 10, pane: 11, satin: 12 } as const;
 const BLACK = '#1d2527', RUBBER = '#3b4244', CHROME = '#dfe3e2', RED = '#ff3a24', WARM = '#fff0c8';
 
 // z, half width, sill, waist, shoulder, belt, half roof, roof
@@ -17,39 +17,24 @@ interface Shell {
   axles: [rear: number, front: number];
   wheel: number;
   flare: number; // how far the arches stand out
-  roof?: 'black';
-  livery: number;
 }
-export interface Body { mesh: Mesh; axles: [number, number]; wheel: number; track: number; livery: number; pipes: V3[]; tail: V3[] }
+export interface Body {
+  mesh: Mesh; axles: [number, number]; wheel: number; track: number; livery: number; pipes: V3[]; tail: V3[];
+  // Bodies with their own wheels: any number, each pair with its own place, size and pattern.
+  wheels?: { x: number; z: number; r: number; steer?: boolean; kind: number }[];
+  kinds?: Mesh[];
+  rim?: string; // wheel colour when it is not the trim
+  art?: () => HTMLCanvasElement; // racing art the body is wrapped in
+}
 
-const SHELLS: Record<CarDef['body'] | 'sedan' | 'van', Shell> = {
-  coupe: {
-    keys: [[2.02, 0.74, 0.42, 0.56, 0.72, 0.78, 0.4, 0.8], [1.9, 0.87, 0.32, 0.56, 0.8, 0.89, 0.45, 0.92], [1.58, 0.93, 0.25, 0.55, 0.85, 0.95, 0.5, 1.0], [1.22, 0.96, 0.22, 0.55, 0.87, 0.97, 0.58, 1.05], [0.55, 0.96, 0.2, 0.55, 0.87, 0.95, 0.62, 1.35], [0, 0.95, 0.2, 0.55, 0.86, 0.93, 0.64, 1.39], [-0.3, 0.95, 0.2, 0.55, 0.86, 0.92, 0.63, 1.36], [-0.98, 0.95, 0.2, 0.54, 0.83, 0.89, 0.68, 0.95], [-1.5, 0.94, 0.22, 0.52, 0.79, 0.84, 0.52, 0.9], [-1.84, 0.87, 0.27, 0.5, 0.71, 0.75, 0.45, 0.79], [-2, 0.74, 0.36, 0.48, 0.61, 0.64, 0.4, 0.66]],
-    cowl: -0.96, front: -0.32, rear: 0.56, deck: 1.24, pillars: [0.5], axles: [1.26, -1.26], wheel: 0.345, flare: 0.045, livery: 4,
-  },
-  muscle: {
-    keys: [[2.28, 0.86, 0.44, 0.6, 0.84, 0.9, 0.5, 0.92], [2.18, 0.96, 0.33, 0.6, 0.9, 0.99, 0.55, 1.01], [1.75, 1, 0.27, 0.58, 0.92, 1.02, 0.6, 1.05], [1.42, 1.02, 0.24, 0.58, 0.93, 1.01, 0.64, 1.05], [0.8, 1.01, 0.22, 0.58, 0.92, 0.98, 0.67, 1.31], [0.2, 1, 0.22, 0.58, 0.9, 0.96, 0.69, 1.35], [-0.08, 1, 0.22, 0.57, 0.9, 0.95, 0.68, 1.33], [-0.68, 1, 0.22, 0.56, 0.89, 0.94, 0.74, 0.99], [-1.3, 1, 0.22, 0.56, 0.88, 0.93, 0.62, 0.99], [-2, 0.98, 0.24, 0.55, 0.86, 0.9, 0.6, 0.95], [-2.26, 0.93, 0.3, 0.54, 0.81, 0.85, 0.55, 0.88], [-2.36, 0.86, 0.38, 0.52, 0.74, 0.78, 0.5, 0.8]],
-    cowl: -0.66, front: -0.1, rear: 0.82, deck: 1.44, pillars: [0.72], axles: [1.38, -1.48], wheel: 0.38, flare: 0.05, livery: 1,
-  },
-  rally: {
-    keys: [[1.94, 0.84, 0.42, 0.62, 0.88, 0.96, 0.58, 1.06], [1.86, 0.93, 0.32, 0.6, 0.94, 1.02, 0.64, 1.16], [1.56, 0.97, 0.25, 0.58, 0.95, 1.02, 0.66, 1.4], [0.9, 0.98, 0.22, 0.58, 0.94, 1, 0.69, 1.47], [0, 0.98, 0.2, 0.57, 0.92, 0.98, 0.7, 1.49], [-0.32, 0.97, 0.2, 0.57, 0.91, 0.96, 0.69, 1.46], [-0.98, 0.97, 0.2, 0.56, 0.88, 0.93, 0.72, 1], [-1.5, 0.96, 0.22, 0.55, 0.84, 0.88, 0.55, 0.94], [-1.86, 0.9, 0.29, 0.53, 0.76, 0.8, 0.5, 0.84], [-1.98, 0.8, 0.38, 0.5, 0.67, 0.71, 0.45, 0.73]],
-    cowl: -0.96, front: -0.34, rear: 1.55, deck: 1.9, pillars: [0.42, 1.2], axles: [1.22, -1.22], wheel: 0.36, flare: 0.1, livery: 3,
-  },
-  wedge: {
-    keys: [[2.12, 0.92, 0.44, 0.62, 0.84, 0.9, 0.5, 0.91], [2.04, 1, 0.32, 0.6, 0.88, 0.95, 0.56, 0.96], [1.5, 1.03, 0.23, 0.57, 0.88, 0.95, 0.56, 0.98], [1.16, 1.03, 0.2, 0.55, 0.86, 0.93, 0.56, 1.0], [0.34, 1.0, 0.18, 0.52, 0.81, 0.86, 0.57, 1.12], [-0.08, 0.98, 0.17, 0.5, 0.78, 0.82, 0.57, 1.14], [-0.3, 0.98, 0.17, 0.5, 0.76, 0.8, 0.56, 1.12], [-1.24, 0.97, 0.17, 0.46, 0.66, 0.69, 0.66, 0.73], [-1.76, 0.95, 0.17, 0.42, 0.55, 0.58, 0.5, 0.61], [-2.12, 0.9, 0.18, 0.35, 0.44, 0.46, 0.45, 0.48], [-2.24, 0.82, 0.21, 0.31, 0.37, 0.39, 0.4, 0.4]],
-    cowl: -1.22, front: -0.3, rear: 0.36, deck: 1.18, pillars: [0.3], axles: [1.34, -1.4], wheel: 0.355, flare: 0.04, roof: 'black', livery: 2,
-  },
-  hyper: {
-    keys: [[2.2, 0.86, 0.5, 0.64, 0.8, 0.86, 0.3, 0.88], [2.1, 0.99, 0.36, 0.62, 0.87, 0.94, 0.32, 0.97], [1.5, 1.05, 0.23, 0.58, 0.89, 0.96, 0.34, 1.04], [0.92, 1.03, 0.18, 0.54, 0.84, 0.89, 0.38, 1.11], [0.35, 0.98, 0.17, 0.52, 0.78, 0.83, 0.47, 1.17], [-0.25, 0.97, 0.17, 0.5, 0.76, 0.79, 0.53, 1.18], [-0.55, 0.97, 0.17, 0.5, 0.75, 0.77, 0.55, 1.13], [-1.42, 0.99, 0.17, 0.46, 0.68, 0.7, 0.6, 0.74], [-1.86, 0.97, 0.17, 0.42, 0.6, 0.62, 0.4, 0.64], [-2.2, 0.87, 0.19, 0.34, 0.44, 0.46, 0.3, 0.47], [-2.3, 0.7, 0.23, 0.3, 0.35, 0.36, 0.25, 0.37]],
-    cowl: -1.4, front: -0.52, rear: 0.4, deck: 0.98, pillars: [], axles: [1.4, -1.42], wheel: 0.365, flare: 0.05, roof: 'black', livery: 5,
-  },
+const SHELLS: Record<'sedan' | 'van', Shell> = {
   sedan: {
     keys: [[2.1, 0.76, 0.4, 0.58, 0.78, 0.84, 0.4, 0.86], [1.98, 0.86, 0.32, 0.58, 0.86, 0.95, 0.5, 0.98], [1.5, 0.9, 0.26, 0.57, 0.89, 1, 0.55, 1.03], [1.25, 0.91, 0.24, 0.57, 0.89, 1, 0.6, 1.05], [0.7, 0.91, 0.22, 0.57, 0.88, 0.97, 0.62, 1.42], [0, 0.91, 0.22, 0.57, 0.87, 0.95, 0.64, 1.47], [-0.3, 0.91, 0.22, 0.57, 0.87, 0.94, 0.63, 1.44], [-0.95, 0.91, 0.22, 0.56, 0.86, 0.92, 0.66, 0.98], [-1.7, 0.89, 0.25, 0.55, 0.8, 0.85, 0.5, 0.9], [-2, 0.82, 0.32, 0.52, 0.7, 0.74, 0.45, 0.77], [-2.1, 0.72, 0.4, 0.5, 0.62, 0.65, 0.4, 0.67]],
-    cowl: -0.93, front: -0.3, rear: 0.72, deck: 1.27, pillars: [0.2], axles: [1.26, -1.3], wheel: 0.33, flare: 0.02, livery: 0,
+    cowl: -0.93, front: -0.3, rear: 0.72, deck: 1.27, pillars: [0.2], axles: [1.26, -1.3], wheel: 0.33, flare: 0.02,
   },
   van: {
     keys: [[2.34, 0.9, 0.42, 0.7, 1.05, 1.15, 0.78, 1.98], [2.28, 0.97, 0.34, 0.7, 1.1, 1.2, 0.84, 2.06], [1.5, 0.98, 0.28, 0.7, 1.1, 1.2, 0.86, 2.1], [0, 0.98, 0.26, 0.7, 1.1, 1.2, 0.86, 2.12], [-0.9, 0.98, 0.26, 0.69, 1.08, 1.18, 0.84, 2.06], [-1.65, 0.97, 0.26, 0.68, 1, 1.08, 0.8, 1.16], [-2.05, 0.94, 0.3, 0.64, 0.88, 0.95, 0.6, 1], [-2.24, 0.84, 0.4, 0.58, 0.74, 0.79, 0.5, 0.82]],
-    cowl: -1.63, front: -0.92, rear: 2.29, deck: 2.34, pillars: [-0.1, 0.3, 0.7, 1.1, 1.5, 1.9], axles: [1.42, -1.42], wheel: 0.35, flare: 0.02, livery: 0,
+    cowl: -1.63, front: -0.92, rear: 2.29, deck: 2.34, pillars: [-0.1, 0.3, 0.7, 1.1, 1.5, 1.9], axles: [1.42, -1.42], wheel: 0.35, flare: 0.02,
   },
 };
 
@@ -119,7 +104,6 @@ function skin(m: Mesh, shell: Shell) {
           else if (seg === 4 && (screen || back)) (part = PART.black), (color = BLACK);
           else if (seg === 4 && roof && !pillar) part = PART.glass;
           else if (seg >= 5 && (screen || back)) part = PART.glass;
-          else if (seg >= 5 && roof && shell.roof) (part = PART.black), (color = '#22292b');
           m.ink(color, { mat: part });
           const v = [[i, k], [i + 1, k], [i + 1, k + 1], [i, k + 1]].map(([r, c]) => m.v(p(r, c), norm(sums[r * width + c]), 0, 0));
           if (side > 0) m.idx.push(v[0], v[1], v[2], v[0], v[2], v[3]);
@@ -152,136 +136,16 @@ function skin(m: Mesh, shell: Shell) {
   m.quad([-w, 0.2, z1 + 0.2], [w, 0.2, z1 + 0.2], [w, 0.2, z0 - 0.2], [-w, 0.2, z0 - 0.2]);
 }
 
-function wing(m: Mesh, z: number, y: number, w: number, d: number, part: number, stands: number, foot: number, tilt = 0.12) {
-  m.at(0, y, z, () => m.ink('#ffffff', { mat: part }).box(0, 0, 0, w, 0.045, d, { under: true, ao: 1 }), 0, 1, -tilt);
-  m.ink(BLACK, { mat: PART.black });
-  for (const s of [-1, 1]) m.box(s * stands, foot, z + 0.02, 0.05, y - foot, d * 0.55, { ao: 1 }).box(s * (w / 2), y - 0.07, z, 0.035, 0.2, d * 1.15, { ao: 1 });
-}
 const plate = (m: Mesh, y: number, z: number) => m.ink('#fff3da', { mat: PART.rubber }).box(0, y, z, 0.44, 0.13, 0.03, { ao: 1 }).ink('#24403c', { mat: PART.rubber }).box(0, y + 0.035, z + 0.012, 0.32, 0.06, 0.02, { ao: 1 });
 const mirrors = (m: Mesh, x: number, y: number, z: number) => {
   for (const s of [-1, 1]) m.ink('#ffffff', { mat: PART.paint }).box(s * (x + 0.1), y, z, 0.2, 0.12, 0.13, { ao: 1, under: true }).ink('#9fc4cc', { mat: PART.chrome }).box(s * (x + 0.1), y + 0.02, z + 0.07, 0.16, 0.08, 0.01, { ao: 1 });
 };
-const pipe = (m: Mesh, x: number, y: number, z: number, r: number) =>
-  m.at(x, y, z, () => m.ink(CHROME, { mat: PART.chrome }).lathe([[r, -0.12], [r, 0.08], [r * 0.78, 0.08], [r * 0.7, -0.1]], 10, { ao: 1 }).ink('#0c0f10', { mat: PART.black }).lathe([[r * 0.75, 0.0], [0, 0]], 10, { ao: 1 }), 0, 1, Math.PI / 2);
 const glow = (m: Mesh, part: number, color: string, x: number, y: number, z: number, w: number, h: number, d = 0.05) => {
   for (const s of [-1, 1]) m.ink(color, { mat: part }).box(s * x, y, z, w, h, d, { ao: 1, under: true });
 };
 const lens = (m: Mesh, part: number, color: string, x: number, y: number, z: number, r: number, deep = 0.06) => {
   for (const s of [-1, 1]) m.ink(CHROME, { mat: PART.chrome }).ball(s * x, y, z, r * 1.22, r * 1.22, deep * 0.8, { ao: 1 }).ink(color, { mat: part }).ball(s * x, y, z + (part === PART.lamp ? -0.03 : 0.03), r, r, deep, { ao: 1 });
 };
-const seam = (m: Mesh, zs: number[], x: number, y0: number, y1: number) => {
-  for (const z of zs) for (const s of [-1, 1]) m.ink('#101516', { mat: PART.black }).box(s * x, y0, z, 0.012, y1 - y0, 0.014, { ao: 1, top: false });
-};
-
-const DETAIL: Record<CarDef['body'], (m: Mesh) => { pipes: V3[]; tail: V3[] }> = {
-  coupe(m) {
-    lens(m, PART.lamp, WARM, 0.6, 0.62, -1.9, 0.15, 0.09);
-    m.ink(BLACK, { mat: PART.black }).box(0, 0.44, -1.98, 0.78, 0.15, 0.08, { ao: 1 }).box(0, 0.24, -1.94, 1.5, 0.1, 0.24, { ao: 1, under: true });
-    m.ink(CHROME, { mat: PART.chrome }).box(0, 0.36, -2.0, 1.36, 0.06, 0.08, { ao: 1 }).box(0, 0.4, 2.02, 1.46, 0.08, 0.1, { ao: 1 });
-    m.ink(BLACK, { mat: PART.black }).box(0, 0.56, 1.985, 1.5, 0.22, 0.09, { ao: 1 });
-    lens(m, PART.tail, RED, 0.6, 0.67, 2.02, 0.1);
-    lens(m, PART.tail, '#ffae45', 0.35, 0.67, 2.02, 0.068);
-    plate(m, 0.6, 2.04);
-    m.ink('#ffffff', { mat: PART.paint }).at(0, 0.93, 1.86, () => m.box(0, 0, 0, 1.46, 0.05, 0.3, { ao: 1, under: true }), 0, 1, 0.34);
-    m.ink(BLACK, { mat: PART.black }).box(0, 0.3, 1.92, 0.96, 0.12, 0.18, { ao: 1, under: true });
-    pipe(m, 0.3, 0.33, 2.02, 0.07);
-    pipe(m, 0.47, 0.33, 2.02, 0.07);
-    mirrors(m, 0.92, 0.95, -0.72);
-    m.ink(CHROME, { mat: PART.chrome }).box(0.99, 0.72, 0.3, 0.02, 0.03, 0.16, { ao: 1 }).box(-0.99, 0.72, 0.3, 0.02, 0.03, 0.16, { ao: 1 });
-    // A little roof rack lamp bar: this one goes places.
-    m.ink(BLACK, { mat: PART.black }).box(0, 0.9, -1.72, 0.9, 0.04, 0.05, { ao: 1 });
-    return { pipes: [[0.3, 0.33, 2.06], [0.47, 0.33, 2.06]], tail: [[-0.6, 0.67, 2.05], [0.6, 0.67, 2.05]] };
-  },
-  muscle(m) {
-    m.ink(BLACK, { mat: PART.black }).box(0, 0.5, -2.36, 1.56, 0.24, 0.1, { ao: 1 }).box(0, 0.24, -2.26, 1.7, 0.12, 0.3, { ao: 1, under: true });
-    lens(m, PART.lamp, WARM, 0.66, 0.62, -2.4, 0.1, 0.05);
-    lens(m, PART.lamp, WARM, 0.42, 0.62, -2.4, 0.085, 0.05);
-    m.ink(CHROME, { mat: PART.chrome }).box(0, 0.41, -2.4, 1.62, 0.08, 0.1, { ao: 1 }).box(0, 0.42, 2.3, 1.72, 0.09, 0.1, { ao: 1 });
-    // Scoop through the bonnet.
-    m.ink('#ffffff', { mat: PART.trim }).box(0, 0.96, -1.38, 0.5, 0.17, 0.74, { ao: 1, taper: 0.86 }).ink('#0c0f10', { mat: PART.black }).box(0, 1, -1.72, 0.38, 0.1, 0.06, { ao: 1 });
-    for (const s of [-1, 1]) m.ink(BLACK, { mat: PART.black }).box(s * 0.62, 0.94, -1.2, 0.2, 0.03, 0.42, { ao: 1 });
-    m.ink(BLACK, { mat: PART.black }).box(0, 0.62, 2.26, 1.7, 0.24, 0.08, { ao: 1 });
-    for (const k of [0.32, 0.5, 0.68]) glow(m, PART.tail, RED, k, 0.65, 2.32, 0.13, 0.18);
-    plate(m, 0.66, 2.32);
-    m.ink('#ffffff', { mat: PART.paint }).at(0, 1.03, 2.16, () => m.box(0, 0, 0, 1.8, 0.06, 0.34, { ao: 1, under: true }), 0, 1, 0.42);
-    m.ink(BLACK, { mat: PART.black }).box(0, 0.3, 2.18, 1.02, 0.14, 0.16, { ao: 1, under: true });
-    for (const s of [-1, 1]) {
-      pipe(m, s * 0.36, 0.35, 2.3, 0.08);
-      pipe(m, s * 0.55, 0.35, 2.3, 0.08);
-      m.ink(CHROME, { mat: PART.chrome }).bar([s * 0.99, 0.24, 0.85], [s * 0.99, 0.24, -0.85], 0.06, 7);
-    }
-    mirrors(m, 0.96, 0.97, -0.42);
-    return { pipes: [[-0.46, 0.35, 2.36], [0.46, 0.35, 2.36]], tail: [[-0.5, 0.74, 2.34], [0.5, 0.74, 2.34]] };
-  },
-  rally(m) {
-    lens(m, PART.lamp, WARM, 0.62, 0.66, -1.92, 0.13, 0.08);
-    m.ink(BLACK, { mat: PART.black }).box(0, 0.42, -1.98, 1.2, 0.2, 0.08, { ao: 1 }).box(0, 0.22, -1.92, 1.66, 0.08, 0.34, { ao: 1, under: true });
-    // Lamp pod on the bonnet.
-    for (const x of [-0.42, -0.14, 0.14, 0.42]) m.ink(BLACK, { mat: PART.black }).ball(x, 0.86, -1.88, 0.14, 0.14, 0.09, { ao: 1 }).ink(WARM, { mat: PART.lamp }).ball(x, 0.86, -1.93, 0.11, 0.11, 0.07, { ao: 1 });
-    m.ink('#ffffff', { mat: PART.trim }).box(0, 1.46, -0.02, 0.5, 0.13, 0.5, { ao: 1, taper: 0.8 }).ink('#0c0f10', { mat: PART.black }).box(0, 1.5, -0.27, 0.36, 0.07, 0.04, { ao: 1 });
-    wing(m, 1.76, 1.66, 1.62, 0.36, PART.trim, 0.52, 1.36, 0.16);
-    m.ink('#ffffff', { mat: PART.paint }).box(0, 1.47, 1.7, 1.3, 0.05, 0.3, { ao: 1, under: true });
-    m.ink(BLACK, { mat: PART.black }).box(0, 0.68, 1.93, 1.66, 0.3, 0.05, { ao: 1 });
-    glow(m, PART.tail, RED, 0.7, 0.7, 1.96, 0.26, 0.26);
-    glow(m, PART.tail, '#ffae45', 0.7, 0.62, 1.96, 0.26, 0.06);
-    plate(m, 0.76, 1.96);
-    m.ink(BLACK, { mat: PART.black }).box(0, 0.3, 1.86, 0.98, 0.18, 0.18, { ao: 1, under: true });
-    pipe(m, 0.4, 0.35, 1.98, 0.095);
-    for (const s of [-1, 1]) m.ink('#ec5a2c', { mat: PART.rubber }).box(s * 0.92, 0.08, 1.64, 0.26, 0.42, 0.03, { ao: 1 }).box(s * 0.92, 0.08, -0.82, 0.24, 0.3, 0.03, { ao: 1 });
-    mirrors(m, 0.94, 0.98, -0.72);
-    return { pipes: [[0.4, 0.35, 2.02]], tail: [[-0.7, 0.8, 1.98], [0.7, 0.8, 1.98]] };
-  },
-  wedge(m) {
-    for (const s of [-1, 1]) m.at(s * 0.62, 0.47, -1.98, () => m.ink(BLACK, { mat: PART.black }).box(0, 0, 0, 0.42, 0.06, 0.2, { ao: 1 }).ink(WARM, { mat: PART.lamp }).box(0, 0.02, -0.06, 0.36, 0.05, 0.14, { ao: 1 }), 0, 1, 0.3);
-    m.ink(BLACK, { mat: PART.black }).box(0, 0.16, -2.18, 1.74, 0.05, 0.32, { ao: 1, under: true }).box(0, 0.24, -2.2, 1.1, 0.09, 0.1, { ao: 1 });
-    // Intakes behind the doors, slats over the engine.
-    for (const s of [-1, 1]) m.ink('#0c0f10', { mat: PART.black }).box(s * 0.985, 0.5, 0.72, 0.09, 0.26, 0.42, { ao: 1 });
-    for (let i = 0; i < 6; i++) m.ink('#ffffff', { mat: PART.trim }).at(0, 1.11 - i * 0.022, 0.5 + i * 0.13, () => m.box(0, 0, 0, 0.98 - i * 0.02, 0.025, 0.09, { ao: 1, under: true }), 0, 1, -0.3);
-    m.ink(BLACK, { mat: PART.black }).box(0, 0.6, 2.1, 1.84, 0.26, 0.06, { ao: 1 });
-    m.ink(RED, { mat: PART.tail }).box(0, 0.76, 2.14, 1.74, 0.055, 0.04, { ao: 1 });
-    glow(m, PART.tail, RED, 0.76, 0.66, 2.14, 0.2, 0.07);
-    plate(m, 0.6, 2.14);
-    wing(m, 1.98, 1.14, 1.86, 0.34, PART.black, 0.6, 0.9, 0.1);
-    m.ink(BLACK, { mat: PART.black }).box(0, 0.3, 2.0, 1.08, 0.18, 0.2, { ao: 1, under: true });
-    for (const x of [-0.44, -0.24, 0.24, 0.44]) m.box(x, 0.2, 2.06, 0.03, 0.22, 0.26, { ao: 1 });
-    pipe(m, -0.12, 0.42, 2.14, 0.08);
-    pipe(m, 0.12, 0.42, 2.14, 0.08);
-    mirrors(m, 0.94, 0.84, -0.7);
-    for (const s of [-1, 1]) m.ink(BLACK, { mat: PART.black }).box(s * 0.98, 0.17, 0, 0.1, 0.06, 1.7, { ao: 1 });
-    return { pipes: [[-0.12, 0.42, 2.18], [0.12, 0.42, 2.18]], tail: [[-0.76, 0.76, 2.16], [0.76, 0.76, 2.16]] };
-  },
-  hyper(m) {
-    for (const s of [-1, 1]) {
-      m.at(s * 0.66, 0.55, -1.94, () => m.ink(BLACK, { mat: PART.black }).box(0, 0, 0, 0.34, 0.05, 0.36, { ao: 1 }).ink(WARM, { mat: PART.lamp }).box(s * 0.08, 0.03, -0.02, 0.05, 0.04, 0.34, { ao: 1 }).box(-s * 0.04, 0.03, -0.1, 0.18, 0.04, 0.05, { ao: 1 }), s * 0.2, 1, 0.36);
-      m.ink('#0c0f10', { mat: PART.black }).box(s * 0.99, 0.42, 0.72, 0.1, 0.36, 0.5, { ao: 1 });
-      m.ink('#ffffff', { mat: PART.trim }).box(s * 1.0, 0.2, 0.05, 0.1, 0.05, 2.0, { ao: 1 }).box(s * 0.94, 0.17, -2.0, 0.2, 0.14, 0.05, { ao: 1 });
-    }
-    m.ink(BLACK, { mat: PART.black }).box(0, 0.15, -2.2, 1.78, 0.045, 0.36, { ao: 1, under: true });
-    // A fin from the roof to the tail.
-    m.ink('#ffffff', { mat: PART.trim }).at(0, 0, 0, () => m.slab([[-2.1, 0.92], [-0.5, 1.12], [-0.7, 1.24], [-1.9, 1.34], [-2.16, 1.3]], 0.018, -0.018), -Math.PI / 2, [1, 1, 1]);
-    m.ink(BLACK, { mat: PART.black }).box(0, 0.56, 2.17, 1.7, 0.34, 0.07, { ao: 1 });
-    for (const s of [-1, 1]) {
-      // Tail lamps like brackets.
-      m.ink(RED, { mat: PART.tail }).box(s * 0.62, 0.84, 2.21, 0.5, 0.045, 0.04, { ao: 1 }).box(s * 0.86, 0.6, 2.21, 0.045, 0.27, 0.04, { ao: 1 }).box(s * 0.74, 0.6, 2.21, 0.22, 0.045, 0.04, { ao: 1 });
-    }
-    m.at(0, 0.7, 2.2, () => m.ink(CHROME, { mat: PART.chrome }).lathe([[0.17, -0.1], [0.17, 0.08], [0.12, 0.08], [0.11, -0.1]], 14, { ao: 1 }).ink('#0c0f10', { mat: PART.black }).lathe([[0.12, 0], [0, 0]], 14, { ao: 1 }), 0, 1, Math.PI / 2);
-    wing(m, 2.06, 1.3, 1.9, 0.32, PART.trim, 0.7, 0.92, 0.14);
-    m.ink(BLACK, { mat: PART.black }).box(0, 0.28, 2.04, 1.1, 0.2, 0.24, { ao: 1, under: true });
-    for (const x of [-0.48, -0.29, -0.1, 0.1, 0.29, 0.48]) m.ink('#ffffff', { mat: PART.trim }).box(x, 0.13, 2.12, 0.025, 0.3, 0.3, { ao: 1 });
-    mirrors(m, 0.92, 0.82, -0.92);
-    return { pipes: [[0, 0.7, 2.28]], tail: [[-0.8, 0.8, 2.24], [0.8, 0.8, 2.24]] };
-  },
-};
-
-export function carBody(kind: CarDef['body']): Body {
-  const m = new Mesh(), shell = SHELLS[kind];
-  skin(m, shell);
-  const ends = DETAIL[kind](m);
-  const door = { coupe: [0.52, -0.72], muscle: [0.74, -0.5], rally: [0.44, -0.72], wedge: [0.34, -0.62], hyper: [0.3, -0.8] }[kind];
-  const w = shell.keys[Math.floor(shell.keys.length / 2)][1];
-  seam(m, door, w - 0.004, 0.3, 0.84);
-  return raise({ mesh: m, axles: shell.axles, wheel: shell.wheel, track: w - 0.12, livery: shell.livery, ...ends }, 0.06);
-}
 export function trafficBody(kind: Vehicle['type']): Body {
   const m = new Mesh();
   if (kind === 'truck') {

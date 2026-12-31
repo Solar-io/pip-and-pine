@@ -33,7 +33,10 @@ export interface Track {
   traffic: number; // vehicles on the road
 }
 
-export type CarId = 'sparrow' | 'badger' | 'kestrel' | 'lynx' | 'comet';
+export type CarId =
+  | 'sparrow' | 'badger' | 'kestrel' | 'lynx' | 'comet'
+  | 'redtail' | 'mastiff' | 'peregrine' | 'heron' | 'rooster' | 'armadillo' | 'dragonfly' | 'hammerhead'
+  | 'nightjar' | 'starling' | 'cardinal' | 'hawkmoth' | 'bulwark';
 export type Stat = 'speed' | 'accel' | 'grip' | 'nitro';
 export interface CarDef {
   id: CarId;
@@ -44,6 +47,8 @@ export interface CarDef {
   body: 'coupe' | 'muscle' | 'wedge' | 'rally' | 'hyper';
   paint: string; // #rrggbb
   trim: string;
+  draft?: boolean; // drawn as a shape of its own, named by id, in place of `body`
+  weight?: number; // in a shoving match; 1 unless said
 }
 
 export interface Racer {

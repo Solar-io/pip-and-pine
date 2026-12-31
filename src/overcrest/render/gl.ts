@@ -102,6 +102,14 @@ export function pictureTexture(gl: GL, source: HTMLCanvasElement) {
   sharpen(gl, 4);
   return id;
 }
+/** Art with clear parts: colour is carried with its cover so edges stay clean when it shrinks. */
+export function artTexture(gl: GL, source: HTMLCanvasElement) {
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  const id = pictureTexture(gl, source);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  sharpen(gl, 8);
+  return id;
+}
 
 export interface Target {
   frame: WebGLFramebuffer;
